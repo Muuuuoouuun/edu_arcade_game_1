@@ -154,3 +154,11 @@
 /* 터치 목표 44px 보장: 눈에 보이는 크기는 유지하고 보이지 않는 ::after로 누르는 영역만 확대 */
 .brand,.header .icon-button{min-height:44px}.header .icon-button{min-width:44px}
 .nav button{position:relative}.nav button::after{content:'';position:absolute;inset:-7px -3px}
+/* Design loop 05: returning players see their recent games and best scores without leaving the lobby. */
+.continue-row{position:relative;z-index:3;margin:0 0 22px}.continue-row h2{font-size:24px;margin:0 4px 10px}.continue-row>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.continue-card{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px 10px 18px;border-radius:20px;text-align:left;box-shadow:0 6px 14px #51306a08}
+.continue-card>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.continue-card strong{font-family:var(--round);font-weight:400;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.continue-card small{font-size:14px;font-weight:700;color:#5b4870}
+.continue-play{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;border:2px solid #fff}
+.continue-card:hover{transform:translateY(-2px)}
+.game-card-best{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:14px;background:#ffffffb8;font-size:15px;font-weight:700;color:#3f2c55}.game-card-best[data-new]{background:#ffffff70;color:#6b5683}
+@media(max-width:600px){.continue-row{margin-bottom:18px}.continue-row h2{font-size:21px}.continue-row>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px 4px}.continue-card{min-height:60px;padding:8px 8px 8px 14px}.continue-card strong{font-size:18px}.continue-card small{font-size:13px}.continue-play{width:36px;height:36px}.game-card-best{font-size:14px;margin-top:8px}}

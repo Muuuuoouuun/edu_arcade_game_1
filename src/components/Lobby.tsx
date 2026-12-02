@@ -1,18 +1,28 @@
 import { useState } from 'react';
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
+import type { GameStats, RoundRecord } from '../lib/storage';
+import { bestLabel, continueGames } from '../lib/continue';
 import { Art } from './Art';
 import { Icon } from './Icon';
 import './prototype-entry.css';
 
-export function Lobby({ best, onPlay }: { best: number; onPlay: (id: GameId) => void }) {
+export function Lobby({ best, rounds, stats, onPlay }: { best: number; rounds: RoundRecord[]; stats: GameStats; onPlay: (id: GameId) => void }) {
   const [category, setCategory] = useState('전체');
+  const recent = continueGames(rounds, Date.now());
   const games = (Object.keys(GAME_INFO) as GameId[]).filter(id => category === '전체' || GAME_INFO[id].category === category);
   return <main className="lobby" id="main">
     <section className="welcome" aria-label="환영합니다">
       <div><h1>한 판 더, <span>똑똑하게.</span></h1><p>신나게 놀다 보면, 실력은 덤.</p></div>
       <div className="handwritten"><Icon name="star" size={40}/><span>오늘은 어떤 게임?</span></div>
     </section>
+    {recent.length > 0 && <section className="continue-row" aria-labelledby="continue-title">
+      <h2 id="continue-title">이어서 하기</h2>
+      <div>{recent.map(item => <button key={item.game} className={`continue-card ${GAME_INFO[item.game].color}`} onClick={() => onPlay(item.game)} aria-label={`${GAME_INFO[item.game].title} 이어서 하기, ${item.when} ${item.score.toLocaleString()}점`}>
+        <span><strong>{GAME_INFO[item.game].title}</strong><small>{item.when} · {item.score.toLocaleString()}점</small></span>
+        <span className="continue-play"><Icon name="play" size={18}/></span>
+      </button>)}</div>
+    </section>}
     <section className="featured" aria-labelledby="featured-title">
       <Art kind="rocket" className="featured-art" />
       <div className="featured-copy">
@@ -28,8 +38,8 @@ export function Lobby({ best, onPlay }: { best: number; onPlay: (id: GameId) => 
       </div>
       <div className="game-grid">{games.map(id => {
         const info = GAME_INFO[id];
-        return <button className={`game-card ${info.color}`} key={id} onClick={() => onPlay(id)} aria-label={`${info.title} 플레이`}>
-          <div className="game-card-copy"><h3>{info.title}</h3><p>{info.description}</p></div>
+        return <button className={`game-card ${info.color}`} key={id} onClick={() => onPlay(id)} aria-label={`${info.title} 플레이${id !== 'defense' ? `, ${bestLabel(stats, id)}` : ''}`}>
+          <div className="game-card-copy"><h3>{info.title}</h3><p>{info.description}</p>{id !== 'defense' && <span className="game-card-best" data-new={stats[id].plays === 0 || undefined}>{bestLabel(stats, id)}</span>}</div>
           <Art kind={info.art}/><span className="round-play"><Icon name="play" size={29}/></span>
         </button>;
       })}</div>
