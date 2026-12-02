@@ -33,3 +33,28 @@
 .frontier-pause-options{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
 .frontier-overlay .frontier-pause-options button{min-width:0;min-height:44px;padding:6px 10px;background:#254c46;color:#f4edda;font-size:12px}
 @media (orientation:landscape) and (max-height:500px){.frontier-pause-options{margin-top:6px}}
+
+/* Design loop 04: analog stick, icon actions (key names only with a mouse/keyboard), always-on battle status. */
+.frontier-stick{position:relative;width:112px;height:112px;flex:none;border-radius:50%;background:rgba(36,42,46,.38);border:2px solid rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto}
+.frontier-stick>span{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#eef3f4;border:2px solid #9aa6a9;box-shadow:0 2px 6px #0004;pointer-events:none}
+.frontier-stick[aria-disabled=true]{opacity:.45}
+.frontier .frontier-act{position:relative;width:60px;height:60px;min-height:60px;padding:0;border-radius:50%;border:3px solid #e0b04e;background:#1f4f55;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+.frontier .frontier-act svg{width:26px;height:26px;fill:none;stroke:#f4d58a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.frontier .frontier-act b{font-size:20px;color:#f4d58a}
+.frontier .frontier-act.frontier-act-attack{width:76px;height:76px;background:#2a5d8f}
+.frontier .frontier-act.frontier-act-attack svg{width:34px;height:34px}
+.frontier .frontier-act-use[data-ready=false]{opacity:.55}
+.frontier .frontier-act-use[data-ready=true]{background:#2f7f8a;box-shadow:0 0 0 4px #ffd36b88}
+.frontier .frontier-act-use>span{font-size:11px;color:#fff3cf;line-height:1}
+.frontier .frontier-act kbd{position:absolute;right:-4px;bottom:-4px;font:11px/1 inherit;padding:2px 4px;border-radius:5px;background:#102c2b;border:1px solid #e0b04e;color:#f4d58a}
+@media (pointer:coarse){.frontier .frontier-act kbd{display:none}}
+.frontier[data-menu=false] .frontier-solo .frontier-actions{display:flex;gap:10px;align-items:flex-end;flex-wrap:nowrap;max-width:none}
+.frontier[data-menu=false] .frontier-solo .frontier-actions button:first-of-type{background:#2a5d8f}
+.frontier-status{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;border-radius:17px;background:rgba(36,42,46,.88);border:2px solid #d6a548;font-size:13px;color:#fff;white-space:nowrap;pointer-events:none}
+.frontier-status>span{display:flex;align-items:center;gap:4px}
+.frontier-status b{color:#f4d58a;font-weight:600;font-variant-numeric:tabular-nums}
+.frontier-status svg{width:13px;height:13px;fill:none;stroke:#6fd34a;stroke-width:3.5}
+.frontier-status>span[data-done]{color:#bfe8a8}
+.frontier-status>span[data-low] b{color:#ff8a5b}
+.frontier-status>span[data-active]{color:#ffd36b}
+.frontier-status>span+span{padding-left:10px;border-left:1px solid #6b7578}
