@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { actLegion, createLegion, stepLegion } from './engine.ts';
+import { WAVE_COUNT, WAVE_TOTALS } from './data.ts';
+import { LEGION_TOWN_HP, legionStatus } from './status.ts';
+import type { LegionState } from './types.ts';
+
+const ready = () => actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 1050, y: 450 } });
+
+test('preparing previews the coming wave split by entry lane', () => {
+  const s = createLegion();
+  const st = legionStatus(s);
+  assert.equal(st.preview, true);
+  assert.equal(st.wave, 1);
+  assert.equal(st.waves, WAVE_COUNT);
+  assert.deepEqual(st.lanes, [16, 16, 16]);
+  assert.equal(st.remaining, WAVE_TOTALS[0]);
+  assert.equal(st.hotLane, null, 'an even split has no single dangerous lane');
+  assert.equal(st.hp, LEGION_TOWN_HP);
+  assert.equal(s.hp, LEGION_TOWN_HP, 'the display maximum matches the starting town health');
+});
+
+test('during a wave the count is enemies still to spawn plus alive ones, by the lane they really use', () => {
+  let s = actLegion(ready(), { type: 'start' });
+  assert.equal(s.phase, 'wave');
+  for (let i = 0; i < 120; i++) {
+    s = stepLegion(s, 1 / 30);
+    const st = legionStatus(s);
+    assert.equal(st.preview, false);
+    assert.equal(st.remaining, WAVE_TOTALS[0] - s.spawned + s.enemies.filter(e => e.hp > 0).length);
+    const alive = [0, 1, 2].map(l => s.enemies.filter(e => e.hp > 0 && e.lane === l).length);
+    const waiting = [0, 1, 2].map(l => Array.from({ length: WAVE_TOTALS[0] - s.spawned }, (_, k) => (s.spawned + k) % 3).filter(x => x === l).length);
+    assert.deepEqual(st.lanes, alive.map((n, l) => n + waiting[l]));
+  }
+});
+
+test('the hot lane is the single lane with the most enemies', () => {
+  const base = actLegion(ready(), { type: 'start' });
+  const s: LegionState = {
+    ...base,
+    spawned: WAVE_TOTALS[0],
+    enemies: [1, 1, 1, 0, 2].map((lane, i) => ({ id: 900 + i, kind: 'sprout', hp: 10, maxHp: 64, x: 100, y: 450, lane, progress: 0, cooldown: 0, hit: 0, slow: 0, facing: 1 })),
+  };
+  const st = legionStatus(s);
+  assert.deepEqual(st.lanes, [1, 3, 1]);
+  assert.equal(st.hotLane, 1);
+  assert.equal(st.remaining, 5);
+});
+
+test('status is read-only and handles the finished battle', () => {
+  const s = actLegion(ready(), { type: 'start' });
+  const snapshot = structuredClone(s);
+  legionStatus(s);
+  assert.deepEqual(s, snapshot);
+  const lost: LegionState = { ...s, phase: 'lost', hp: -3, enemies: [] };
+  const st = legionStatus(lost);
+  assert.equal(st.hp, 0);
+  assert.equal(st.remaining, 0);
+  assert.equal(st.preview, false);
+  const won: LegionState = { ...s, phase: 'won', wave: WAVE_COUNT, enemies: [] };
+  assert.equal(legionStatus(won).wave, WAVE_COUNT);
+});

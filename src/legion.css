@@ -14,3 +14,15 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-header .legion-title,.legion-header .legion-resource,.legion-field-top,.legion-deploy-hint,.legion-wave-progress,.legion-supply,.legion-unit-panel>span,.legion-portrait-tip{display:none}
 .legion-header{justify-content:flex-end}.legion-home{margin-right:auto}.legion-primary-actions:empty{display:none}
 .legion-live-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Design loop 02: compact always-on status (approved standard: battle shows health and wave) and spendable funds beside the cards. */
+.legion-status{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:36px;padding:0 14px;border-radius:18px;background:#123236eb;border:2px solid #dfb96e;color:#f5edda;font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 #0b1a1c}
+.legion-status b{font-size:15px;color:#ffe3a3;font-variant-numeric:tabular-nums}
+.legion-status-hp{display:flex;align-items:center;gap:6px}
+.legion-game i.legion-hp-bar{display:block;width:64px;height:10px;margin:0;border-radius:5px;background:#0b1a1c;overflow:hidden}
+.legion-game i.legion-hp-bar>i{display:block;height:100%;margin:0;background:#5fd39f;transition:width .2s}
+.legion-game i.legion-hp-bar>i[data-low]{background:#ff7a4e}
+.legion-funds{display:flex;flex-direction:column;gap:2px;min-width:92px;padding:6px 10px;border-radius:12px;background:#123236eb;border:1px solid #dfb96e;font-size:12px;color:#c8dccf;pointer-events:none;align-self:center}
+.legion-funds span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legion-funds b{font-size:15px;color:#ffe3a3;font-variant-numeric:tabular-nums}
+.legion-game i.legion-coin{display:block;width:14px;height:14px;margin:0;border-radius:50%;background:#ffc72e;border:2px solid #6b4a0c}
+@media(max-width:600px) and (orientation:portrait){.legion-status{gap:8px;padding:0 10px;font-size:11px}.legion-game i.legion-hp-bar{width:40px}.legion-funds{order:0;flex-direction:row;gap:10px;min-width:0}}

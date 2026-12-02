@@ -4,6 +4,7 @@ import { spriteAsset } from '../games/defense/art';
 import type { SpriteAsset } from '../games/defense/art';
 import { DEPLOY, LANES, UNIT_DEFS, WORLD } from '../games/legion/data';
 import { deploymentIssue } from '../games/legion/engine';
+import { legionStatus } from '../games/legion/status';
 import { legionWolfAsset, legionWolfDirectionalAsset, LEGION_WOLF_SIZE, LEGION_WOLF_DIRECTIONS, WOLF_BASE, WOLF_DIRECTIONAL_HIT, WOLF_DIRECTIONAL_WALK, WOLF_ILLUSTRATION, WOLF_WALK } from '../games/legion/wolfMotion';
 import { legionShieldAsset, LEGION_SHIELD_ATLAS } from '../games/legion/shieldMotion';
 import { advanceShieldMotion, legionShieldDisplayAsset, LEGION_SHIELD_WALK_ATLAS } from '../games/legion/shieldWalk';
@@ -141,6 +142,23 @@ function effects(ctx:CanvasRenderingContext2D,list:LegionEffect[],reduced:boolea
  }
 }
 
+
+/** Enemies left per entry lane, drawn at each lane mouth. Preparing shows the coming wave as a preview. */
+function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState){
+ if(state.phase==='won'||state.phase==='lost')return;
+ const status=legionStatus(state);
+ ctx.save();ctx.font='bold 30px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+ status.lanes.forEach((count,lane)=>{
+  const hot=status.hotLane===lane&&!status.preview,label=status.preview?`다음 ${count}`:`${count}`;
+  const tw=ctx.measureText(label).width,w=tw+58,h=48,x=14,mouth=LANES[lane][0].y,y=lane===0?mouth+40:Math.min(mouth,650)-h-40;
+  round(ctx,x,y,w,h,24,hot?'#d9412bf0':status.preview?'#173c3eeb':count>0?'#a6602aeb':'#2f4a45d9',hot?'#ffe2a6':'#0b1512');
+  if(hot){ctx.lineWidth=4;ctx.strokeStyle='#ffe2a6';ctx.beginPath();ctx.roundRect(x-5,y-5,w+10,h+10,29);ctx.stroke();}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x+18,y+12);ctx.lineTo(x+36,y+h/2);ctx.lineTo(x+18,y+h-12);ctx.closePath();ctx.fill();
+  ctx.fillText(label,x+44,y+h/2+1);
+ });
+ ctx.restore();
+}
+
 export default function LegionBoard({state,selected,onPlace,onInspect,disabled,reducedMotion}:Props){
  const canvasRef=useRef<HTMLCanvasElement>(null),viewport=useRef<Viewport>({width:1600,height:900,scale:1,x:0,y:0});
  const shieldMotion=useRef<ShieldMotionState|null>(null);
@@ -165,6 +183,7 @@ export default function LegionBoard({state,selected,onPlace,onInspect,disabled,r
   const actors=[...state.units.map(unit=>({unit,friendly:true})),...state.enemies.map(unit=>({unit,friendly:false}))].sort((a,b)=>a.unit.y-b.unit.y||a.unit.id-b.unit.id);
   for(const a of actors){const attack=state.effects.find(e=>e.age<.2&&e.kind!=='death'&&e.kind!=='summon'&&Math.hypot(e.from.x-a.unit.x,e.from.y-a.unit.y)<16);const shieldAttack=a.friendly&&a.unit.kind==='shield'?state.effects.find(e=>e.kind==='slash'&&e.sourceId===a.unit.id&&e.age<.22):undefined;actor(ctx,a.unit,a.friendly,state.time,reducedMotion,Boolean(attack),shieldAttack?.age??null,a.friendly?shieldMotion.current.units.get(a.unit.id):undefined);}
   effects(ctx,state.effects,reducedMotion);
+  laneBadges(ctx,state);
   if(hover&&selected&&!disabled){const issue=deploymentIssue(state,selected,hover),count=UNIT_DEFS[selected].count;ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=3;ctx.strokeStyle=issue?'#f7b1a0':'#caffed';for(let i=0;i<count;i++){ctx.beginPath();ctx.ellipse(hover.x,hover.y+(i-(count-1)/2)*32,21,12,0,0,TAU);ctx.stroke();}ctx.font='bold 15px system-ui';ctx.textAlign='center';const label=issue??`${UNIT_DEFS[selected].name} ${count}명 배치`,tw=ctx.measureText(label).width,tx=clamp(hover.x,tw/2+12,WORLD.width-tw/2-12),ty=clamp(hover.y-count*16-22,25,WORLD.height-20);round(ctx,tx-tw/2-8,ty-17,tw+16,24,5,issue?'#663f35e6':'#1d5147eb');ctx.fillStyle=issue?'#ffe0c8':'#d2ffef';ctx.fillText(label,tx,ty);ctx.restore();}
   ctx.restore();
  },[state,selected,disabled,reducedMotion,hover]);

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createLegion, actLegion, stepLegion, deploymentIssue } from '../games/legion/engine';
 import { POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
+import { legionStatus } from '../games/legion/status';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
@@ -100,6 +101,7 @@ export default function LegionGame({blocked,onExit,sound}:{blocked:boolean;onExi
   const canStart=!disabled&&['prep','intermission'].includes(state.phase)&&population>0;
   const unit=state.units.find(u=>u.id===inspected);
   const selectedDef=UNIT_DEFS[selected];
+  const status=legionStatus(state);
   return <main id="main" className="legion-game" data-screen="legion" data-phase={state.phase} data-time={state.time.toFixed(2)} data-kills={state.kills} data-enemies={state.enemies.length}>
     <div className="legion-shell" inert={disabled||undefined}>
       <header className="legion-header">
@@ -114,6 +116,11 @@ export default function LegionGame({blocked,onExit,sound}:{blocked:boolean;onExi
       </header>
       <section className="legion-battlefield" aria-label="군단 배치와 자동 전투">
         <LegionBoard state={state} selected={selected} onPlace={place} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
+        {terminal?null:<div className="legion-status" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}, ${status.preview?'적':'남은 적'} ${status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}`}>
+          <span>{status.preview?'다음 습격':'습격'} <b>{status.wave}/{status.waves}</b></span>
+          <span>{status.preview?'적':'남은 적'} <b>{status.remaining}</b></span>
+          <span className="legion-status-hp">마을 <i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i> <b>{status.hp}/{status.maxHp}</b></span>
+        </div>}
         <div className="legion-field-top"><span>이동 · 공격 · 스킬 자동</span><span>전장 적 <b>{state.enemies.length}</b> · 격퇴 <b>{state.kills}</b></span></div>
         {state.phase==='prep'?<div className="legion-deploy-hint">병종 선택 → 청록색 구역에 배치</div>:null}
         {state.phase==='wave'?<div className="legion-wave-progress" aria-label={`출현 ${state.spawned}/${WAVE_TOTALS[state.wave-1]}`}><span>습격 {state.spawned}/{WAVE_TOTALS[state.wave-1]}</span><progress max={WAVE_TOTALS[state.wave-1]} value={state.spawned}/></div>:null}
@@ -121,6 +128,7 @@ export default function LegionGame({blocked,onExit,sound}:{blocked:boolean;onExi
       </section>
       <footer className="legion-command">
         <div className="legion-supply"><span>출전 병력</span><strong>{population}<i>/{POPULATION_CAP}</i></strong><small>최고 격퇴 {best}</small></div>
+        <div className="legion-funds" aria-label={`소환 골드 ${state.coins}, 병력 ${population}/${POPULATION_CAP}`}><span><i className="legion-coin" aria-hidden="true"/><b>{state.coins}</b></span><span>병력 <b>{population}/{POPULATION_CAP}</b></span></div>
         <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],unavailable=state.coins<d.cost||population+d.count>POPULATION_CAP;return <button key={kind} className={`legion-card ${unavailable?'unavailable':''}`} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}명 · ${d.description}`);}}} aria-label={`${d.name} ${d.count}명, ${d.cost} 골드`}><LegionPortrait kind={kind} index={d.sprite}/><span><strong>{d.name}<small> ×{d.count}</small></strong><b>{d.cost} G</b></span></button>;})}</div>
         <div className="legion-primary-actions">{state.phase==='wave'?null:<button className="legion-start" disabled={!canStart} onClick={()=>dispatch({type:'start'})}>{state.phase==='intermission'?'다음 습격':'전투 시작'}<span>▶</span></button>}
 
