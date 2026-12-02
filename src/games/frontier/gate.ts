@@ -1,0 +1,46 @@
+import { PADS, TOWER_COST, distance, type Command, type Frontier } from './engine.ts';
+
+/** How far the squad may stand from a pad and still build there (mirrors `actFrontier`). */
+export const COMMAND_BUILD_REACH = 8;
+
+export type PadInfo = {
+  pad: number;
+  kind: 'build' | 'upgrade' | 'max' | 'far';
+  level: number;
+  cost: number;
+  short: number;
+  tag: string;
+  confirm: string;
+};
+
+export function padVisible(mode: Frontier['mode'], pad: number): boolean {
+  return mode !== 'solo' && pad >= 0 && pad < PADS.length && !(mode === 'defense' && pad > 3);
+}
+
+/** What a build pad offers right now, with the words for its tag and its confirm label. */
+export function padInfo(s: Pick<Frontier, 'mode' | 'hero' | 'towers' | 'gold'>, pad: number): PadInfo {
+  const level = s.towers.find(t => t.pad === pad)?.level ?? 0;
+  if (s.mode === 'command' && distance(s.hero, PADS[pad]) > COMMAND_BUILD_REACH) {
+    return { pad, kind: 'far', level, cost: 0, short: 0, tag: level ? `Lv${level}` : '가서 건설', confirm: '이 지점으로 이동' };
+  }
+  if (level >= TOWER_COST.maxLevel) return { pad, kind: 'max', level, cost: 0, short: 0, tag: `Lv${level} 최대`, confirm: '최대 단계' };
+  const kind = level ? 'upgrade' : 'build';
+  const cost = level ? TOWER_COST.upgrade : TOWER_COST.build;
+  const short = Math.max(0, cost - s.gold);
+  const tag = level ? `Lv${level} ↑${cost}` : `${cost}`;
+  const confirm = short ? `금화 ${short} 부족` : level ? `강화 Lv${level + 1} · ${cost}` : `노포 건설 ${cost}`;
+  return { pad, kind, level, cost, short, tag, confirm };
+}
+
+/**
+ * A tap on a pad. The first tap only selects it (range and price on screen); a second tap
+ * on the same pad builds or upgrades. A far pad in 변경 지휘 still sends the squad at once,
+ * and a maxed pad does nothing.
+ */
+export function tapPad(s: Pick<Frontier, 'mode' | 'hero' | 'towers' | 'gold'>, armed: number | null, pad: number): { armed: number | null; command?: Command } {
+  const info = padInfo(s, pad);
+  if (info.kind === 'far') return { armed: null, command: { type: 'move', point: PADS[pad] } };
+  if (info.kind === 'max') return { armed: pad };
+  if (armed === pad) return info.short ? { armed: pad } : { armed: null, command: { type: 'build', pad } };
+  return { armed: pad };
+}

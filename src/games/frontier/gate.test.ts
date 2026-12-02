@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { actFrontier, createFrontier, PADS, TOWER_COST } from './engine.ts';
+import { padInfo, padVisible, tapPad } from './gate.ts';
+
+test('two taps build: the first only selects, the second spends exactly what the engine charges', () => {
+  let s = createFrontier('defense');
+  const first = tapPad(s, null, 1);
+  assert.deepEqual(first, { armed: 1 });
+  assert.equal(padInfo(s, 1).confirm, '노포 건설 60');
+  const second = tapPad(s, first.armed, 1);
+  assert.deepEqual(second, { armed: null, command: { type: 'build', pad: 1 } });
+  s = actFrontier(s, second.command!);
+  assert.equal(s.gold, 180 - TOWER_COST.build);
+  assert.equal(padInfo(s, 1).tag, `Lv1 ↑${TOWER_COST.upgrade}`);
+  assert.equal(padInfo(s, 1).confirm, '강화 Lv2 · 90');
+  assert.deepEqual(tapPad(s, 1, 2), { armed: 2 }, 'tapping another pad moves the selection, no spending');
+});
+
+test('short of gold: the label says how much, a second tap does not send a build', () => {
+  const s = { ...createFrontier('defense'), gold: 50 };
+  const info = padInfo(s, 0);
+  assert.equal(info.short, 10);
+  assert.equal(info.confirm, '금화 10 부족');
+  assert.deepEqual(tapPad(s, 0, 0), { armed: 0 });
+});
+
+test('max level and far pads', () => {
+  let s = { ...createFrontier('defense'), gold: 999 };
+  for (let i = 0; i < TOWER_COST.maxLevel; i++) s = actFrontier(s, { type: 'build', pad: 0 });
+  assert.equal(s.towers[0].level, TOWER_COST.maxLevel);
+  assert.equal(padInfo(s, 0).kind, 'max');
+  assert.deepEqual(tapPad(s, 0, 0), { armed: 0 }, 'a maxed pad never sends a build');
+  const c = createFrontier('command');
+  const far = PADS.findIndex(p => Math.hypot(p.x - c.hero.x, p.z - c.hero.z) > 8);
+  assert.ok(far >= 0);
+  assert.equal(padInfo(c, far).kind, 'far');
+  assert.deepEqual(tapPad(c, null, far), { armed: null, command: { type: 'move', point: PADS[far] } });
+  const near = PADS.findIndex(p => Math.hypot(p.x - c.hero.x, p.z - c.hero.z) <= 8);
+  assert.ok(near >= 0);
+  assert.equal(actFrontier(c, tapPad(c, near, near).command!).towers.length, 1, 'a near pad builds in 변경 지휘 too');
+  assert.equal(padVisible('defense', 4), false);
+  assert.equal(padVisible('command', 5), true);
+  assert.equal(padVisible('solo', 0), false);
+});

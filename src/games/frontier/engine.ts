@@ -15,6 +15,7 @@ export type Enemy=Point&{id:number;hp:number;cooldown:number;path:number;maxHp?:
 export type FallenWood={enemy:Enemy;at:number};
 export type Frontier={mode:Mode;phase:'ready'|'playing'|'won'|'lost';paused:boolean;speed:1|2;time:number;wave:number;remaining:number;spawnIn:number;gold:number;coreHp:number;coreHitAt?:number;hero:Point&{hp:number;maxHp:number;target:Point;heading:number;moving:boolean;strike:number;cooldown:number;skill:number;dash:number;dashTrace?:DashTrace;dashMotion?:DashMotion;walkDistance:number;walkStartDistance?:number;settle?:{time:number;walkTime:number;walkWeight?:number};attack?:HeroAttack};squad:SquadMember[];enemies:Enemy[];towers:Tower[];bolts:Bolt[];beacon:number;crystals:number[];crystalClaimedAt?:Record<number,number>;fallen?:FallenWood[];kills:number;xp:number;level:number;serial:number;effects:{id:number;from:Point;to:Point;kind:'shot'|'skill'|'hit'|'impact'|'club'|'hammer'|'shockwave';life:number}[];message:string};
 export const MODES={defense:{name:'성문 방어',tag:'타워 디펜스',goal:'3개 웨이브를 막고 성문을 지키세요.',control:'빛나는 건설 지점을 눌러 포탑을 배치·강화하세요.',size:40},command:{name:'변경 지휘',tag:'디펜스 + 분대 지휘',goal:'분대로 동쪽 봉화를 점령하고 3개 웨이브를 막으세요.',control:'땅을 눌러 분대 이동 · 가까운 건설 지점에 전초 포탑 배치',size:64},solo:{name:'수정 원정',tag:'영웅 직접 조작',goal:'적 6마리·수정 3개를 확보한 뒤 동쪽 출구로 이동하세요.',control:'WASD / 방향 패드 이동 · 근접 강타 Q · 충격파 E · 돌진 Space (준비 취소)',size:64}} as const;
+export const TOWER_RANGE=12,TOWER_COST={build:60,upgrade:90,maxLevel:3} as const;
 export const PADS:Point[]=[{x:-21,z:12},{x:-9,z:8},{x:-24,z:-7},{x:-7,z:-16},{x:15,z:5},{x:19,z:-12}];
 export const CORE={x:-14,z:21},BEACON={x:19,z:-17},EXIT={x:23,z:-23};
 export const CRYSTALS:Point[]=[{x:-20,z:-14},{x:17,z:12},{x:20,z:-16}];
@@ -71,8 +72,8 @@ export function actFrontier(previous:Frontier,a:Command):Frontier{
  if(a.type==='build'&&s.mode!=='solo'){
   const p=PADS[a.pad];if(!p||s.mode==='defense'&&a.pad>3)return previous;
   if(s.mode==='command'&&distance(s.hero,p)>8){s.message='분대를 건설 지점 가까이 이동하세요.';return s;}
-  const tower=s.towers.find(t=>t.pad===a.pad),cost=tower?90:60;
-  if(s.gold<cost){s.message=`금화 ${cost} 필요`;return s;}if(tower&&tower.level>=3)return previous;
+  const tower=s.towers.find(t=>t.pad===a.pad),cost=tower?TOWER_COST.upgrade:TOWER_COST.build;
+  if(s.gold<cost){s.message=`금화 ${cost} 필요`;return s;}if(tower&&tower.level>=TOWER_COST.maxLevel)return previous;
   s.gold-=cost;if(tower)tower.level++;else s.towers.push({pad:a.pad,level:1,cooldown:0,heading:Math.PI,actionTime:null,targetId:null,released:false});s.message=tower?`포탑 ${tower.level}단계 강화`:'포탑 건설 완료';return s;
  }
  if(s.phase!=='playing')return previous;
@@ -144,7 +145,7 @@ export function stepFrontier(previous:Frontier,elapsed:number,axis:Point={x:0,z:
    tower.actionTime+=dt;
    if(!tower.released&&tower.actionTime+1e-9>=BALLISTA.release){
     tower.released=true;const target=s.enemies.find(e=>e.id===tower.targetId&&e.hp>0);
-    if(target&&distance(target,p)<12){const muzzle=ballistaMuzzle(p.x,p.z,heightAt(p.x,p.z),tower.heading);s.bolts.push({id:s.serial++,pad:tower.pad,targetId:target.id,position:muzzle,previous:{...muzzle},damage:23*tower.level,life:BALLISTA.boltLifetime});tower.cooldown=BALLISTA.interval-BALLISTA.release;}
+    if(target&&distance(target,p)<TOWER_RANGE){const muzzle=ballistaMuzzle(p.x,p.z,heightAt(p.x,p.z),tower.heading);s.bolts.push({id:s.serial++,pad:tower.pad,targetId:target.id,position:muzzle,previous:{...muzzle},damage:23*tower.level,life:BALLISTA.boltLifetime});tower.cooldown=BALLISTA.interval-BALLISTA.release;}
    }
    if(tower.actionTime>=BALLISTA.duration){tower.actionTime=null;tower.targetId=null;}
    continue;
