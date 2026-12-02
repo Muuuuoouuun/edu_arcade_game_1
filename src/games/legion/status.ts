@@ -44,3 +44,15 @@ export function legionStatus(s: LegionState): LegionStatus {
   const hotLane = most > 0 && lanes.filter(n => n === most).length === 1 ? lanes.indexOf(most) : null;
   return { wave, waves: WAVE_COUNT, preview: preparing && s.wave < WAVE_COUNT, remaining, lanes, hotLane, hp: Math.max(0, s.hp), maxHp: LEGION_TOWN_HP };
 }
+
+export type CardBlock = { reason: 'gold' | 'cap'; label: string };
+
+/**
+ * Why a unit card cannot be bought right now, or null when it can.
+ * A full army wins over missing gold: saving up would not help.
+ */
+export function cardBlock(coins: number, population: number, cap: number, unit: { cost: number; count: number }): CardBlock | null {
+  if (population + unit.count > cap) return { reason: 'cap', label: '병력 가득' };
+  if (coins < unit.cost) return { reason: 'gold', label: `${unit.cost - coins} G 부족` };
+  return null;
+}

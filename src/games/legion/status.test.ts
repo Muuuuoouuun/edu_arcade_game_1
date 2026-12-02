@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion, stepLegion } from './engine.ts';
 import { WAVE_COUNT, WAVE_TOTALS } from './data.ts';
-import { LEGION_TOWN_HP, legionStatus } from './status.ts';
+import { LEGION_TOWN_HP, cardBlock, legionStatus } from './status.ts';
 import type { LegionState } from './types.ts';
 
 const ready = () => actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 1050, y: 450 } });
@@ -59,4 +59,13 @@ test('status is read-only and handles the finished battle', () => {
   assert.equal(st.preview, false);
   const won: LegionState = { ...s, phase: 'won', wave: WAVE_COUNT, enemies: [] };
   assert.equal(legionStatus(won).wave, WAVE_COUNT);
+});
+
+test('card block: shortfall in gold, a full army first', () => {
+  const archer = { cost: 30, count: 2 };
+  assert.equal(cardBlock(30, 0, 24, archer), null);
+  assert.deepEqual(cardBlock(18, 0, 24, archer), { reason: 'gold', label: '12 G 부족' });
+  assert.equal(cardBlock(99, 22, 24, archer), null, 'exactly reaching the cap is allowed');
+  assert.deepEqual(cardBlock(99, 23, 24, archer), { reason: 'cap', label: '병력 가득' });
+  assert.deepEqual(cardBlock(0, 24, 24, archer), { reason: 'cap', label: '병력 가득' }, 'more gold would not help');
 });

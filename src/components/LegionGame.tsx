@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createLegion, actLegion, stepLegion, deploymentIssue } from '../games/legion/engine';
 import { POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
-import { legionStatus } from '../games/legion/status';
+import { cardBlock, legionStatus } from '../games/legion/status';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
@@ -129,7 +129,7 @@ export default function LegionGame({blocked,onExit,sound}:{blocked:boolean;onExi
       <footer className="legion-command">
         <div className="legion-supply"><span>출전 병력</span><strong>{population}<i>/{POPULATION_CAP}</i></strong><small>최고 격퇴 {best}</small></div>
         <div className="legion-funds" aria-label={`소환 골드 ${state.coins}, 병력 ${population}/${POPULATION_CAP}`}><span><i className="legion-coin" aria-hidden="true"/><b>{state.coins}</b></span><span>병력 <b>{population}/{POPULATION_CAP}</b></span></div>
-        <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],unavailable=state.coins<d.cost||population+d.count>POPULATION_CAP;return <button key={kind} className={`legion-card ${unavailable?'unavailable':''}`} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}명 · ${d.description}`);}}} aria-label={`${d.name} ${d.count}명, ${d.cost} 골드`}><LegionPortrait kind={kind} index={d.sprite}/><span><strong>{d.name}<small> ×{d.count}</small></strong><b>{d.cost} G</b></span></button>;})}</div>
+        <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],block=cardBlock(state.coins,population,POPULATION_CAP,d);return <button key={kind} className={`legion-card ${block?'unavailable':''}`} data-block={block?.reason} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}명 · ${d.description}`);}}} aria-label={`${d.name} ${d.count}명, ${d.cost} 골드${block?`, ${block.label}`:''}`}><LegionPortrait kind={kind} index={d.sprite}/><span><strong>{d.name}<small> ×{d.count}</small></strong>{block?<em className="legion-card-block">{block.label}</em>:<b>{d.cost} G</b>}</span></button>;})}</div>
         <div className="legion-primary-actions">{state.phase==='wave'?null:<button className="legion-start" disabled={!canStart} onClick={()=>dispatch({type:'start'})}>{state.phase==='intermission'?'다음 습격':'전투 시작'}<span>▶</span></button>}
 
         </div>
