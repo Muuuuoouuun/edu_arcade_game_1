@@ -7,6 +7,10 @@ import { addRound, readSaved, saveState } from './lib/storage';
 import type { RoundRecord } from './lib/storage';
 import { playSound, setSound, unlockAudio } from './lib/sound';
 import { NATIVE_BACK } from './lib/nativeEvents';
+import { LEGION_BEST_KEY, RUSH_SAVE_KEY, legionBest, rushProgress } from './lib/titleProgress';
+
+const readRush = () => { try { return rushProgress(localStorage.getItem(RUSH_SAVE_KEY)); } catch { return null; } };
+const readLegion = () => { try { return legionBest(localStorage.getItem(LEGION_BEST_KEY)); } catch { return 0; } };
 
 const DefenseGame = lazy(() => import('./components/DefenseGame'));
 
@@ -14,7 +18,9 @@ const DefenseGame = lazy(() => import('./components/DefenseGame'));
 export default function ArcanaApp() {
   const [saved, setSaved] = useState(readSaved);
   const [campaign, setCampaign] = useState(readCampaign);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState<false | 'camp' | 'legion'>(false);
+  const [rush] = useState(readRush);
+  const [legion, setLegion] = useState(readLegion);
   const [settings, setSettings] = useState(false);
   const hasJourney = campaign.cleared.length > 0 || campaign.processedRuns.length > 0;
 
@@ -23,6 +29,7 @@ export default function ArcanaApp() {
   const leave = useCallback(() => {
     setPlaying(false);
     setCampaign(readCampaign());
+    setLegion(readLegion());
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
   useEffect(() => {
@@ -34,8 +41,8 @@ export default function ArcanaApp() {
     window.addEventListener(NATIVE_BACK, back);
     return () => window.removeEventListener(NATIVE_BACK, back);
   }, [playing, leave]);
-  const start = () => {
-    unlockAudio(); playSound('start'); setPlaying(true);
+  const start = (view: 'camp' | 'legion' = 'camp') => {
+    unlockAudio(); playSound('start'); setPlaying(view);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
   const toggleSound = () => {
@@ -46,7 +53,7 @@ export default function ArcanaApp() {
   return <div className={`arcana-app ${playing ? 'arcana-playing' : 'arcana-on-title'}`}>
     <a className="skip-link" href="#main">본문으로 바로 가기</a>
     {playing ? <Suspense fallback={<main id="main" className="arcana-loading" role="status"><span aria-hidden="true">✦</span>마을의 문을 여는 중…</main>}>
-      <DefenseGame blocked={settings} sound={saved.sound} onToggleSound={toggleSound} onExit={leave} onFinish={finish}/>
+      <DefenseGame blocked={settings} sound={saved.sound} onToggleSound={toggleSound} onExit={leave} onFinish={finish} startInLegion={playing === 'legion'}/>
     </Suspense> : <main id="main" className="arcana-title">
       <div className="arcana-title-art" aria-hidden="true"/>
       <div className="arcana-title-haze" aria-hidden="true"/>
@@ -54,22 +61,34 @@ export default function ArcanaApp() {
         <header className="arcana-title-top"><span className="arcana-world-mark">✦ THE GUARDIANS OF ARCANA</span><button className="arcana-settings-button" onClick={() => setSettings(true)} aria-label="게임 설정 열기"><SettingsIcon/></button></header>
         <div className="arcana-title-brand"><p>작은 마을에서 시작되는 큰 모험</p><span className="arcana-wordmark" aria-hidden="true">ARCANA</span><h1>아르카나 수비대</h1><div className="arcana-title-rule" aria-hidden="true"><i/>✦<i/></div></div>
         <nav className="arcana-title-bottom arcana-mode-picker" aria-label="플레이 모드 선택">
-          <p className="arcana-mode-heading">오늘, 어떤 전장을 지킬까요?</p>
-          <a className="arcana-mode arcana-mode-main" href="/rush.html">
+          <p className="arcana-mode-heading">{rush ? '오늘, 어디서 이어갈까요?' : '오늘, 어떤 전장을 지킬까요?'}</p>
+          {rush ? <a className="arcana-continue" href="/rush.html" aria-label={`마을 수비 이어하기, 스테이지 ${rush.stage}, 별 ${rush.stars}개, 성 레벨 ${rush.castle}`}>
             <span className="arcana-mode-mark" aria-hidden="true">✦</span>
-            <span><small>RUSH · 3D 전투와 마을 성장</small><strong>마을 수비</strong><span>영웅을 움직여 싸우고, 보상으로 마을을 키워요</span></span>
-            <b aria-hidden="true">→</b>
-          </a>
-          <button className="arcana-mode" onClick={start}>
-            <Icon name="play" size={23}/>
-            <span><strong>원정{hasJourney ? ' 이어가기' : ''}</strong><span>{hasJourney ? `구한 마을 ${campaign.cleared.length}/${STAGE_COUNT} · 동료 ${campaign.visitors.length}명` : '영웅과 타워로 길목 방어 · 동료와 장비 성장'}</span><small>원정 거점에서 군단 방어도 선택할 수 있어요</small></span>
-            <b aria-hidden="true">→</b>
-          </button>
-          <a className="arcana-mode" href="/frontier.html">
-            <span className="arcana-mode-mark" aria-hidden="true">⚑</span>
-            <span><strong>전술 훈련</strong><span>성문 방어 · 분대 지휘 · 솔로 직접 조작</span><small>독립 훈련 · 마을 성장 보상 없음</small></span>
-            <b aria-hidden="true">→</b>
-          </a>
+            <span><small>이어하기 · 마을 수비</small><strong>스테이지 {rush.stage} · 성 Lv{rush.castle}</strong></span>
+            <b>출전 <span aria-hidden="true">▶</span></b>
+          </a> : null}
+          <div className="arcana-mode-grid">
+            <a className={`arcana-mode ${rush ? '' : 'arcana-mode-main'}`} href="/rush.html">
+              <span className="arcana-mode-mark" aria-hidden="true">✦</span>
+              <span><small>RUSH · 3D 전투와 마을 성장</small><strong>마을 수비</strong><span>영웅을 움직여 싸우고, 보상으로 마을을 키워요</span>{rush ? <em className="arcana-mode-chip">★ {rush.stars} / {rush.maxStars}</em> : null}</span>
+              <b aria-hidden="true">→</b>
+            </a>
+            <button className="arcana-mode" onClick={() => start('camp')}>
+              <Icon name="play" size={23}/>
+              <span><strong>원정{hasJourney ? ' 이어가기' : ''}</strong><span>{hasJourney ? `구한 마을 ${campaign.cleared.length}/${STAGE_COUNT} · 동료 ${campaign.visitors.length}명` : '영웅과 타워로 길목 방어 · 동료와 장비 성장'}</span>{hasJourney ? <em className="arcana-mode-chip">{campaign.cleared.length} / {STAGE_COUNT}</em> : null}</span>
+              <b aria-hidden="true">→</b>
+            </button>
+            <button className="arcana-mode" onClick={() => start('legion')}>
+              <span className="arcana-mode-mark" aria-hidden="true">⛨</span>
+              <span><strong>군단 방어</strong><span>병종을 배치하면 자동 전투 · 4번의 습격</span>{legion ? <em className="arcana-mode-chip">최고 격퇴 {legion}</em> : <em className="arcana-mode-chip arcana-mode-chip-new">새 모드</em>}</span>
+              <b aria-hidden="true">→</b>
+            </button>
+            <a className="arcana-mode" href="/frontier.html">
+              <span className="arcana-mode-mark" aria-hidden="true">⚑</span>
+              <span><strong>전술 훈련</strong><span>성문 방어 · 분대 지휘 · 솔로 직접 조작</span><em className="arcana-mode-chip arcana-mode-chip-muted">연습 · 보상 없음</em></span>
+              <b aria-hidden="true">→</b>
+            </a>
+          </div>
           <p className="arcana-title-save">각 모드의 성장과 기록은 이 기기에 따로 저장됩니다</p>
         </nav>
       </div>
