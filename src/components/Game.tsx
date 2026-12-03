@@ -6,9 +6,9 @@ import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
 import { Dialog } from './Dialog';
 import { Icon } from './Icon';
-import { QuizQuestion, QuizReview } from './QuizQuestion';
+import { QuizQuestion } from './QuizQuestion';
+import { ResultStage } from './ResultStage';
 import { quizModeLabel } from '../games/quizData';
-import { recordDelta } from '../lib/recordDelta';
 import type { QuizMode } from '../games/quizData';
 
 export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExit, onFinish, onReplay, onChangeTopic }: { id: GameId; best: number; quizMode?: QuizMode; sound: boolean; onToggleSound: () => void; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: () => void; onChangeTopic: () => void }) {
@@ -47,6 +47,6 @@ export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExi
     </section>
     <p className="game-instruction">{id === 'memory' ? '카드 두 장을 뒤집어 영어와 뜻의 짝을 맞춰요' : <>정답을 클릭하거나 <strong>1–4</strong> 키를 누르세요</>}</p>
     {s.phase === 'paused' ? <Dialog title="일시 정지" onClose={resume}><Art kind={info.art} className="dialog-art"/><h2>잠깐 쉬어가요.</h2><p>준비되면 콤보를 이어가 볼까요?</p><button className="primary-button" onClick={resume}><Icon name="play"/>계속 플레이</button><button className="text-button" onClick={onExit}>게임 목록으로 나가기</button>{id === 'quiz' ? <button className="text-button" onClick={onChangeTopic}>다른 주제 고르기</button> : null}</Dialog> : null}
-    {s.phase === 'result' ? <Dialog onClose={onExit} title="플레이 결과" className="result-dialog"><Art kind={info.art} className="dialog-art"/><div className="result-main"><h2>{s.score > bestBefore ? '최고 기록, 팡!' : s.total === 0 ? '다음 판은 더 신나게!' : '한 판 제대로 놀았다!'}</h2><strong className="result-score">{s.score.toLocaleString()}<small>점</small></strong><div className="result-stats"><div><strong>{s.correct}<small> / {s.total}</small></strong><span>{id === 'memory' ? '찾은 짝꿍 / 시도' : '맞힌 문제'}</span></div><div><strong>{s.maxCombo}</strong><span>최대 콤보</span></div></div>{id === 'quiz' ? <QuizReview reviews={s.reviews}/> : s.mistakes.length ? <details className="review"><summary>아까 그 문제, 정답 보기 ({s.mistakes.length})</summary><ul>{[...new Set(s.mistakes)].map((mistake, i) => <li key={i}>{mistake}</li>)}</ul></details> : null}</div><div className="result-actions"><p className="result-delta">{recordDelta(s.score, bestBefore)}</p><button className="primary-button" onClick={onReplay}><Icon name="play"/>한 판 더!</button>{id === 'quiz' ? <button className="text-button" onClick={onChangeTopic}>다른 주제 고르기</button> : null}<button className="text-button" onClick={onExit}>게임 목록으로</button></div></Dialog> : null}
+    {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={onReplay} onExit={onExit} onChangeTopic={onChangeTopic}/> : null}
   </main>;
 }
