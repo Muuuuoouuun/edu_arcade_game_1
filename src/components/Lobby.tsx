@@ -4,10 +4,10 @@ import type { GameStats, RoundRecord } from '../lib/storage';
 import { dailyChallenge, starTotal } from '../lib/hubLobby';
 import { Art } from './Art';
 import { Icon } from './Icon';
+import { HubBar, Trophy } from './HubBar';
 
 const CARDS: GameId[] = ['math', 'word', 'memory', 'quiz', 'race', 'defense'];
 
-const Trophy = ({ size = 14 }: { size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="hub-trophy"><path d="M7 3h10v6a5 5 0 0 1-10 0Zm5 11v5m-4 2h8M7 5H3.5v2.5A3.5 3.5 0 0 0 7 11m10-6h3.5v2.5A3.5 3.5 0 0 1 17 11"/></svg>;
 
 /** Mini-game hub as a game lobby: top bar, today's challenge and a rail of game cards. */
 export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, onProfile, now = Date.now() }: {
@@ -19,13 +19,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
   const info = GAME_INFO[daily.game];
   const goalText = daily.first ? (daily.done ? '첫 판 완료!' : '첫 판을 끝까지!') : daily.done ? '오늘의 별 획득!' : null;
   return <main className={`hub${daily.newPlayer ? ' is-first' : ''}`} id="main">
-    <header className="hub-bar">
-      <h1 className="hub-logo"><span className="hub-logo-mark" aria-hidden="true"><Icon name="gamepad" size={20}/></span>PLAYGROUND</h1>
-      <span className="hub-stars" role="img" aria-label={`모은 별 ${stars}개`}><span aria-hidden="true">★</span><b aria-hidden="true">{stars.toLocaleString('ko-KR')}</b></span>
-      <button className="hub-sq" onClick={onRecords} aria-label="내 기록"><Trophy size={22}/></button>
-      <button className="hub-sq" onClick={onSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/></button>
-      <button className="hub-sq hub-profile" onClick={onProfile} aria-label={`${name} 프로필 수정`}><Icon name="user" size={22}/></button>
-    </header>
+    <HubBar stars={stars} sound={sound} name={name} onSound={onSound} onProfile={onProfile} onRecords={onRecords}/>
     <section className={`hub-daily${daily.done ? ' is-done' : ''}`} aria-labelledby="hub-daily-title">
       <span className="hub-rays" aria-hidden="true"/>
       <span className="hub-ribbon">오늘의 도전</span>
