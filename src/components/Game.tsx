@@ -10,7 +10,7 @@ import { QuizQuestion, QuizReview } from './QuizQuestion';
 import { quizModeLabel } from '../games/quizData';
 import type { QuizMode } from '../games/quizData';
 
-export function Game({ id, best, quizMode = 'mixed', onExit, onFinish, onReplay, onChangeTopic }: { id: GameId; best: number; quizMode?: QuizMode; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: () => void; onChangeTopic: () => void }) {
+export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExit, onFinish, onReplay, onChangeTopic }: { id: GameId; best: number; quizMode?: QuizMode; sound: boolean; onToggleSound: () => void; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: () => void; onChangeTopic: () => void }) {
   const [seed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0]);
   const { state: s, question, quizQuestion, quizCount, cards, answer, flip, pause, resume } = useRound(id, seed, quizMode);
   const saved = useRef(false);
@@ -24,7 +24,7 @@ export function Game({ id, best, quizMode = 'mixed', onExit, onFinish, onReplay,
   }, [s.phase, s.score, s.correct, s.total, s.maxCombo, id, quizMode, onFinish]);
 
   return <main className={`game-page game-${id}`} id="main">
-    <div className="game-title-row"><button className="back-button" onClick={s.phase === 'playing' ? pause : onExit}><Icon name="back"/>게임으로</button><div className="game-heading"><h1>{info.title}</h1><p>{id === 'quiz' ? `${quizModeLabel(quizMode)} · 아는 만큼 팡! 콤보로 세계 정복!` : info.caption}</p></div></div>
+    <header className="game-bar"><button className="game-bar-button" onClick={s.phase === 'playing' ? pause : onExit} aria-label={s.phase === 'playing' ? '일시정지하고 게임 목록 보기' : '게임 목록으로'}><Icon name="back" size={22}/></button><div className="game-heading"><h1>{info.title}</h1><p>{id === 'quiz' ? `${quizModeLabel(quizMode)} · 아는 만큼 팡!` : info.caption}</p></div><button className="game-bar-button" onClick={onToggleSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/></button></header>
     <section className={`arena ${fever ? 'fever' : ''} ${s.remaining < 10000 ? 'time-low' : ''}`} aria-label={`${info.title} 게임 화면`}>
       <div className="hud"><div className="hud-stat timer"><span className="clock-icon" aria-hidden="true"/><strong>{Math.ceil(s.remaining / 1000)}<small>초</small></strong></div><div className="hud-stat"><Icon name="star" size={32}/><strong>{s.score.toLocaleString()}<small>점</small></strong></div><div className="hud-stat combo-stat"><span className="combo-icon" aria-hidden="true">✦</span><strong>{s.combo}<small>콤보</small></strong></div><button className="icon-button pause-button" onClick={pause} disabled={s.phase !== 'playing'} aria-label="일시 정지"><Icon name="pause"/></button></div>
       <div className="timer-track" role="progressbar" aria-label="남은 시간" aria-valuenow={Math.ceil(s.remaining / 1000)} aria-valuemin={0} aria-valuemax={60}><div style={{ width: `${s.remaining / 600}%` }}/></div>

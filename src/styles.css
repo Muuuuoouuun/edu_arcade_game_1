@@ -162,3 +162,21 @@
 .continue-card:hover{transform:translateY(-2px)}
 .game-card-best{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:14px;background:#ffffffb8;font-size:15px;font-weight:700;color:#3f2c55}.game-card-best[data-new]{background:#ffffff70;color:#6b5683}
 @media(max-width:600px){.continue-row{margin-bottom:18px}.continue-row h2{font-size:21px}.continue-row>div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px 4px}.continue-card{min-height:60px;padding:8px 8px 8px 14px}.continue-card strong{font-size:18px}.continue-card small{font-size:13px}.continue-play{width:36px;height:36px}.game-card-best{font-size:14px;margin-top:8px}}
+/* Design loop 10: while a game is on screen the site header gives way to a one-line game bar and the board fills one screen. */
+.app-shell[data-chrome=game]{padding-top:10px;padding-bottom:10px}
+.game-bar{display:flex;align-items:center;gap:12px;height:56px;padding:0 6px;border-radius:28px;background:#ffffffbd;box-shadow:0 10px 24px #46287908;margin-bottom:12px;flex:none}
+.game-bar .game-heading{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px;text-align:left}
+.game-bar .game-heading h1{font-size:28px;line-height:1.1;letter-spacing:-.5px;white-space:nowrap}
+.game-bar .game-heading p{font-size:15px;margin:0;color:#6b5683;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-bar-button{width:44px;height:44px;border-radius:50%;background:#efe8fd;color:#5b3aa8;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.game-bar-button:hover{background:#e1d6fa}
+.app-shell[data-chrome=game] .game-page{display:flex;flex-direction:column;height:calc(100dvh - 20px);min-height:420px}
+.app-shell[data-chrome=game] .arena,.app-shell[data-chrome=game] .game-quiz .arena,.app-shell[data-chrome=game] .game-memory .arena{flex:1;min-height:0;display:flex;flex-direction:column}
+.app-shell[data-chrome=game] .question-stage{flex:1;min-height:150px;height:auto}
+.app-shell[data-chrome=game] .answers{flex:none;padding-bottom:4px}
+.app-shell[data-chrome=game] .memory-board{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:600px;margin:16px auto 0;align-self:center}
+.app-shell[data-chrome=game] .memory-card{min-height:0}
+.app-shell[data-chrome=game] .memory-card .art{max-height:100%;max-width:100%}
+.app-shell[data-chrome=game] .game-instruction{flex:none;margin:8px 0 0;font-size:15px}
+@media(pointer:coarse){.answer-slot kbd,.game-quiz .answer-slot kbd{display:none}.app-shell[data-chrome=game] .game-instruction{display:none}}
+@media(max-width:600px){.game-bar{height:52px;margin-bottom:10px;gap:8px}.game-bar .game-heading h1{font-size:23px}.game-bar .game-heading p{display:none}.app-shell[data-chrome=game] .arena{padding:14px 14px 18px}.app-shell[data-chrome=game] .timer-track{margin-top:12px}.app-shell[data-chrome=game] .question-stage{padding-top:30px;align-items:flex-start}.app-shell[data-chrome=game] .memory-board{margin-top:12px;width:100%;max-height:none}}
