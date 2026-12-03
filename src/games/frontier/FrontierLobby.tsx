@@ -1,0 +1,52 @@
+import type {ReactNode} from 'react';
+import {MODES,type Mode} from './engine';
+import {FRONTIER_THEMES,type FrontierTheme} from './themes';
+import {firstVisit,lobbyCards,modeObjectives,type FrontierProgress,type ObjectiveChip} from './progress';
+
+const svg=(children:ReactNode)=><svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
+const EMBLEM:Record<Mode,ReactNode>={
+ defense:svg(<path className="fl-fill" d="M4 21V8l2-2V4h2v2h8V4h2v2l2 2v13h-6v-5a2 2 0 0 0-4 0v5z"/>),
+ command:svg(<><path className="fl-line" d="M6 21V3"/><path className="fl-fill" d="M7 4h11l-3 4 3 4H7z"/></>),
+ solo:svg(<path className="fl-gem" d="M12 2l6 7-6 13-6-13z"/>),
+};
+const CHIP:Record<ObjectiveChip['icon'],ReactNode>={
+ wave:svg(<><path className="fl-wave" d="M3 15c3-4 6 4 9 0s6 4 9 0"/><path className="fl-wave fl-dim" d="M3 9c3-4 6 4 9 0s6 4 9 0"/></>),
+ gate:svg(<path className="fl-heart" d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>),
+ beacon:svg(<path className="fl-flame" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/>),
+ crystal:svg(<path className="fl-gem" d="M12 3l6 7-6 11-6-11z"/>),
+ foe:svg(<><path className="fl-bone" d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14z"/><circle className="fl-eye" cx="9" cy="11" r="1.8"/><circle className="fl-eye" cx="15" cy="11" r="1.8"/></>),
+ exit:svg(<path className="fl-wave" d="M5 12h12m-4-5 5 5-5 5"/>),
+};
+const CONTROL:Record<Mode,{icon:ReactNode;text:string}>={
+ defense:{icon:svg(<path className="fl-hand" d="M9 11V5a1.5 1.5 0 0 1 3 0v5l5 1.2c1 .3 1.6 1.2 1.4 2.2L17.5 20H10l-4-5c-.6-.8.4-1.9 1.3-1.3L9 15z"/>),text:'탭'},
+ command:{icon:svg(<path className="fl-hand" d="M9 11V5a1.5 1.5 0 0 1 3 0v5l5 1.2c1 .3 1.6 1.2 1.4 2.2L17.5 20H10l-4-5c-.6-.8.4-1.9 1.3-1.3L9 15z"/>),text:'탭 · 명령'},
+ solo:{icon:svg(<><circle className="fl-ring" cx="12" cy="12" r="9"/><circle className="fl-hand" cx="12" cy="12" r="4"/></>),text:'조이스틱'},
+};
+const PLAY=svg(<path className="fl-play" d="M7 4.5v15l13-7.5z"/>);
+
+/** 변경 전장 출전 화면: map thumbnails, three mode cards on real scenes, one 출격! on the card to play next. */
+export function FrontierLobby({theme,progress,onTheme,onChoose}:{theme:FrontierTheme;progress:FrontierProgress;onTheme:(t:FrontierTheme)=>void;onChoose:(m:Mode)=>void}){
+ const cards=lobbyCards(progress,theme),first=firstVisit(progress);
+ return <section className="fl" aria-label="변경 전장 출전">
+  <div className="fl-bar">
+   <a className="fl-sq" href="/" aria-label="아르카나로 돌아가기">{svg(<path className="fl-back" d="M15 5l-7 7 7 7"/>)}</a>
+   <h1 className="fl-crest"><i aria-hidden="true">{EMBLEM.defense}</i>변경 전장</h1>
+   <div className="fl-maps" role="group" aria-label="전장 지도">{(Object.keys(FRONTIER_THEMES) as FrontierTheme[]).map(id=><button key={id} className="fl-map" aria-pressed={theme===id} aria-label={FRONTIER_THEMES[id].name} onClick={()=>onTheme(id)}><img src={`/frontier/${id}-defense.jpg`} alt="" draggable={false}/><span aria-hidden="true">{FRONTIER_THEMES[id].name.slice(0,2)}</span></button>)}</div>
+  </div>
+  <ul className="fl-cards">{cards.map(c=>{const m=MODES[c.mode],chips=modeObjectives(c.mode);return <li key={c.mode}>
+   <button className="fl-card" data-mode={c.mode} data-next={c.next||undefined} data-cleared={c.cleared||undefined} onClick={()=>onChoose(c.mode)} aria-label={`${m.name}: ${chips.map(x=>x.label).join(', ')}, 조작 ${CONTROL[c.mode].text}${c.cleared?', 돌파함':''}${c.isNew?', 새 모드':''}${c.next?', 출격':''}`}>
+    <img className="fl-scene" src={`/frontier/${theme}-${c.mode}.jpg`} alt="" draggable={false}/>
+    <span className="fl-shade" aria-hidden="true"/>
+    <span className="fl-ctl" aria-hidden="true">{CONTROL[c.mode].icon}{CONTROL[c.mode].text}</span>
+    {c.cleared?<span className="fl-stamp" aria-hidden="true">돌파!</span>:null}
+    {c.isNew?<span className="fl-new" aria-hidden="true">NEW</span>:null}
+    {c.next&&first?<span className="fl-bubble" aria-hidden="true">처음이라면 여기부터!</span>:null}
+    <span className="fl-body" aria-hidden="true">
+     <span className="fl-id"><i className="fl-emb">{EMBLEM[c.mode]}</i><b>{m.name}</b></span>
+     <span className="fl-obj">{chips.map(x=><span key={x.icon}>{CHIP[x.icon]}{x.value?<b>{x.value}</b>:null}</span>)}</span>
+     {c.next?<span className="fl-go">출격!{PLAY}</span>:null}
+    </span>
+   </button></li>;})}</ul>
+  <p className="fl-sr">훈련 결과는 기존 원정의 저장·성장 골드에 반영되지 않습니다.</p>
+ </section>;
+}

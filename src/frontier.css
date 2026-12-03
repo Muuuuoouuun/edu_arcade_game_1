@@ -86,3 +86,67 @@
 .frontier-marker i:after{content:"";position:absolute;left:-1px;top:-6px;border:6px solid transparent;border-left:9px solid #d6a548}
 .frontier-marker[data-kind=crystal] i:after{border-left-color:#8fd3f0}.frontier-marker[data-locked] i:after{border-left-color:#8e979c}
 @media (prefers-reduced-motion:reduce){.frontier-marker{transition:none}}
+
+/* Cycle 25 — 출전 화면 A: one screen on phones, real 3D scenes, one 출격! */
+.fl{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);background:radial-gradient(90% 70% at 50% 0%,#2f5a55,#173332 60%,#0f2424);color:#f4ead2}
+.fl svg{width:22px;height:22px;fill:none;stroke:none}
+.fl .fl-fill{fill:#f3d58a;stroke:#6b4a12;stroke-width:1.2}.fl .fl-line{stroke:#f3d58a;stroke-width:2.4;stroke-linecap:round}.fl .fl-gem{fill:#8fe6ef;stroke:#1d5f6a;stroke-width:1.2}
+.fl .fl-wave{stroke:#f3d58a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.fl .fl-dim{opacity:.55}.fl .fl-heart{fill:#ff7a6b}.fl .fl-flame{fill:#ffb03b}.fl .fl-bone{fill:#e9e1cf}.fl .fl-eye{fill:#2a2f33}
+.fl .fl-hand{fill:#fff}.fl .fl-ring{stroke:#fff;stroke-width:2}.fl .fl-back{stroke:#f3d58a;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fl .fl-play{fill:#3d2700}
+.fl-bar{display:flex;align-items:center;gap:10px;flex:none;height:48px}
+.fl-sq{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(36,42,46,.88);border:2px solid #d6a54899;box-shadow:0 3px 0 #0006;text-decoration:none}
+.fl-sq:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.fl-crest{display:flex;align-items:center;gap:10px;margin:0 auto 0 0;font:800 22px/1 'Noto Sans KR',system-ui,sans-serif;letter-spacing:-.5px;color:#fff3d4;text-shadow:0 2px 0 #0008;white-space:nowrap}
+.fl-crest i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#3b6f68,#1d3f3c);border:2px solid #d6a548;box-shadow:0 0 0 3px #0005}
+.fl-crest svg{width:20px;height:20px}
+.fl-maps{display:flex;gap:8px}
+.fl-map{position:relative;width:58px;height:46px;padding:0;border-radius:12px;overflow:hidden;border:2px solid #ffffff33;background:#20403c;cursor:pointer}
+.fl-map[aria-pressed=true]{border-color:#d6a548;box-shadow:0 0 0 3px #d6a54855,0 3px 0 #0006}
+.fl-map img{width:100%;height:100%;object-fit:cover;opacity:.75}.fl-map[aria-pressed=true] img{opacity:1}
+.fl-map span{position:absolute;left:0;right:0;bottom:0;font:700 11px/15px system-ui;text-align:center;background:#000a;color:#fff}
+.fl-cards{flex:1;min-height:0;list-style:none;margin:0;padding:6px 0 4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fl-cards li{min-height:0}
+.fl-card{position:relative;display:block;width:100%;height:100%;min-height:200px;padding:0;border-radius:18px;overflow:hidden;cursor:pointer;color:inherit;text-align:left;background:#1b2f2e;border:2px solid #d6a54888;box-shadow:0 6px 0 #0b1a19,0 12px 20px #0007;transition:transform .15s}
+.fl-card[data-next]{border-color:#ffd877;box-shadow:0 0 0 3px #ffd87744,0 6px 0 #0b1a19,0 14px 26px #000a;transform:translateY(-4px)}
+.fl-card:hover{transform:translateY(-3px)}.fl-card:active{transform:translateY(3px);box-shadow:0 2px 0 #0b1a19}
+.fl-card:focus-visible{outline:3px solid #fff3d4;outline-offset:3px}
+.fl-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fl-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 22%,#0b1c1bcc 58%,#0b1c1b)}
+.fl-ctl{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 6px;border-radius:13px;background:#0b1c1bcc;font:700 12px system-ui;color:#fff}
+.fl-ctl svg{width:16px;height:16px}
+.fl-stamp{position:absolute;right:8px;top:8px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:3px solid #ffd877;color:#ffd877;font:900 14px/1 system-ui;background:#5a3b0ccc;box-shadow:0 0 0 3px #0005;transform:rotate(-14deg);animation:fl-stamp .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes fl-stamp{from{transform:rotate(-14deg) scale(1.8);opacity:0}}
+.fl-new{position:absolute;right:-3px;top:10px;padding:3px 10px 3px 12px;border-radius:10px 3px 3px 10px;background:linear-gradient(#ffd877,#d6a548);color:#3d2700;font:900 12px system-ui;box-shadow:0 2px 0 #6b4a12}
+.fl-bubble{position:absolute;left:50%;top:44px;transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:#fff3d4;color:#2a2f33;font:800 13px system-ui;white-space:nowrap;box-shadow:0 3px 0 #0005;animation:fl-bob 1.6s ease-in-out infinite}
+.fl-bubble::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff3d4}
+@keyframes fl-bob{50%{translate:0 -4px}}
+.fl-body{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.fl-id{display:flex;align-items:center;gap:10px}
+.fl-emb{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#3b6f68,#173332);border:3px solid #d6a548;box-shadow:0 3px 0 #0008}
+.fl-emb svg{width:28px;height:28px}
+.fl-id b{font:800 21px/1.1 'Noto Sans KR',system-ui,sans-serif;color:#fff3d4;text-shadow:0 2px 0 #000a;letter-spacing:-.5px;white-space:nowrap}
+.fl-obj{display:flex;gap:6px;flex-wrap:wrap}
+.fl-obj>span{display:flex;align-items:center;gap:3px;height:28px;padding:0 8px 0 5px;border-radius:14px;background:rgba(36,42,46,.88);border:1px solid #d6a54866;font:800 14px system-ui;color:#ffe8a8}
+.fl-obj svg{width:20px;height:20px}
+.fl-go{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;background:linear-gradient(#ffe39a,#e6b450 55%,#c48a2a);box-shadow:0 5px 0 #6b4a12,inset 0 2px 0 #fff8;font:900 22px system-ui;color:#3d2700;letter-spacing:-.5px}
+.fl-go svg{width:20px;height:20px}
+.fl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Short landscape phones: tighter chips and button. */
+@media (max-height:420px) and (orientation:landscape){.fl{gap:6px}.fl-cards{gap:12px}.fl-body{gap:6px;bottom:10px;left:10px;right:10px}.fl-emb{width:44px;height:44px}.fl-id b{font-size:19px}.fl-go{height:46px;font-size:20px}}
+/* Portrait: map choice as a row, wide cards stacked (scene left, details right). */
+@media (orientation:portrait){
+ .fl-bar{flex-wrap:wrap;height:auto;row-gap:10px}
+ .fl-maps{order:3;width:100%}.fl-map{flex:1;height:48px}
+ .fl-cards{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-content:start;overflow:auto;padding-bottom:10px}
+ .fl-cards li{min-height:auto}
+ .fl-card{height:auto;min-height:170px}.fl-card[data-next]{min-height:232px}
+ .fl-shade{background:linear-gradient(90deg,#0000 15%,#0b1c1be0 52%,#0b1c1b)}
+ .fl-body{left:48%;right:12px;top:16px;bottom:16px;justify-content:flex-start}
+ .fl-go{margin-top:auto}
+ .fl-stamp{right:auto;top:auto;left:10px;bottom:10px}
+ .fl-bubble{left:25%}
+}
+@media (min-width:1000px) and (min-height:640px){.fl{padding:20px 32px 28px;gap:18px}.fl-cards{gap:22px;max-height:640px}.fl-id b{font-size:26px}.fl-emb{width:60px;height:60px}.fl-go{height:60px;font-size:26px}}
+@media (prefers-reduced-motion:reduce){.fl-stamp,.fl-bubble{animation:none}.fl-card,.fl-card[data-next],.fl-card:hover{transform:none;transition:none}}
+.fl-card[data-mode=defense] .fl-scene{object-position:18% 50%}.fl-card[data-mode=command] .fl-scene{object-position:22% 50%}.fl-card[data-mode=solo] .fl-scene{object-position:46% 50%}
+@media (min-width:1000px) and (min-height:640px){.fl-cards{max-height:560px;margin:auto 0;width:100%}}
