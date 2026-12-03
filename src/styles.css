@@ -180,3 +180,53 @@
 .app-shell[data-chrome=game] .game-instruction{flex:none;margin:8px 0 0;font-size:15px}
 @media(pointer:coarse){.answer-slot kbd,.game-quiz .answer-slot kbd{display:none}.app-shell[data-chrome=game] .game-instruction{display:none}}
 @media(max-width:600px){.game-bar{height:52px;margin-bottom:10px;gap:8px}.game-bar .game-heading h1{font-size:23px}.game-bar .game-heading p{display:none}.app-shell[data-chrome=game] .arena{padding:14px 14px 18px}.app-shell[data-chrome=game] .timer-track{margin-top:12px}.app-shell[data-chrome=game] .question-stage{padding-top:30px;align-items:flex-start}.app-shell[data-chrome=game] .memory-board{margin-top:12px;width:100%;max-height:none}}
+/* Cycle 15: result dialog groups + record delta, phone-landscape play layout */
+.result-delta{font-size:14px;font-weight:700;color:#6b5683;margin:0 0 12px}
+@media(orientation:landscape) and (max-height:540px){
+.app-shell[data-chrome=game]{padding:8px 14px}
+.app-shell[data-chrome=game] .game-page{height:calc(100dvh - 16px);min-height:0}
+.app-shell[data-chrome=game] .game-bar{height:44px;margin-bottom:6px;gap:8px}
+.app-shell[data-chrome=game] .game-bar-button{width:40px;height:40px}
+.app-shell[data-chrome=game] .game-bar .game-heading h1{font-size:21px}
+.app-shell[data-chrome=game] .game-bar .game-heading p{font-size:13px}
+.app-shell[data-chrome=game] .arena,.app-shell[data-chrome=game] .game-quiz .arena,.app-shell[data-chrome=game] .game-memory .arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,42%);grid-template-rows:auto auto minmax(0,1fr);column-gap:18px;padding:8px 18px 10px;border-radius:24px}
+.app-shell[data-chrome=game] .hud{grid-column:1/-1}
+.app-shell[data-chrome=game] .hud-stat{gap:8px}
+.app-shell[data-chrome=game] .hud-stat strong{font-size:24px}.app-shell[data-chrome=game] .hud-stat small{font-size:16px}
+.app-shell[data-chrome=game] .hud-stat svg{width:24px;height:24px}
+.app-shell[data-chrome=game] .clock-icon{width:26px;height:26px}.app-shell[data-chrome=game] .clock-icon:before{left:12px;top:5px;height:9px;width:2px}.app-shell[data-chrome=game] .clock-icon:after{left:12px;top:12px;width:8px;height:2px}
+.app-shell[data-chrome=game] .combo-icon{font-size:26px}
+.app-shell[data-chrome=game] .pause-button{width:40px;height:40px;margin-left:12px}
+.app-shell[data-chrome=game] .timer-track{grid-column:1/-1;height:8px;margin-top:6px}
+.app-shell[data-chrome=game] .question-stage{grid-column:1;grid-row:3;min-height:0;padding:0}
+.app-shell[data-chrome=game] .question-cloud{min-width:0;width:100%;padding:22px 18px 18px;border-radius:70px}
+.app-shell[data-chrome=game] .question-cloud:before{width:90px;height:90px;top:-10px}.app-shell[data-chrome=game] .question-cloud:after{width:110px;height:96px;top:-14px}
+.app-shell[data-chrome=game] .question-cloud h2{font-size:46px}
+.app-shell[data-chrome=game] .question-cloud.long-question h2,.app-shell[data-chrome=game] .game-word .question-cloud h2{font-size:34px;white-space:normal;word-break:keep-all}
+.app-shell[data-chrome=game] .arena-art{display:none}
+.app-shell[data-chrome=game] .answers{grid-column:2;grid-row:3;align-self:center;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;justify-items:center;padding:0}
+.app-shell[data-chrome=game] .answer-bubble{width:min(100px,22vh);height:min(100px,22vh);font-size:40px}
+.app-shell[data-chrome=game] .answer-bubble.long-answer,.app-shell[data-chrome=game] .game-word .answer-bubble{font-size:20px}
+.app-shell[data-chrome=game] .answer-slot{gap:0}
+.app-shell[data-chrome=game] .feedback{font-size:24px;top:46%}
+.app-shell[data-chrome=game] .fever-label{bottom:6px;font-size:16px}
+.app-shell[data-chrome=game] .quiz-question{grid-column:1;grid-row:3;min-height:0;overflow:auto;align-self:center}
+.app-shell[data-chrome=game] .game-quiz .answers{gap:8px;max-width:none;margin:0;width:100%}
+.app-shell[data-chrome=game] .game-quiz .answer-slot{width:100%}
+.app-shell[data-chrome=game] .game-quiz .answer-bubble{width:100%;height:auto;min-height:0;font-size:16px;padding:10px 10px;border-radius:14px}
+.app-shell[data-chrome=game] .game-quiz .feedback{grid-column:1/-1;margin:2px auto 0;min-height:0;font-size:16px}
+.app-shell[data-chrome=game] .memory-board{grid-column:1/-1;grid-row:3;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);width:100%;max-height:none;height:100%;margin:8px 0 0;gap:8px}
+.app-shell[data-chrome=game] .memory-card{font-size:17px;border-radius:12px}
+.app-shell[data-chrome=game] .countdown-number{font-size:96px}
+.result-dialog{width:min(780px,100%);display:grid;grid-template-columns:130px minmax(0,1fr) 220px;align-items:center;gap:20px;padding:18px 24px;text-align:left}
+.result-dialog .dialog-art{width:130px;height:130px;margin:0}
+.result-dialog h2{font-size:26px}
+.result-dialog .result-score{font-size:52px;margin:2px 0 8px}.result-dialog .result-score small{font-size:22px}
+.result-dialog .result-stats{justify-content:flex-start;gap:10px;margin:0 0 10px}
+.result-dialog .result-stats>div{flex:1;background:#f1eafc;border-radius:14px;padding:6px 10px;text-align:center;gap:2px}
+.result-dialog .result-stats strong{font-size:24px}.result-dialog .result-stats span{font-size:12px}
+.result-dialog .review{margin:0;font-size:13px;padding:8px 12px}.result-dialog .review ul{max-height:80px}
+.result-dialog .result-actions{align-self:end;text-align:center}
+.result-dialog .primary-button{min-height:54px;font-size:22px}
+.result-dialog .text-button{margin:8px auto 0;min-height:40px}
+}
