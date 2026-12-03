@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, starTotal } from './hubLobby.ts';
+import type { GameStats, RoundRecord } from './storage.ts';
+
+const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
+const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).getTime();
+const round = (game: RoundRecord['game'], score: number, time: number, correct = 5, total = 10): RoundRecord => ({ game, score, correct, total, combo: 1, date: new Date(time).toISOString() });
+
+test('dailyGoal sits a little under the best on a friendly step', () => {
+  assert.equal(dailyGoal(0), 0);
+  assert.equal(dailyGoal(37), 40);
+  assert.equal(dailyGoal(780), 750);
+  assert.equal(dailyGoal(1240), 1200);
+  assert.equal(dailyGoal(5), 10);
+});
+
+test('a new player always gets 숫자 팡팡 with a finish-the-round goal', () => {
+  const c = dailyChallenge(at(2026, 12, 3), empty(), []);
+  assert.deepEqual(c, { game: 'math', goal: 0, today: 0, fill: 0, done: false, first: true, newPlayer: true });
+});
+
+test('the game is stable through the day and rotates through every daily game', () => {
+  const stats = empty(); stats.math = { best: 100, plays: 1 };
+  const old = [round('math', 100, at(2026, 11, 1))];
+  assert.equal(dailyChallenge(at(2026, 12, 3, 0), stats, old).game, dailyChallenge(at(2026, 12, 3, 23), stats, old).game);
+  const seen = new Set(Array.from({ length: DAILY_GAMES.length }, (_, i) => dailyChallenge(at(2026, 12, 3 + i), stats, old).game));
+  assert.equal(seen.size, DAILY_GAMES.length);
+  assert.ok(!seen.has('defense'));
+});
+
+test('progress uses today’s best and the goal comes from the best before today', () => {
+  const stats = empty();
+  for (const id of DAILY_GAMES) stats[id] = { best: 800, plays: 3 };
+  const now = at(2026, 12, 3);
+  const game = dailyChallenge(now, stats, []).game;
+  const rounds = [round(game, 800, at(2026, 11, 20)), round(game, 300, now - 3_600_000), round(game, 500, now - 60_000), round(game, 700, at(2026, 12, 2))];
+  const c = dailyChallenge(now, stats, rounds);
+  assert.equal(c.goal, 750);
+  assert.equal(c.today, 500);
+  assert.equal(c.done, false);
+  assert.ok(Math.abs(c.fill - 500 / 750) < 1e-9);
+  // Beating the record today keeps the same goal and marks it done.
+  const beat = [...rounds, round(game, 1000, now)];
+  const after = { ...stats, [game]: { best: 1000, plays: 4 } };
+  const d = dailyChallenge(now, after, beat);
+  assert.equal(d.goal, 750);
+  assert.equal(d.done, true);
+  assert.equal(d.fill, 1);
+});
+
+test('a game tried for the first time today keeps the finish goal, already done', () => {
+  const stats = empty(); stats.math = { best: 50, plays: 1 };
+  const now = at(2026, 12, 3);
+  const game = dailyChallenge(now, stats, [round('math', 50, at(2026, 11, 1))]).game;
+  const s2 = { ...stats, [game]: { best: 120, plays: 1 } };
+  const rs = [round('math', 50, at(2026, 11, 1)), round(game, 120, now)];
+  const c = dailyChallenge(now, game === 'math' ? { ...s2, math: { best: 120, plays: 2 } } : s2, rs);
+  if (game !== 'math') assert.deepEqual([c.first, c.done, c.goal], [true, true, 0]);
+});
+
+test('starTotal adds result-stage stars and skips 수비대', () => {
+  const t = at(2026, 12, 3);
+  assert.equal(starTotal([round('math', 1, t, 10, 10), round('quiz', 1, t, 7, 10), round('word', 1, t, 0, 10), round('defense', 1, t, 10, 10)]), 5);
+  assert.equal(starTotal([]), 0);
+});

@@ -1,0 +1,59 @@
+import type { GameId } from '../games/engine';
+import type { GameStats, RoundRecord } from './storage';
+import { resultStars } from './resultBadge.ts';
+
+/** Games the hub's daily challenge rotates through. 수비대 keeps its own campaign loop. */
+export const DAILY_GAMES: GameId[] = ['math', 'word', 'memory', 'quiz', 'race'];
+
+export type DailyChallenge = {
+  game: GameId;
+  /** Score that earns today's star; 0 when the goal is just to finish a first round. */
+  goal: number;
+  /** Best score in this game today (player's local calendar day). */
+  today: number;
+  /** 0–1 progress toward the goal. */
+  fill: number;
+  done: boolean;
+  /** No round of this game yet: the goal is “첫 판을 끝까지!”. */
+  first: boolean;
+  /** No round of any game yet: the hub shows its first-visit hint. */
+  newPlayer: boolean;
+};
+
+const localKey = (time: number) => { const d = new Date(time); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+const dayIndex = (time: number) => { const d = new Date(time); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000); };
+
+/** A goal a bit under the player's best, rounded to a friendly step, so the daily star is reachable but not free. */
+export function dailyGoal(best: number): number {
+  if (best <= 0) return 0;
+  const step = best >= 1000 ? 100 : best >= 200 ? 50 : 10;
+  return Math.max(step, Math.ceil((best * 0.9) / step) * step);
+}
+
+/** Today's challenge: a game picked by calendar day (stable all day), its goal and today's progress. A new player always starts with 숫자 팡팡. */
+export function dailyChallenge(now: number, stats: GameStats, rounds: RoundRecord[]): DailyChallenge {
+  const newPlayer = DAILY_GAMES.every(id => (stats[id]?.plays ?? 0) === 0);
+  const day = dayIndex(now);
+  const game = newPlayer ? 'math' : DAILY_GAMES[((day % DAILY_GAMES.length) + DAILY_GAMES.length) % DAILY_GAMES.length];
+  const todayKey = localKey(now);
+  const todayRounds = rounds.filter(r => r.game === game && Number.isFinite(Date.parse(r.date)) && localKey(Date.parse(r.date)) === todayKey);
+  const today = todayRounds.reduce((top, r) => Math.max(top, r.score), 0);
+  // “First” = no round of this game before today (a game first tried today keeps its finish-a-round goal all day).
+  const first = (stats[game]?.plays ?? 0) - todayRounds.length <= 0;
+  if (first) {
+    const done = todayRounds.length > 0;
+    return { game, goal: 0, today, fill: done ? 1 : 0, done, first, newPlayer };
+  }
+  // The goal comes from the best before today, so beating it today does not move the target.
+  // stats.best also covers rounds older than the kept history, unless today's round is what set it.
+  const before = today < stats[game].best ? stats[game].best : rounds.filter(r => r.game === game && !todayRounds.includes(r)).reduce((top, r) => Math.max(top, r.score), 0);
+  const goal = dailyGoal(before);
+  if (goal === 0) return { game, goal: 0, today, fill: todayRounds.length ? 1 : 0, done: todayRounds.length > 0, first: true, newPlayer };
+  const fill = goal > 0 ? Math.min(1, today / goal) : 0;
+  return { game, goal, today, fill, done: goal > 0 && today >= goal, first, newPlayer };
+}
+
+/** Stars across every recorded round (same rule as the result stage). 수비대 rounds have no stars. */
+export function starTotal(rounds: RoundRecord[]): number {
+  return rounds.reduce((sum, r) => sum + (r.game === 'defense' ? 0 : resultStars(r.correct, r.total)), 0);
+}
