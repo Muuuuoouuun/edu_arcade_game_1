@@ -7,7 +7,8 @@ import { addRound, readSaved, saveState } from './lib/storage';
 import type { RoundRecord } from './lib/storage';
 import { playSound, setSound, unlockAudio } from './lib/sound';
 import { NATIVE_BACK } from './lib/nativeEvents';
-import { LEGION_BEST_KEY, RUSH_SAVE_KEY, legionBest, rushProgress } from './lib/titleProgress';
+import { LEGION_BEST_KEY, RUSH_SAVE_KEY, legionBest, modeCards, rushProgress } from './lib/titleProgress';
+import type { ModeProgress } from './lib/titleProgress';
 
 const readRush = () => { try { return rushProgress(localStorage.getItem(RUSH_SAVE_KEY)); } catch { return null; } };
 const readLegion = () => { try { return legionBest(localStorage.getItem(LEGION_BEST_KEY)); } catch { return 0; } };
@@ -23,6 +24,7 @@ export default function ArcanaApp() {
   const [legion, setLegion] = useState(readLegion);
   const [settings, setSettings] = useState(false);
   const hasJourney = campaign.cleared.length > 0 || campaign.processedRuns.length > 0;
+  const cards = modeCards({ rush, cleared: campaign.cleared.length, stageCount: STAGE_COUNT, journey: hasJourney, legion });
 
   useEffect(() => { saveState(saved); setSound(saved.sound); }, [saved]);
   const finish = useCallback((record: RoundRecord) => setSaved(previous => addRound(previous, record)), []);
@@ -60,36 +62,28 @@ export default function ArcanaApp() {
       <div className="arcana-title-content">
         <header className="arcana-title-top"><span className="arcana-world-mark">✦ THE GUARDIANS OF ARCANA</span><button className="arcana-settings-button" onClick={() => setSettings(true)} aria-label="게임 설정 열기"><SettingsIcon/></button></header>
         <div className="arcana-title-brand"><p>작은 마을에서 시작되는 큰 모험</p><span className="arcana-wordmark" aria-hidden="true">ARCANA</span><h1>아르카나 수비대</h1><div className="arcana-title-rule" aria-hidden="true"><i/>✦<i/></div></div>
-        <nav className="arcana-title-bottom arcana-mode-picker" aria-label="플레이 모드 선택">
-          <p className="arcana-mode-heading">{rush ? '오늘, 어디서 이어갈까요?' : '오늘, 어떤 전장을 지킬까요?'}</p>
-          {rush ? <a className="arcana-continue" href="/rush.html" aria-label={`마을 수비 이어하기, 스테이지 ${rush.stage}, 별 ${rush.stars}개, 성 레벨 ${rush.castle}`}>
-            <span className="arcana-mode-mark" aria-hidden="true">✦</span>
-            <span><small>이어하기 · 마을 수비</small><strong>스테이지 {rush.stage} · 성 Lv{rush.castle}</strong></span>
-            <b>출전 <span aria-hidden="true">▶</span></b>
-          </a> : null}
-          <div className="arcana-mode-grid">
-            <a className={`arcana-mode ${rush ? '' : 'arcana-mode-main'}`} href="/rush.html">
-              <span className="arcana-mode-mark" aria-hidden="true">✦</span>
-              <span><small>RUSH · 3D 전투와 마을 성장</small><strong>마을 수비</strong><span>영웅을 움직여 싸우고, 보상으로 마을을 키워요</span>{rush ? <em className="arcana-mode-chip">★ {rush.stars} / {rush.maxStars}</em> : null}</span>
-              <b aria-hidden="true">→</b>
-            </a>
-            <button className="arcana-mode" onClick={() => start('camp')}>
-              <Icon name="play" size={23}/>
-              <span><strong>원정{hasJourney ? ' 이어가기' : ''}</strong><span>{hasJourney ? `구한 마을 ${campaign.cleared.length}/${STAGE_COUNT} · 동료 ${campaign.visitors.length}명` : '영웅과 타워로 길목 방어 · 동료와 장비 성장'}</span>{hasJourney ? <em className="arcana-mode-chip">{campaign.cleared.length} / {STAGE_COUNT}</em> : null}</span>
-              <b aria-hidden="true">→</b>
-            </button>
-            <button className="arcana-mode" onClick={() => start('legion')}>
-              <span className="arcana-mode-mark" aria-hidden="true">⛨</span>
-              <span><strong>군단 방어</strong><span>병종을 배치하면 자동 전투 · 4번의 습격</span>{legion ? <em className="arcana-mode-chip">최고 격퇴 {legion}</em> : <em className="arcana-mode-chip arcana-mode-chip-new">새 모드</em>}</span>
-              <b aria-hidden="true">→</b>
-            </button>
-            <a className="arcana-mode" href="/frontier.html">
-              <span className="arcana-mode-mark" aria-hidden="true">⚑</span>
-              <span><strong>전술 훈련</strong><span>성문 방어 · 분대 지휘 · 솔로 직접 조작</span><em className="arcana-mode-chip arcana-mode-chip-muted">연습 · 보상 없음</em></span>
-              <b aria-hidden="true">→</b>
-            </a>
+        <nav className={`arcana-title-bottom arcana-mode-picker arcana-hub ${rush ? 'has-save' : 'is-first'}`} aria-label="플레이 모드 선택">
+          {rush ? <a className="ah-go" href="/rush.html" aria-label={`마을 수비 이어하기 출전, 스테이지 ${rush.stage}, 성 레벨 ${rush.castle}`}>
+            <span className="ah-crest" aria-hidden="true"><svg viewBox="0 0 58 62"><path d="M29 2 54 11v20c0 15-11 25-25 29C15 56 4 46 4 31V11z" className="ah-crest-shield"/><path d="M29 7 49 14v17c0 12-9 20-20 24C18 51 9 43 9 31V14z" className="ah-crest-inner"/></svg><b>{rush.stage}</b><small>스테이지</small></span>
+            <span className="ah-go-meta" aria-hidden="true"><small>이어하기 · 마을 수비</small><strong><svg viewBox="0 0 24 24"><path d="M3 21V9h3V5h3v4h2V5h2v4h2V5h3v4h3v12h-7v-5h-4v5z"/></svg>성 Lv{rush.castle}</strong></span>
+            <span className="ah-go-verb" aria-hidden="true">출전!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+          </a> : <p className="ah-bubble" aria-hidden="true">처음이라면 여기부터!</p>}
+          <div className="ah-cards">
+            {cards.map(card => {
+              const body = <>
+                <span className={`ah-scene ah-scene-${card.id}`} aria-hidden="true"/>
+                <img className="ah-hero" src={`/arcana/title/${card.id}-hero.webp`} alt="" aria-hidden="true" decoding="async"/>
+                <ModeMark progress={card.progress}/>
+                {card.isNew ? <span className="ah-new" aria-hidden="true">NEW</span> : null}
+                {card.id === 'rush' && !rush ? <span className="ah-start" aria-hidden="true">시작!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
+                <span className="ah-plate" aria-hidden="true">{card.name}</span>
+              </>;
+              const className = `ah-card ah-card-${card.id}`;
+              return card.id === 'rush' ? <a key={card.id} className={className} href="/rush.html" aria-label={card.label}>{body}</a>
+                : card.id === 'frontier' ? <a key={card.id} className={className} href="/frontier.html" aria-label={card.label}>{body}</a>
+                : <button key={card.id} className={className} onClick={() => start(card.id === 'legion' ? 'legion' : 'camp')} aria-label={card.label}>{body}</button>;
+            })}
           </div>
-          <p className="arcana-title-save">각 모드의 성장과 기록은 이 기기에 따로 저장됩니다</p>
         </nav>
       </div>
     </main>}
@@ -97,11 +91,24 @@ export default function ArcanaApp() {
       <button className="arcana-dialog-close" onClick={() => setSettings(false)} aria-label="설정 닫기"><Icon name="close"/></button>
       <p className="arcana-eyebrow">ARCANA</p><h2>게임 설정</h2>
       <div className="arcana-setting-row"><span><strong>효과음과 진동</strong><small>공격과 결정적인 순간의 피드백</small></span><button role="switch" aria-checked={saved.sound} aria-label="효과음과 진동" onClick={toggleSound}><Icon name={saved.sound ? 'sound' : 'muted'} size={20}/>{saved.sound ? '켜짐' : '꺼짐'}</button></div>
-      <p className="arcana-settings-note">진동은 지원 기기에서만 작동합니다. 기기의 동작 줄이기 설정을 사용하면 화면 연출과 진동을 줄입니다.</p>
+      <p className="arcana-settings-note">진동은 지원 기기에서만 작동합니다. 기기의 동작 줄이기 설정을 사용하면 화면 연출과 진동을 줄입니다. 각 모드의 성장과 기록은 이 기기에 따로 저장됩니다.</p>
       <div className="arcana-settings-world"><strong>아르카나 수비대</strong><p>한 명의 영웅, 서로 다른 동료들.<br/>작은 마을을 지키며 넓혀 가는 판타지 원정.</p></div>
       <button className="arcana-start arcana-settings-done" onClick={() => setSettings(false)}>돌아가기</button>
     </Dialog> : null}
   </div>;
+}
+
+function ModeMark({ progress }: { progress: ModeProgress }) {
+  if (!progress) return null;
+  if (progress.kind === 'medal') return <span className="ah-medal" aria-hidden="true"><b>{progress.value}</b><small>최고</small></span>;
+  if (progress.kind === 'tag') return <span className="ah-tag" aria-hidden="true">{progress.text}</span>;
+  const ratio = progress.max > 0 ? Math.min(1, progress.value / progress.max) : 0;
+  return <span className="ah-progress" aria-hidden="true">
+    <span className="ah-count">{progress.icon === 'star'
+      ? <svg viewBox="0 0 24 24" className="ah-icon-star"><path d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z"/></svg>
+      : <svg viewBox="0 0 24 24" className="ah-icon-pin"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.6"/></svg>}<b>{progress.value}</b>/{progress.max}</span>
+    <span className="ah-bar"><i style={{ width: `${ratio * 100}%` }}/></span>
+  </span>;
 }
 
 function SettingsIcon() {

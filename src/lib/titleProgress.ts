@@ -33,3 +33,31 @@ export function legionBest(raw: string | null): number {
   const n = Number(raw);
   return raw !== null && Number.isFinite(n) ? Math.max(0, Math.min(100000, Math.trunc(n))) : 0;
 }
+
+export type ModeId = 'rush' | 'camp' | 'legion' | 'frontier';
+export type ModeProgress =
+  | { kind: 'gauge'; icon: 'star' | 'pin'; value: number; max: number }
+  | { kind: 'medal'; value: number }
+  | { kind: 'tag'; text: string }
+  | null;
+export type ModeCard = { id: ModeId; name: string; progress: ModeProgress; isNew: boolean; label: string };
+
+/**
+ * The four title mode cards (design-loop cycle 20, TitleC): progress is drawn, not written,
+ * so each card carries one visual progress mark and a spoken label that says the same thing.
+ */
+export function modeCards(input: { rush: RushProgress | null; cleared: number; stageCount: number; journey: boolean; legion: number }): ModeCard[] {
+  const { rush, cleared, stageCount, journey, legion } = input;
+  return [
+    { id: 'rush', name: '마을 수비', isNew: false,
+      progress: rush ? { kind: 'gauge', icon: 'star', value: rush.stars, max: rush.maxStars } : null,
+      label: rush ? `마을 수비, 별 ${rush.stars}/${rush.maxStars}` : '마을 수비, 처음이라면 여기부터' },
+    { id: 'camp', name: '원정', isNew: false,
+      progress: journey ? { kind: 'gauge', icon: 'pin', value: cleared, max: stageCount } : null,
+      label: journey ? `원정 이어가기, 구한 마을 ${cleared}/${stageCount}` : '원정' },
+    { id: 'legion', name: '군단 방어', isNew: legion <= 0,
+      progress: legion > 0 ? { kind: 'medal', value: legion } : null,
+      label: legion > 0 ? `군단 방어, 최고 격퇴 ${legion}` : '군단 방어, 새 모드' },
+    { id: 'frontier', name: '전술 훈련', isNew: false, progress: { kind: 'tag', text: '연습' }, label: '전술 훈련, 연습 모드 보상 없음' },
+  ];
+}
