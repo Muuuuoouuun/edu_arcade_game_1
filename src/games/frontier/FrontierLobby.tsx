@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {MODES,type Mode} from './engine';
 import {FRONTIER_THEMES,type FrontierTheme} from './themes';
-import {firstVisit,lobbyCards,modeObjectives,type FrontierProgress,type ObjectiveChip} from './progress';
+import {firstVisit,lobbyCards,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
 
 const svg=(children:ReactNode)=><svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
 const EMBLEM:Record<Mode,ReactNode>={
@@ -9,7 +9,7 @@ const EMBLEM:Record<Mode,ReactNode>={
  command:svg(<><path className="fl-line" d="M6 21V3"/><path className="fl-fill" d="M7 4h11l-3 4 3 4H7z"/></>),
  solo:svg(<path className="fl-gem" d="M12 2l6 7-6 13-6-13z"/>),
 };
-const CHIP:Record<ObjectiveChip['icon'],ReactNode>={
+export const CHIP:Record<ObjectiveChip['icon'],ReactNode>={
  wave:svg(<><path className="fl-wave" d="M3 15c3-4 6 4 9 0s6 4 9 0"/><path className="fl-wave fl-dim" d="M3 9c3-4 6 4 9 0s6 4 9 0"/></>),
  gate:svg(<path className="fl-heart" d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>),
  beacon:svg(<path className="fl-flame" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/>),
@@ -49,4 +49,37 @@ export function FrontierLobby({theme,progress,onTheme,onChoose}:{theme:FrontierT
    </button></li>;})}</ul>
   <p className="fl-sr">훈련 결과는 기존 원정의 저장·성장 골드에 반영되지 않습니다.</p>
  </section>;
+}
+
+const SQ_ICON={
+ modes:svg(<path className="fl-stroke" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>),
+ map:svg(<path className="fl-stroke" d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>),
+ overview:svg(<path className="fl-stroke" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>),
+ near:svg(<path className="fl-stroke" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>),
+ zoomIn:svg(<path className="fl-stroke" d="M12 5v14M5 12h14"/>),
+ zoomOut:svg(<path className="fl-stroke" d="M5 12h14"/>),
+};
+
+/** Pre-battle briefing, pause and result overlay: gold ribbon, objective tiles, one 시작!/계속!/다시! button, corner icon squares. */
+export function FrontierBriefing({view,mapLabel,speed,overview,onPrimary,onModes,onMap,onSpeed,onOverview,onZoomIn,onZoomOut}:{
+ view:BriefingView;mapLabel:string;speed?:number;overview?:boolean;
+ onPrimary:()=>void;onModes:()=>void;onMap:()=>void;onSpeed?:()=>void;onOverview?:()=>void;onZoomIn:()=>void;onZoomOut:()=>void;
+}){
+ return <div className="frontier-overlay fb" data-kind={view.kind}>
+  <div className="fb-corner fb-left"><button className="fb-sq" onClick={onModes} aria-label="모드 선택">{SQ_ICON.modes}</button></div>
+  <div className="fb-corner fb-right">
+   {onSpeed?<button className="fb-sq fb-speed" onClick={onSpeed} aria-label={`속도 ${speed}배, 바꾸기`}>{speed}×</button>:null}
+   <button className="fb-sq" onClick={onMap} aria-label={`3D 전장 변경: ${mapLabel}`}>{SQ_ICON.map}</button>
+   {onOverview?<button className="fb-sq" onClick={onOverview} aria-pressed={!!overview} aria-label={overview?'가까이 보기':'전체 보기'}>{overview?SQ_ICON.near:SQ_ICON.overview}</button>:null}
+   <button className="fb-sq" onClick={onZoomIn} aria-label="전장 확대">{SQ_ICON.zoomIn}</button>
+   <button className="fb-sq" onClick={onZoomOut} aria-label="전장 축소">{SQ_ICON.zoomOut}</button>
+  </div>
+  <div className="fb-center" role="dialog" aria-label={view.title}>
+   <h2 className="fb-ribbon">{view.title}</h2>
+   {view.objectives.length?<ul className="fb-tiles" aria-label="목표">{view.objectives.map(o=><li key={o.icon}>{CHIP[o.icon]}<b>{o.label}</b></li>)}</ul>:null}
+   {view.message?<p className="fb-msg">{view.message}</p>:null}
+   <button className="fb-go" disabled={view.blocked} onClick={onPrimary} autoFocus>{view.action}{PLAY}</button>
+   {view.hint?<p className="fb-hint">{view.hint}</p>:null}
+  </div>
+ </div>;
 }

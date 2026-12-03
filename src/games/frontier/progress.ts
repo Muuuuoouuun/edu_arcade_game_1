@@ -53,3 +53,14 @@ export function modeObjectives(mode:Mode):ObjectiveChip[]{
  if(mode==='command')return [{icon:'beacon',value:'',label:'동쪽 봉화 점령'},waves];
  return [waves,{icon:'gate',value:String(createFrontier(mode).coreHp),label:`성문 체력 ${createFrontier(mode).coreHp}`}];
 }
+
+export type BriefingView={kind:'ready'|'paused'|'won'|'lost';title:string;action:string;message:string;hint:string;blocked:boolean;objectives:ObjectiveChip[]};
+const HINT:Record<Mode,string>={defense:'빛나는 지점을 눌러 포탑 건설',command:'땅을 눌러 분대 이동',solo:'조이스틱으로 이동 · Q 공격'};
+/** What the pre-battle / pause / result overlay shows. A 3D failure or lost connection blocks the main button and replaces the message. */
+export function briefingView(s:{mode:Mode;phase:'ready'|'playing'|'won'|'lost';paused:boolean;message:string},name:string,notice:string):BriefingView{
+ const blocked=notice.startsWith('이 환경에서는')||notice.includes('연결이 끊');
+ const kind=s.paused?'paused':s.phase==='playing'?'paused':s.phase;
+ const title=kind==='paused'?'잠시 멈춤':kind==='ready'?name:kind==='won'?'임무 완료!':'다시 한 번!';
+ const action=kind==='paused'?'계속!':kind==='ready'?'시작!':'다시!';
+ return {kind,title,action,blocked,message:blocked?notice:kind==='ready'?'':s.message,hint:kind==='ready'&&!blocked?HINT[s.mode]:'',objectives:kind==='ready'?modeObjectives(s.mode):[]};
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {firstVisit,lobbyCards,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
+import {briefingView,firstVisit,lobbyCards,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
 
 test('parseProgress keeps valid counts and drops junk',()=>{
  assert.deepEqual(parseProgress(null),{});
@@ -42,4 +42,15 @@ test('objective chips come from the engine',()=>{
  assert.deepEqual(modeObjectives('defense').map(c=>c.icon+c.value),['wave×3','gate180']);
  assert.deepEqual(modeObjectives('command').map(c=>c.icon),['beacon','wave']);
  assert.deepEqual(modeObjectives('solo').map(c=>c.icon+c.value),['crystal×3','foe×6','exit']);
+});
+
+test('briefing shows objectives before the battle and one action per state',()=>{
+ const base={mode:'command' as const,phase:'ready' as const,paused:false,message:'분대로 동쪽 봉화를 점령하세요.'};
+ const ready=briefingView(base,'변경 지휘','');
+ assert.deepEqual([ready.kind,ready.title,ready.action,ready.message,ready.hint,ready.blocked],['ready','변경 지휘','시작!','','땅을 눌러 분대 이동',false]);
+ assert.deepEqual(ready.objectives.map(o=>o.icon),['beacon','wave']);
+ assert.deepEqual([briefingView({...base,phase:'playing',paused:true},'x','').action,briefingView({...base,phase:'won',message:'성문 방어 완료'},'x','').title,briefingView({...base,phase:'lost'},'x','').action],['계속!','임무 완료!','다시!']);
+ assert.equal(briefingView({...base,phase:'won'},'x','').objectives.length,0);
+ const broken=briefingView(base,'변경 지휘','이 환경에서는 3D 화면을 시작할 수 없습니다.');
+ assert.deepEqual([broken.blocked,broken.message,broken.hint],[true,'이 환경에서는 3D 화면을 시작할 수 없습니다.','']);
 });
