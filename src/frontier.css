@@ -75,3 +75,14 @@
 .frontier .frontier-gate-hint{justify-content:center}
 .frontier .frontier-gate-hint span{font-size:12px;padding:6px 12px;border-radius:14px;background:rgba(36,42,46,.8);color:#fff}
 .frontier[data-menu=false] .frontier-gate-hint>span{display:block;width:auto;text-align:center}
+/* Cycle 14: objective markers (command beacon, solo crystals and exit) */
+.frontier-markers{position:absolute;inset:0;z-index:3;pointer-events:none}
+.frontier-marker{position:absolute;display:flex;align-items:center;gap:4px;height:24px;padding:0 9px 0 8px;border-radius:12px;background:rgba(36,42,46,.88);border:1.5px solid #d6a548;color:#fff;font-size:11px;white-space:nowrap;transform:translate(-50%,-50%);transition:left .08s linear,top .08s linear}
+.frontier-marker[data-on]{transform:translate(-50%,-100%)}
+.frontier-marker b{color:#f4d58a;font-weight:600;font-variant-numeric:tabular-nums}
+.frontier-marker[data-kind=crystal]{border-color:#8fd3f0}.frontier-marker[data-kind=crystal] b{color:#bfe9fb}
+.frontier-marker[data-locked]{border-color:#8e979c;color:#c9cfd2}.frontier-marker[data-locked] b{color:#c9cfd2}
+.frontier-marker i{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--marker-angle)) translateX(var(--marker-reach,44px));transform-origin:0 0}
+.frontier-marker i:after{content:"";position:absolute;left:-1px;top:-6px;border:6px solid transparent;border-left:9px solid #d6a548}
+.frontier-marker[data-kind=crystal] i:after{border-left-color:#8fd3f0}.frontier-marker[data-locked] i:after{border-left-color:#8e979c}
+@media (prefers-reduced-motion:reduce){.frontier-marker{transition:none}}
