@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createLegion, actLegion, stepLegion, deploymentIssue, retryOpening } from '../games/legion/engine';
 import { LANE_NAMES, legionResult } from '../games/legion/result';
-import { POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS } from '../games/legion/data';
+import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus } from '../games/legion/status';
 import { DefenseSprite } from './DefenseBoard';
@@ -143,17 +143,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
     <p className="legion-live-status" role="status">{message}</p>
     {!blocked&&pauseReason&&!terminal?<Dialog title="군단 방어 일시정지" className="legion-dialog" onClose={resume}><p className="legion-eyebrow">LEGION DEFENSE</p><h2>{pauseReason==='system'?'잠시 전투를 멈췄어요':'수비대 작전실'}</h2><p>소환·이동·공격이 모두 멈췄어요.</p><button onClick={resume}>계속하기</button><button onClick={reset}>처음부터 다시 배치</button><button onClick={onExit}>{exitLabel}</button><small>진행 중인 군단 전투는 종료됩니다. 최고 격퇴 기록은 이 기기에 저장됩니다.</small></Dialog>:null}
     {!blocked&&help&&!pauseReason?<Dialog title="군단 배치 도움말" className="legion-dialog" onClose={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}><p className="legion-eyebrow">배치하고, 함께 지켜라</p><h2>개별 조작 없는 군단 전투</h2><p>병종을 고른 뒤 청록색 구역에 소환하세요. 방패병은 바라보는 정면에서 받는 피해를 70% 막아요. 뒤에서 맞으면 막을 수 없으니 앞에 배치하고 후열을 지켜 주세요.</p><p>전투 중 이동·공격·스킬은 자동입니다. 추가 소환으로 전선을 보강하세요. 준비 중 부대를 누르면 회수할 수 있어요.</p><p>마을 체력이 0이 되거나 보스가 돌파하면 패배합니다. 네 번의 습격을 막아내세요.</p><button onClick={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}>배치로 돌아가기</button></Dialog>:null}
-    {!blocked&&terminal?(()=>{const r=legionResult(state,prevBest);return <Dialog title={r.won?'군단 방어 성공':'군단 방어 실패'} className="legion-dialog legion-result">
-      <div className="legion-result-main"><p className="legion-eyebrow">{r.won?'4번의 습격을 모두 막음':`제${r.fellAt} 습격에서 무너짐`}</p><h2>{r.won?'군단이 마을을 지켰어요':'전선을 다시 세워요'}</h2>
-        <ol className="legion-result-waves" aria-label={r.won?'습격 4번 모두 방어':`습격 ${r.fellAt}번째에서 실패`}>{r.waves.map((w,i)=><li key={i} data-mark={w}>{i+1}<span aria-hidden="true">{w==='cleared'?' ✓':w==='fell'?' ✕':''}</span></li>)}</ol>
-        <p className="legion-result-label">이번 격퇴{r.newRecord&&prevBest>0?<b> · 새 최고 기록</b>:null}</p><strong className="legion-result-kills">{state.kills}<small>마리</small></strong>
-        {r.newRecord?<p className="legion-result-best">{prevBest>0?<>지난 최고 {prevBest} → <b>+{r.overBest}</b></>:'첫 기록이에요'}</p>:<><div className="legion-result-bar" aria-hidden="true"><i style={{width:`${Math.round(state.kills/Math.max(1,prevBest)*100)}%`}}/></div><p className="legion-result-best">최고 기록 {prevBest}까지 <b>{r.toBest}마리</b></p></>}
-      </div>
-      <div className="legion-result-tips"><div className="legion-result-tip"><strong>{r.won?'마을 체력':'다음 배치 힌트'}</strong>{r.won?<p>{state.hp} / 20 남음</p>:<p>{r.hint}</p>}</div>
-        <div className="legion-result-tip"><strong>진입로별 돌파</strong><div className="legion-result-lanes">{r.breaches.map((n,i)=><span key={i} data-hot={r.hotLane===i||undefined}>{LANE_NAMES[i]} {n}</span>)}</div></div>
-        {saveFailed?<p role="status">기록을 저장하지 못했어요. 현재 결과는 확인할 수 있습니다.</p>:null}</div>
-      <div className="legion-result-actions">{r.canRetrySame?<button className="legion-result-primary" onClick={retrySame}>{r.won?'같은 배치로 한 번 더':'같은 배치로 재도전'}</button>:null}<button className={r.canRetrySame?'legion-result-secondary':'legion-result-primary'} onClick={reset}>다른 조합으로</button><button className="legion-result-exit" onClick={onExit}>{exitLabel}</button></div>
-    </Dialog>;})():null}
+    {!blocked&&terminal?<LegionResultScreen state={state} prevBest={prevBest} saveFailed={saveFailed} exitLabel={exitLabel} onRetrySame={retrySame} onReset={reset} onExit={onExit} reduced={reduced}/>:null}
   </main>;
 }
 
@@ -166,4 +156,45 @@ function LegionPortrait({kind,index}:{kind:UnitKind;index:number}) {
     ? <svg className="def-sprite legion-portrait-fallback" viewBox="0 0 48 56" aria-hidden="true">{kind==='beast'?<><path d="M9 29 13 11l10 8 11-8 5 18-5 15-11 5-10-5z" fill="#7fa9a2" stroke="#d5eee1" strokeWidth="2"/><circle cx="18" cy="29" r="2" fill="#183a3b"/><circle cx="30" cy="29" r="2" fill="#183a3b"/><path d="M20 38h8" stroke="#183a3b" strokeWidth="3" strokeLinecap="round"/></>:<><circle cx="24" cy="28" r="19" fill="#315e60" stroke="#d5eee1" strokeWidth="2"/><text x="24" y="36" textAnchor="middle" fontSize="26" fill="#f1d58d">{kind==='archer'?'↗':'✦'}</text></>}</svg>
     : <DefenseSprite index={index} art={art}/>;
   return <svg className="def-sprite" viewBox="0 0 48 56" aria-hidden="true"><ellipse cx="24" cy="51" rx="18" ry="4" fill="#06252b"/><path d="M13 30h22v16H13z" fill="#367b8b"/><path d="M15 44h7v9h-9zm13 0h7l2 9h-9z" fill="#bfc7bd"/><rect x="13" y="12" width="23" height="20" rx="9" fill="#e6d0a3"/><path d="M11 22Q10 5 24 5t14 17H11" fill="#c4d3ce" stroke="#607c82" strokeWidth="2"/><path d="M21 5h6v17h-6z" fill="#f4c568"/><path d="M15 24h18v6H15z" fill="#253c42"/><path d="m26 31 15 2v12l-7 8-8-8z" fill="#2b8fa1" stroke="#efcd81" strokeWidth="2"/><path d="M33 35v10m-4-6h8" stroke="#f9da8e" strokeWidth="2"/><path d="M7 19v22" stroke="#dfeae6" strokeWidth="4"/><path d="M3 38h9" stroke="#e5bd68" strokeWidth="3"/></svg>;
+}
+
+function useCountUp(target:number,reduced:boolean,ms=900){
+  const [value,setValue]=useState(reduced?target:0);
+  useEffect(()=>{if(reduced){setValue(target);return;}let raf=0;const start=performance.now();const tick=(now:number)=>{const t=Math.min(1,(now-start)/ms);setValue(Math.round(target*(1-Math.pow(1-t,3))));if(t<1)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf);},[target,reduced,ms]);
+  return value;
+}
+
+const LANE_PATHS=LANES.map(lane=>lane.map(p=>`${(p.x/WORLD.width*100).toFixed(1)},${(p.y/WORLD.height*56.25).toFixed(1)}`).join(' '));
+
+function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onReset,onExit,reduced}:{state:LegionState;prevBest:number;saveFailed:boolean;exitLabel:string;onRetrySame:()=>void;onReset:()=>void;onExit:()=>void;reduced:boolean}){
+  const r=legionResult(state,prevBest),kills=useCountUp(state.kills,reduced);
+  const ratio=r.newRecord?1:Math.min(1,state.kills/Math.max(1,prevBest));
+  return <Dialog title={r.won?'군단 방어 승리':'군단 방어 패배'} className={`legion-result ${r.won?'is-won':'is-lost'}`}>
+    <header className="lr-banner">
+      <div className="lr-crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M32 3 59 13v22c0 17-12 29-27 34C17 64 5 52 5 35V13z" className="lr-crest-shield"/><path d="M32 10 52 17v18c0 12-8 21-20 25-12-4-20-13-20-25V17z" className="lr-crest-inner"/>{r.won?<path d="m21 36 8 8 15-17" className="lr-crest-mark"/>:<><path d="m22 24 20 22M42 24 22 46" className="lr-crest-mark"/></>}</svg></div>
+      <div className="lr-ribbon"><h2>{r.won?'승리':'패배'}</h2><p>{r.won?'4번의 습격을 모두 막았어요':`제${r.fellAt} 습격에서 무너졌어요`}</p></div>
+      <ol className="lr-waves" aria-label={r.won?'습격 4번 모두 방어':`습격 ${r.fellAt}번째에서 실패`}>{r.waves.map((w,i)=><li key={i} data-mark={w}><span>{w==='cleared'?'✓':w==='fell'?'✕':i+1}</span></li>)}</ol>
+    </header>
+    <section className="lr-body">
+      <div className="lr-score">
+        <span className="lr-label">격퇴</span>
+        <strong className="lr-kills">{kills}</strong>
+        {r.newRecord&&prevBest>0?<span className="lr-stamp">NEW RECORD</span>:null}
+        <div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/></div><span>{r.newRecord?(prevBest>0?<>최고 {prevBest} <b>+{r.overBest}</b></>:<b>첫 기록!</b>):<>최고 {prevBest}까지 <b>{r.toBest}</b></>}</span></div>
+      </div>
+      <figure className="lr-map" aria-label={`진입로별 돌파: ${r.breaches.map((n,i)=>`${LANE_NAMES[i]} ${n}`).join(', ')}`}>
+        <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">{LANE_PATHS.map((d,i)=><polyline key={i} points={d} className="lr-lane" data-hot={r.hotLane===i||undefined}/>)}</svg>
+        {r.breaches.map((n,i)=>{const p=LANES[i][1];return <span key={i} className="lr-pin" data-hot={r.hotLane===i||undefined} data-zero={n===0||undefined} style={{left:`${p.x/WORLD.width*100}%`,top:`${p.y/WORLD.height*100}%`}}>{n}</span>;})}
+        <span className="lr-village" aria-hidden="true" style={{left:`${LANES[1][5].x/WORLD.width*100}%`,top:`${LANES[1][5].y/WORLD.height*100}%`}}/>
+        <figcaption>돌파</figcaption>
+      </figure>
+      <div className="lr-advice"><span className="lr-advisor"><LegionPortrait kind="archer" index={UNIT_DEFS.archer.sprite}/></span><p>{r.won?`마을 체력 ${state.hp}/20 · ${r.hint}`:r.hint}</p></div>
+      {saveFailed?<p className="lr-save" role="status">기록을 저장하지 못했어요</p>:null}
+    </section>
+    <nav className="lr-actions" aria-label="다음 행동">
+      <button className="lr-btn lr-btn-sub" onClick={onExit} aria-label={exitLabel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>나가기</span></button>
+      {r.canRetrySame?<button className="lr-btn lr-btn-main" onClick={onRetrySame} aria-label={r.won?'같은 배치로 한 번 더':'같은 배치로 재도전'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 7"/><path d="M20 3v6h-6"/></svg><span>{r.won?'한 번 더':'재도전'}</span></button>:null}
+      <button className={`lr-btn ${r.canRetrySame?'lr-btn-sub':'lr-btn-main'}`} onClick={onReset} aria-label="다른 조합으로 새로 배치"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/></svg><span>새 편성</span></button>
+    </nav>
+  </Dialog>;
 }

@@ -46,8 +46,8 @@ test('legionResult: wave marks, record gap and hint order', () => {
   assert.match(lost.hint, /후열 없이/);
   assert.equal(lost.canRetrySame, true);
   const mixed = { coins: 40, units: [{ kind: 'shield' as const, x: 1, y: 1 }, { kind: 'archer' as const, x: 2, y: 2 }] };
-  assert.match(legionResult({ phase: 'lost', wave: 3, kills: 90, breaches: [3, 11, 6], opening: mixed }, 37).hint, /가운데 진입로가 11마리/);
-  assert.match(legionResult({ phase: 'lost', wave: 2, kills: 40, breaches: [0, 0, 0], opening: { ...mixed, coins: 300 } }, 37).hint, /금화 300G/);
+  assert.match(legionResult({ phase: 'lost', wave: 3, kills: 90, breaches: [3, 11, 6], opening: mixed }, 37).hint, /가운데 진입로가 11마리 뚫렸어요/);
+  assert.match(legionResult({ phase: 'lost', wave: 2, kills: 40, breaches: [0, 0, 0], opening: { ...mixed, coins: 300 } }, 37).hint, /금화 300G가 남았어요/);
   const won = legionResult({ phase: 'won', wave: 4, kills: 282, breaches: [0, 0, 0], opening: mixed }, 37);
   assert.deepEqual(won.waves, ['cleared', 'cleared', 'cleared', 'cleared']);
   assert.equal(won.fellAt, null);
