@@ -4,7 +4,7 @@ import type { LegionAction, LegionEffect, LegionState, Monster, MonsterKind, Poi
 const dist = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.y-b.y);
 /** A facing shield absorbs 70% of the damage from each frontal attack. */
 const SHIELD_FRONT_DAMAGE_FACTOR = .3;
-const copy = (s:LegionState):LegionState => ({...s,units:s.units.map(u=>({...u,home:{...u.home}})),enemies:s.enemies.map(e=>({...e})),effects:s.effects.map(e=>({...e,from:{...e.from},to:{...e.to}}))});
+const copy = (s:LegionState):LegionState => ({...s,...(s.breaches?{breaches:[...s.breaches] as [number,number,number]}:{}),units:s.units.map(u=>({...u,home:{...u.home}})),enemies:s.enemies.map(e=>({...e})),effects:s.effects.map(e=>({...e,from:{...e.from},to:{...e.to}}))});
 const pathLengths=LANES.map(points=>points.slice(1).map((p,i)=>dist(points[i],p)));
 const laneLengths=pathLengths.map(parts=>parts.reduce((a,b)=>a+b,0));
 function along(lane:number,progress:number):Point {
@@ -22,7 +22,7 @@ function effect(s:LegionState,kind:LegionEffect['kind'],from:Point,to:Point,colo
   if(s.effects.length>96)s.effects.splice(0,s.effects.length-96);
 }
 export function createLegion():LegionState {
-  return {phase:'prep',time:0,wave:0,coins:600,hp:20,kills:0,spawned:0,spawnClock:0,nextId:1,units:[],enemies:[],effects:[],notice:'병종을 선택하고 빛나는 배치 구역을 눌러 부대를 소환하세요.'};
+  return {phase:'prep',time:0,wave:0,coins:600,hp:20,kills:0,spawned:0,spawnClock:0,nextId:1,units:[],enemies:[],effects:[],breaches:[0,0,0],notice:'병종을 선택하고 빛나는 배치 구역을 눌러 부대를 소환하세요.'};
 }
 export function inDeployment(point:Point){return Number.isFinite(point?.x)&&Number.isFinite(point?.y)&&point.x>=DEPLOY.left&&point.x<=DEPLOY.right&&point.y>=DEPLOY.top&&point.y<=DEPLOY.bottom;}
 /** Returns a reason for UI validation; state and economy are only mutated by actLegion. */
@@ -56,7 +56,7 @@ export function actLegion(s:LegionState,action:LegionAction):LegionState {
     next.units=next.units.filter(u=>u.id!==unit.id);next.coins+=refund;next.notice=`${UNIT_DEFS[unit.kind].name} 회수 · ${refund} 골드 반환`;return next;
   }
   if(action.type==='start'&&(s.phase==='prep'||s.phase==='intermission')&&s.units.length>0&&s.wave<WAVE_COUNT){
-    const next=copy(s);next.phase='wave';next.wave++;next.spawned=0;next.spawnClock=0;next.effects=[];next.notice=`제${next.wave} 습격 · ${WAVE_TOTALS[next.wave-1]}마리가 세 진입로로 다가옵니다.`;return next;
+    const next=copy(s);if(s.wave===0)next.opening={coins:s.coins,units:s.units.map(u=>({kind:u.kind,x:u.home.x,y:u.home.y}))};next.phase='wave';next.wave++;next.spawned=0;next.spawnClock=0;next.effects=[];next.notice=`제${next.wave} 습격 · ${WAVE_TOTALS[next.wave-1]}마리가 세 진입로로 다가옵니다.`;return next;
   }
   return s;
 }
@@ -145,7 +145,7 @@ export function stepLegion(s:LegionState,deltaSeconds:number):LegionState {
       effect(next,'slash',e,target,guarded?'#9deae1':'#ff8875',guarded?'guard':undefined);
     }}
     else{const boost=e.kind==='boss'&&e.hp<e.maxHp/2?1.4:1;e.progress+=def.speed*dt*(e.slow>0?.6:1)*boost;Object.assign(e,along(e.lane,e.progress));e.facing=1;}
-    if(e.progress>=laneLengths[e.lane]){next.hp=Math.max(0,next.hp-(e.kind==='boss'?20:1));effect(next,'breach',e,e,'#ffb46d');e.progress=Infinity;}
+    if(e.progress>=laneLengths[e.lane]){next.hp=Math.max(0,next.hp-(e.kind==='boss'?20:1));next.breaches??=[0,0,0];next.breaches[e.lane as 0|1|2]++;effect(next,'breach',e,e,'#ffb46d');e.progress=Infinity;}
   }
   next.enemies=next.enemies.filter(e=>Number.isFinite(e.progress));
   dead(next);
@@ -157,5 +157,14 @@ export function stepLegion(s:LegionState,deltaSeconds:number):LegionState {
     for(const u of next.units){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.35);u.x=u.home.x;u.y=u.home.y;u.cooldown=0;u.skillCooldown=1.8;}
     next.notice='습격 방어 완료 · 보급 120 골드 · 생존 병력 회복. 부대를 보충하고 다음 습격을 시작하세요.';
   }
+  return next;
+}
+
+/** A fresh prep phase with the opening line-up and coins of `s`, or null when no raid was started yet. */
+export function retryOpening(s:LegionState):LegionState|null {
+  if(!s.opening||!s.opening.units.length)return null;
+  const next=createLegion();next.coins=s.opening.coins;
+  for(const u of s.opening.units){const def=UNIT_DEFS[u.kind];if(!def)continue;const p={x:u.x,y:u.y};next.units.push({...p,id:next.nextId++,kind:u.kind,hp:def.hp,maxHp:def.hp,home:{...p},cooldown:0,skillCooldown:1.8,hit:0,facing:-1});}
+  next.notice='지난 판과 같은 배치예요. 바꿀 부대만 회수·추가하고 전투를 시작하세요.';
   return next;
 }

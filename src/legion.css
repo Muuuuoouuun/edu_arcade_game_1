@@ -31,3 +31,26 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-card[data-block=cap] em.legion-card-block{color:#cfd8da}
 .legion-card.unavailable:not([aria-pressed=true]){opacity:.78;filter:saturate(.55)}
 @media(orientation:landscape) and (max-height:600px){.legion-card em.legion-card-block{font-size:10px;margin-top:0}}
+/* Cycle 17: result dialog in three parts (result · tips · actions), Kit v2 colours */
+.legion-dialog.legion-result{max-width:780px!important;width:min(780px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 210px;gap:18px;padding:18px 20px;text-align:left;background:rgba(36,42,46,.96)!important;border:2px solid #d6a548!important;border-radius:18px}
+.legion-result .legion-eyebrow{margin:0;color:#d6a548;font-weight:700}
+.legion-result h2{font-size:24px;margin:4px 0 10px;color:#fff3d6}
+.legion-result p{margin:0;line-height:1.5}
+.legion-result-waves{display:flex;gap:6px;list-style:none;margin:0 0 10px;padding:0}
+.legion-result-waves li{flex:1;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid #5d6a6f;color:#9aa6aa;background:#1c2326}
+.legion-result-waves li[data-mark=cleared]{border-color:#6fd34a;color:#c6f3b3;background:#22361f}
+.legion-result-waves li[data-mark=fell]{border-color:#e0705a;color:#ffd0c4;background:#3a2320}
+.legion-result-label{font-size:12px;color:#c9d3cf!important}.legion-result-label b{color:#9be15d}
+.legion-result-kills{display:block;font-size:42px;line-height:1.05;color:#f4d58a;font-variant-numeric:tabular-nums}.legion-result-kills small{font-size:16px;color:#e9d9b5;margin-left:4px}
+.legion-result-bar{height:9px;border-radius:5px;background:#1c2326;border:1px solid #5d6a6f;margin:7px 0 4px;overflow:hidden}.legion-result-bar i{display:block;height:100%;max-width:100%;background:#e0b04e}
+.legion-result-best{font-size:12px;color:#c9d3cf!important;margin-top:4px!important}.legion-result-best b{color:#f4d58a}
+.legion-result-tips{display:flex;flex-direction:column;gap:10px;align-self:center}
+.legion-result-tip{border-radius:12px;background:#1c2326;border:1px solid #5d6a6f;padding:9px 12px}
+.legion-result-tip strong{display:block;font-size:14px;color:#f4d58a;margin-bottom:3px}.legion-result-tip p{font-size:12.5px;color:#e6ddc8!important;word-break:keep-all}
+.legion-result-lanes{display:flex;gap:6px;margin-top:4px}.legion-result-lanes span{flex:1;text-align:center;border-radius:8px;padding:4px 0;font-size:11px;background:#262e31;border:1px solid #5d6a6f;color:#d5dbd8}.legion-result-lanes span[data-hot]{border-color:#e0705a;color:#ffd0c4}
+.legion-result-actions{align-self:end;display:flex;flex-direction:column;gap:8px}
+.legion-dialog.legion-result .legion-result-actions button{width:100%;border-radius:12px;font-weight:700;cursor:pointer}
+.legion-dialog.legion-result .legion-result-primary{min-height:54px;font-size:17px;background:#e8c87d;color:#283c2c;border:1px solid #f3dca1;box-shadow:0 4px 0 #8d6937}
+.legion-dialog.legion-result .legion-result-secondary{min-height:44px;font-size:15px;background:#24464a;color:#f3e5c6;border:1.5px solid #7a8b86}
+.legion-dialog.legion-result .legion-result-exit{min-height:40px;font-size:13px;background:none;border:0;color:#c9d3cf;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px),(max-height:300px){.legion-dialog.legion-result{grid-template-columns:1fr;max-height:calc(100dvh - 24px)}}

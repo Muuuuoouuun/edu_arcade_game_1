@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createLegion, actLegion, stepLegion, deploymentIssue } from '../games/legion/engine';
+import { createLegion, actLegion, stepLegion, deploymentIssue, retryOpening } from '../games/legion/engine';
+import { LANE_NAMES, legionResult } from '../games/legion/result';
 import { POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus } from '../games/legion/status';
@@ -34,7 +35,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [help,setHelp]=useState(false),helpRef=useRef(false);
   const [message,setMessage]=useState('병종을 고르고 청록색 구역을 눌러 배치하세요.');
-  const [best,setBest]=useState(readBest),[saveFailed,setSaveFailed]=useState(false);
+  const [best,setBest]=useState(readBest),[prevBest,setPrevBest]=useState(0),[saveFailed,setSaveFailed]=useState(false);
   const recorded=useRef(false), resetClock=useRef(true);
   const publish=useCallback((next:LegionState)=>{stateRef.current=next;setState(next);},[]);
   const pause=useCallback((reason:'manual'|'system')=>{pauseRef.current=reason;setPauseReason(reason);resetClock.current=true;},[]);
@@ -54,7 +55,9 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   },[publish]);
   const place=(point:Point)=>dispatch({type:'deploy',kind:selected,point});
   const resume=()=>{if(blockedRef.current||document.hidden)return;pauseRef.current=null;setPauseReason(null);resetClock.current=true;};
-  const reset=()=>{if(blockedRef.current)return;recorded.current=false;setSaveFailed(false);pauseRef.current=null;setPauseReason(null);helpRef.current=false;setHelp(false);resetClock.current=true;setInspected(null);publish(createLegion());setMessage('병종을 고르고 청록색 구역을 눌러 배치하세요.');};
+  const restart=(next:LegionState,text:string)=>{if(blockedRef.current)return;recorded.current=false;setSaveFailed(false);pauseRef.current=null;setPauseReason(null);helpRef.current=false;setHelp(false);resetClock.current=true;setInspected(null);publish(next);setMessage(text);};
+  const reset=()=>restart(createLegion(),'병종을 고르고 청록색 구역을 눌러 배치하세요.');
+  const retrySame=()=>{const next=retryOpening(stateRef.current);if(next)restart(next,next.notice);};
   useEffect(()=>{ document.body.classList.add('legion-active'); return()=>document.body.classList.remove('legion-active'); },[]);
   useEffect(()=>{
     let frame=0,last=performance.now(),accumulator=0,lastPublish=last,lastSound=-Infinity;
@@ -91,7 +94,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   useEffect(()=>{
     if(!['won','lost'].includes(state.phase)||recorded.current)return;
     recorded.current=true;
-    const score=Math.max(readBest(),state.kills);setBest(score);
+    const previous=readBest();setPrevBest(previous);const score=Math.max(previous,state.kills);setBest(score);
     try{localStorage.setItem(BEST_KEY,String(score));}catch{setSaveFailed(true);}
     playSound(state.phase==='won'?'finish':'wrong');
   },[state.phase,state.kills]);
@@ -140,7 +143,17 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
     <p className="legion-live-status" role="status">{message}</p>
     {!blocked&&pauseReason&&!terminal?<Dialog title="군단 방어 일시정지" className="legion-dialog" onClose={resume}><p className="legion-eyebrow">LEGION DEFENSE</p><h2>{pauseReason==='system'?'잠시 전투를 멈췄어요':'수비대 작전실'}</h2><p>소환·이동·공격이 모두 멈췄어요.</p><button onClick={resume}>계속하기</button><button onClick={reset}>처음부터 다시 배치</button><button onClick={onExit}>{exitLabel}</button><small>진행 중인 군단 전투는 종료됩니다. 최고 격퇴 기록은 이 기기에 저장됩니다.</small></Dialog>:null}
     {!blocked&&help&&!pauseReason?<Dialog title="군단 배치 도움말" className="legion-dialog" onClose={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}><p className="legion-eyebrow">배치하고, 함께 지켜라</p><h2>개별 조작 없는 군단 전투</h2><p>병종을 고른 뒤 청록색 구역에 소환하세요. 방패병은 바라보는 정면에서 받는 피해를 70% 막아요. 뒤에서 맞으면 막을 수 없으니 앞에 배치하고 후열을 지켜 주세요.</p><p>전투 중 이동·공격·스킬은 자동입니다. 추가 소환으로 전선을 보강하세요. 준비 중 부대를 누르면 회수할 수 있어요.</p><p>마을 체력이 0이 되거나 보스가 돌파하면 패배합니다. 네 번의 습격을 막아내세요.</p><button onClick={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}>배치로 돌아가기</button></Dialog>:null}
-    {!blocked&&terminal?<Dialog title={state.phase==='won'?'군단 방어 성공':'군단 방어 실패'} className="legion-dialog legion-result"><p className="legion-eyebrow">LEGION DEFENSE</p><h2>{state.phase==='won'?'군단이 마을을 지켰어요':'전선을 다시 세워요'}</h2><p>{state.notice}</p><div className="legion-result-stats"><span>격퇴<strong>{state.kills}</strong></span><span>마을 체력<strong>{state.hp}</strong></span><span>최고 기록<strong>{best}</strong></span></div>{saveFailed?<p role="status">기록을 저장하지 못했어요. 현재 결과는 확인할 수 있습니다.</p>:null}<button onClick={reset}>다른 조합으로 재도전</button><button onClick={onExit}>{exitLabel}</button></Dialog>:null}
+    {!blocked&&terminal?(()=>{const r=legionResult(state,prevBest);return <Dialog title={r.won?'군단 방어 성공':'군단 방어 실패'} className="legion-dialog legion-result">
+      <div className="legion-result-main"><p className="legion-eyebrow">{r.won?'4번의 습격을 모두 막음':`제${r.fellAt} 습격에서 무너짐`}</p><h2>{r.won?'군단이 마을을 지켰어요':'전선을 다시 세워요'}</h2>
+        <ol className="legion-result-waves" aria-label={r.won?'습격 4번 모두 방어':`습격 ${r.fellAt}번째에서 실패`}>{r.waves.map((w,i)=><li key={i} data-mark={w}>{i+1}<span aria-hidden="true">{w==='cleared'?' ✓':w==='fell'?' ✕':''}</span></li>)}</ol>
+        <p className="legion-result-label">이번 격퇴{r.newRecord&&prevBest>0?<b> · 새 최고 기록</b>:null}</p><strong className="legion-result-kills">{state.kills}<small>마리</small></strong>
+        {r.newRecord?<p className="legion-result-best">{prevBest>0?<>지난 최고 {prevBest} → <b>+{r.overBest}</b></>:'첫 기록이에요'}</p>:<><div className="legion-result-bar" aria-hidden="true"><i style={{width:`${Math.round(state.kills/Math.max(1,prevBest)*100)}%`}}/></div><p className="legion-result-best">최고 기록 {prevBest}까지 <b>{r.toBest}마리</b></p></>}
+      </div>
+      <div className="legion-result-tips"><div className="legion-result-tip"><strong>{r.won?'마을 체력':'다음 배치 힌트'}</strong>{r.won?<p>{state.hp} / 20 남음</p>:<p>{r.hint}</p>}</div>
+        <div className="legion-result-tip"><strong>진입로별 돌파</strong><div className="legion-result-lanes">{r.breaches.map((n,i)=><span key={i} data-hot={r.hotLane===i||undefined}>{LANE_NAMES[i]} {n}</span>)}</div></div>
+        {saveFailed?<p role="status">기록을 저장하지 못했어요. 현재 결과는 확인할 수 있습니다.</p>:null}</div>
+      <div className="legion-result-actions">{r.canRetrySame?<button className="legion-result-primary" onClick={retrySame}>{r.won?'같은 배치로 한 번 더':'같은 배치로 재도전'}</button>:null}<button className={r.canRetrySame?'legion-result-secondary':'legion-result-primary'} onClick={reset}>다른 조합으로</button><button className="legion-result-exit" onClick={onExit}>{exitLabel}</button></div>
+    </Dialog>;})():null}
   </main>;
 }
 
