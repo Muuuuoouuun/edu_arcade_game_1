@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion, stepLegion } from './engine.ts';
 import { WAVE_COUNT, WAVE_TOTALS } from './data.ts';
-import { LEGION_TOWN_HP, cardBlock, laneForecast, legionStatus } from './status.ts';
+import { LEGION_TOWN_HP, cardBlock, laneForecast, legionStatus, populationFill, unitRow } from './status.ts';
 import type { LegionState } from './types.ts';
 
 const ready = () => actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 1050, y: 450 } });
@@ -93,4 +93,18 @@ test('legionStatus carries the forecast only while preparing', () => {
   const prep = legionStatus(createLegion());
   assert.equal(prep.forecast.length, 3);
   assert.equal(legionStatus({ ...createLegion(), phase: 'wave', wave: 1 }).forecast.length, 0);
+});
+
+test('unitRow sends tanks to the front and shooters to the back', () => {
+  assert.equal(unitRow('shield'), 'front');
+  assert.equal(unitRow('beast'), 'front');
+  assert.equal(unitRow('archer'), 'back');
+  assert.equal(unitRow('mage'), 'back');
+});
+
+test('populationFill is clamped and safe for a zero cap', () => {
+  assert.equal(populationFill(6, 24), .25);
+  assert.equal(populationFill(30, 24), 1);
+  assert.equal(populationFill(-2, 24), 0);
+  assert.equal(populationFill(3, 0), 0);
 });

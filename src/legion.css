@@ -118,3 +118,22 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-game .legion-start[data-ready]:active{transform:translateY(3px);box-shadow:0 2px 0 #6b4a12,0 0 0 4px #ffd87755}
 .legion-game .legion-start svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @media(orientation:landscape) and (max-height:600px){.legion-game .legion-start{min-height:48px;font-size:19px}.legion-coach{font-size:11px;padding:4px 9px}}
+
+/* Cycle 35 · 배치 C 나머지: 초상이 솟는 병종 카드 + 병력 게이지 */
+.legion-game .legion-cards{align-items:flex-end;gap:10px;padding-top:18px}
+.legion-game .legion-cards .lc{position:relative;display:block;flex:none;width:104px;min-width:0;height:68px;min-height:68px;padding:0;border-radius:14px;border:2px solid #d6a54888;background:rgba(36,42,46,.92);box-shadow:0 4px 0 #0008;text-align:left;overflow:visible;transition:transform .12s,box-shadow .12s;opacity:1;filter:none}
+.legion-game .legion-cards .lc[aria-pressed=true]{border-color:#ffd877!important;transform:translateY(-6px);box-shadow:0 0 0 3px #ffd87744,0 8px 0 #0008}
+.legion-game .legion-cards .lc:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #0008}
+.legion-game .lc .lc-art{position:absolute;left:2px;top:-22px;width:58px;height:80px;display:grid;place-items:end center;pointer-events:none;filter:drop-shadow(0 3px 2px #000a)}
+.legion-game .lc .lc-art .def-sprite{width:100%!important;height:100%!important}
+.legion-game .lc .lc-count{position:absolute;right:8px;top:6px;font:900 15px system-ui;color:#fff;text-shadow:0 1px 2px #000}
+.legion-game .lc .lc-row{position:absolute;left:8px;bottom:5px;padding:0 5px;border-radius:6px;font:800 10px/15px system-ui;color:#0f2629;background:#7ff3e1}
+.legion-game .lc .lc-row[data-row=back]{background:#b9c7ff}
+.legion-game .lc b.lc-cost{position:absolute;right:7px;bottom:5px;display:flex;align-items:center;gap:3px;margin:0;font:900 14px system-ui;color:#ffe8a8}
+.legion-game .lc b.lc-cost::before{content:'';width:12px;height:12px;border-radius:50%;background:radial-gradient(#ffe39a,#c48a2a)}
+.legion-game .lc em.lc-block{position:absolute;right:6px;bottom:5px;margin:0;padding:0 5px;border-radius:6px;background:#5a2620;font-size:10px;line-height:15px;color:#ffc3b0}
+.legion-game .lc[data-block=cap] em.lc-block{background:#3a4447;color:#dfe7e8}
+.legion-game .lc.unavailable:not([aria-pressed=true]) .lc-art{filter:grayscale(.7) brightness(.8) drop-shadow(0 3px 2px #000a)}
+.legion-funds .legion-pop{display:block;width:100%;height:6px;margin:3px 0 0;border-radius:3px;background:#ffffff2a;overflow:hidden}
+.legion-funds .legion-pop>i{display:block;height:100%;margin:0;background:#7ff3e1;transition:width .25s}
+@media(orientation:landscape) and (max-height:600px){.legion-game .legion-cards{gap:8px;padding-top:16px}.legion-game .legion-cards .lc{width:92px;height:58px;min-height:58px}.legion-game .lc .lc-art{width:50px;height:68px;top:-18px}.legion-game .lc .lc-count{font-size:13px;top:4px}.legion-game .lc b.lc-cost{font-size:13px}}

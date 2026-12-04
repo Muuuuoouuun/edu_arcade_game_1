@@ -4,7 +4,7 @@ import { createLegion, actLegion, stepLegion, deploymentIssue, retryOpening } fr
 import { LANE_NAMES, legionResult } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
-import { cardBlock, legionStatus } from '../games/legion/status';
+import { cardBlock, legionStatus, populationFill, unitRow } from '../games/legion/status';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
@@ -24,7 +24,6 @@ const PADS: LegionPad[] = [
   {name:'상단 전열',point:{x:970,y:300},row:'front'}, {name:'중앙 전열',point:{x:970,y:450},row:'front'}, {name:'하단 전열',point:{x:970,y:610},row:'front'},
   {name:'상단 후열',point:{x:1210,y:300},row:'back'}, {name:'중앙 후열',point:{x:1210,y:450},row:'back'}, {name:'하단 후열',point:{x:1210,y:610},row:'back'},
 ];
-const FRONT_KINDS:UnitKind[]=['shield','beast'];
 
 /** Separate army simulation: never grants classic stage rewards or changes its campaign. */
 export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 돌아가기'}:{blocked:boolean;onExit:()=>void;sound:boolean;exitLabel?:string}) {
@@ -128,14 +127,14 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
           <span className="legion-status-hp">마을 <i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i> <b>{status.hp}/{status.maxHp}</b></span>
         </div>}
         <div className="legion-field-top"><span>이동 · 공격 · 스킬 자동</span><span>전장 적 <b>{state.enemies.length}</b> · 격퇴 <b>{state.kills}</b></span></div>
-        {state.phase==='prep'&&population===0&&!disabled?<div className="legion-coach" aria-hidden="true">{FRONT_KINDS.includes(selected)?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
+        {state.phase==='prep'&&population===0&&!disabled?<div className="legion-coach" aria-hidden="true">{unitRow(selected)==='front'?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
         {state.phase==='wave'?<div className="legion-wave-progress" aria-label={`출현 ${state.spawned}/${WAVE_TOTALS[state.wave-1]}`}><span>습격 {state.spawned}/{WAVE_TOTALS[state.wave-1]}</span><progress max={WAVE_TOTALS[state.wave-1]} value={state.spawned}/></div>:null}
         {unit&&state.phase!=='wave'?<div className="legion-unit-panel"><strong>{UNIT_DEFS[unit.kind].name}</strong><span>체력 {Math.ceil(unit.hp)}/{unit.maxHp}</span><button onClick={()=>dispatch({type:'remove',id:unit.id})}>회수 +{Math.floor(UNIT_DEFS[unit.kind].cost/UNIT_DEFS[unit.kind].count)} G</button><button onClick={()=>setInspected(null)} aria-label="부대 정보 닫기">×</button></div>:null}
       </section>
       <footer className="legion-command">
         <div className="legion-supply"><span>출전 병력</span><strong>{population}<i>/{POPULATION_CAP}</i></strong><small>최고 격퇴 {best}</small></div>
-        <div className="legion-funds" aria-label={`소환 골드 ${state.coins}, 병력 ${population}/${POPULATION_CAP}`}><span><i className="legion-coin" aria-hidden="true"/><b>{state.coins}</b></span><span>병력 <b>{population}/{POPULATION_CAP}</b></span></div>
-        <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],block=cardBlock(state.coins,population,POPULATION_CAP,d);return <button key={kind} className={`legion-card ${block?'unavailable':''}`} data-block={block?.reason} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}명 · ${d.description}`);}}} aria-label={`${d.name} ${d.count}명, ${d.cost} 골드${block?`, ${block.label}`:''}`}><LegionPortrait kind={kind} index={d.sprite}/><span><strong>{d.name}<small> ×{d.count}</small></strong>{block?<em className="legion-card-block">{block.label}</em>:<b>{d.cost} G</b>}</span></button>;})}</div>
+        <div className="legion-funds" aria-label={`소환 골드 ${state.coins}, 병력 ${population}/${POPULATION_CAP}`}><span><i className="legion-coin" aria-hidden="true"/><b>{state.coins}</b></span><span>병력 <b>{population}/{POPULATION_CAP}</b></span><i className="legion-pop" aria-hidden="true"><i style={{width:`${populationFill(population,POPULATION_CAP)*100}%`}}/></i></div>
+        <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],block=cardBlock(state.coins,population,POPULATION_CAP,d),row=unitRow(kind);return <button key={kind} className={`legion-card lc ${block?'unavailable':''}`} data-block={block?.reason} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}${kind==='beast'?'체':'명'} · ${d.description}`);}}} aria-label={`${d.name} ${d.count}${kind==='beast'?'체':'명'}, ${row==='front'?'전열':'후열'}, ${d.cost} 골드${block?`, ${block.label}`:''}`}><span className="lc-art"><LegionPortrait kind={kind} index={d.sprite}/></span><span className="lc-count" aria-hidden="true">×{d.count}</span><span className="lc-row" data-row={row} aria-hidden="true">{row==='front'?'전열':'후열'}</span>{block?<em className="legion-card-block lc-block" aria-hidden="true">{block.label}</em>:<b className="lc-cost" aria-hidden="true">{d.cost}</b>}</button>;})}</div>
         <div className="legion-primary-actions">{state.phase==='wave'?null:<button className="legion-start" data-ready={canStart||undefined} disabled={!canStart} aria-label={population===0?'배치 먼저: 부대를 한 칸 이상 배치하세요':state.phase==='intermission'?'다음 습격 출전':'출전'} onClick={()=>dispatch({type:'start'})}>{population===0?<>배치 먼저</>:<>출전!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>}</button>}
 
         </div>

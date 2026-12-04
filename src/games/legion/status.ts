@@ -84,3 +84,14 @@ export function cardBlock(coins: number, population: number, cap: number, unit: 
   if (coins < unit.cost) return { reason: 'gold', label: `${unit.cost - coins} G 부족` };
   return null;
 }
+
+/** Where a unit belongs: shields and the beast hold the front row, archers and mages shoot from the back. */
+export function unitRow(kind: 'shield' | 'archer' | 'mage' | 'beast'): 'front' | 'back' {
+  return kind === 'shield' || kind === 'beast' ? 'front' : 'back';
+}
+
+/** Army size as a 0..1 fill for the population gauge, clamped. */
+export function populationFill(population: number, cap: number): number {
+  if (!(cap > 0)) return 0;
+  return Math.max(0, Math.min(1, population / cap));
+}
