@@ -5,6 +5,7 @@ import { LANE_NAMES, legionResult } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, populationFill, unitRow } from '../games/legion/status';
+import { clearedBanner, legionWaveNodes, reinforceHint } from '../games/legion/battleView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
@@ -107,6 +108,14 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const unit=state.units.find(u=>u.id===inspected);
   const selectedDef=UNIT_DEFS[selected];
   const status=legionStatus(state);
+  const nodes=legionWaveNodes(state),cleared=clearedBanner(state);
+  const hint=disabled?null:reinforceHint(state,selected,PADS,POPULATION_CAP);
+  // Village hits: remember the last drop so a short '−n ♥' pop can play beside the gate.
+  const hpSeen=useRef(state.hp),hitRef=useRef<{n:number;at:number}|null>(null);
+  if(state.hp<hpSeen.current&&state.phase==='wave')hitRef.current={n:hpSeen.current-state.hp,at:state.time};
+  if(state.phase!=='wave')hitRef.current=null;
+  hpSeen.current=state.hp;
+  const hit=hitRef.current&&state.time-hitRef.current.at<1.2?hitRef.current:null;
   return <main id="main" className="legion-game" data-screen="legion" data-phase={state.phase} data-time={state.time.toFixed(2)} data-kills={state.kills} data-enemies={state.enemies.length}>
     <div className="legion-shell" inert={disabled||undefined}>
       <header className="legion-header">
@@ -120,12 +129,14 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         <button className="legion-pause" onClick={()=>pause('manual')} aria-label="군단 전투 일시정지">Ⅱ</button>
       </header>
       <section className="legion-battlefield" aria-label="군단 배치와 자동 전투">
-        <LegionBoard state={state} selected={selected} onPlace={place} pads={PADS} padLabel={(pad,filled)=>`${pad.name}${filled?' (배치됨)':''}에 ${selectedDef.name} 배치`} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
-        {terminal?null:<div className="legion-status" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}, ${status.preview?'적':'남은 적'} ${status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}`}>
-          <span>{status.preview?'다음 습격':'습격'} <b>{status.wave}/{status.waves}</b></span>
-          <span>{status.preview?'적':'남은 적'} <b>{status.remaining}</b></span>
-          <span className="legion-status-hp">마을 <i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i> <b>{status.hp}/{status.maxHp}</b></span>
+        <LegionBoard state={state} selected={selected} onPlace={place} pads={PADS} hintPad={hint?.pad??null} hintLabel={hint?`${UNIT_DEFS[hint.kind].name} 증원!`:undefined} padLabel={(pad,filled)=>`${pad.name}${filled?' (배치됨)':''}에 ${selectedDef.name} 배치`} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
+        {terminal?null:<div className="legion-status legion-ribbon" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}${status.wave===status.waves?' (보스)':''}, ${status.preview?'적':'남은 적'} ${status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}, 격퇴 ${state.kills}`}>
+          <ol className="legion-nodes" aria-hidden="true">{nodes.map(n=><li key={n.n} data-mark={n.mark} data-boss={n.boss||undefined}>{n.mark==='done'?'✓':n.boss?<svg viewBox="0 0 24 24"><path d="M3 18 4 7l5 5 3-7 3 7 5-5 1 11z"/></svg>:n.n}</li>)}</ol>
+          <span className="legion-status-hp" aria-hidden="true"><svg className="legion-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i><b>{status.hp}</b></span>
+          <span className="legion-kills" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3h7v7L10 21l-4-4z" fill="#e6e0cf"/><path d="M4 15l5 5M3 21l3-3" stroke="#d6a548" strokeWidth="2.6" strokeLinecap="round"/></svg><b>{state.kills}</b></span>
         </div>}
+        {hit&&state.phase==='wave'?<span key={hit.at} className="legion-hit" aria-hidden="true">−{hit.n} ♥</span>:null}
+        {cleared&&!disabled?<div key={state.wave} className="legion-cleared" aria-hidden="true"><strong>{cleared.text}</strong><span><em className="legion-coin"/>+{cleared.supply} 보급</span><span className="legion-cleared-heal">♥ 부대 회복</span></div>:null}
         <div className="legion-field-top"><span>이동 · 공격 · 스킬 자동</span><span>전장 적 <b>{state.enemies.length}</b> · 격퇴 <b>{state.kills}</b></span></div>
         {state.phase==='prep'&&population===0&&!disabled?<div className="legion-coach" aria-hidden="true">{unitRow(selected)==='front'?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
         {state.phase==='wave'?<div className="legion-wave-progress" aria-label={`출현 ${state.spawned}/${WAVE_TOTALS[state.wave-1]}`}><span>습격 {state.spawned}/{WAVE_TOTALS[state.wave-1]}</span><progress max={WAVE_TOTALS[state.wave-1]} value={state.spawned}/></div>:null}
@@ -134,7 +145,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
       <footer className="legion-command">
         <div className="legion-supply"><span>출전 병력</span><strong>{population}<i>/{POPULATION_CAP}</i></strong><small>최고 격퇴 {best}</small></div>
         <div className="legion-funds" aria-label={`소환 골드 ${state.coins}, 병력 ${population}/${POPULATION_CAP}`}><span><i className="legion-coin" aria-hidden="true"/><b>{state.coins}</b></span><span>병력 <b>{population}/{POPULATION_CAP}</b></span><i className="legion-pop" aria-hidden="true"><i style={{width:`${populationFill(population,POPULATION_CAP)*100}%`}}/></i></div>
-        <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],block=cardBlock(state.coins,population,POPULATION_CAP,d),row=unitRow(kind);return <button key={kind} className={`legion-card lc ${block?'unavailable':''}`} data-block={block?.reason} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}${kind==='beast'?'체':'명'} · ${d.description}`);}}} aria-label={`${d.name} ${d.count}${kind==='beast'?'체':'명'}, ${row==='front'?'전열':'후열'}, ${d.cost} 골드${block?`, ${block.label}`:''}`}><span className="lc-art"><LegionPortrait kind={kind} index={d.sprite}/></span><span className="lc-count" aria-hidden="true">×{d.count}</span><span className="lc-row" data-row={row} aria-hidden="true">{row==='front'?'전열':'후열'}</span>{block?<em className="legion-card-block lc-block" aria-hidden="true">{block.label}</em>:<b className="lc-cost" aria-hidden="true">{d.cost}</b>}</button>;})}</div>
+        <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],block=cardBlock(state.coins,population,POPULATION_CAP,d),row=unitRow(kind);return <button key={kind} className={`legion-card lc ${block?'unavailable':''}`} data-block={block?.reason} data-hint={hint?.kind===kind||undefined} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}${kind==='beast'?'체':'명'} · ${d.description}`);}}} aria-label={`${d.name} ${d.count}${kind==='beast'?'체':'명'}, ${row==='front'?'전열':'후열'}, ${d.cost} 골드${block?`, ${block.label}`:''}`}><span className="lc-art"><LegionPortrait kind={kind} index={d.sprite}/></span><span className="lc-count" aria-hidden="true">×{d.count}</span><span className="lc-row" data-row={row} aria-hidden="true">{row==='front'?'전열':'후열'}</span>{block?<em className="legion-card-block lc-block" aria-hidden="true">{block.label}</em>:<b className="lc-cost" aria-hidden="true">{d.cost}</b>}</button>;})}</div>
         <div className="legion-primary-actions">{state.phase==='wave'?null:<button className="legion-start" data-ready={canStart||undefined} disabled={!canStart} aria-label={population===0?'배치 먼저: 부대를 한 칸 이상 배치하세요':state.phase==='intermission'?'다음 습격 출전':'출전'} onClick={()=>dispatch({type:'start'})}>{population===0?<>배치 먼저</>:<>출전!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>}</button>}
 
         </div>

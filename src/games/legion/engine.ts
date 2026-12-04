@@ -1,4 +1,4 @@
-import { DEPLOY, LANES, MAX_ENEMIES, MONSTER_DEFS, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS } from './data.ts';
+import { DEPLOY, LANES, MAX_ENEMIES, MONSTER_DEFS, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
 import type { LegionAction, LegionEffect, LegionState, Monster, MonsterKind, Point, Soldier, UnitKind } from './types.ts';
 
 const dist = (a:Point,b:Point) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -154,7 +154,7 @@ export function stepLegion(s:LegionState,deltaSeconds:number):LegionState {
   if(next.spawned===WAVE_TOTALS[next.wave-1]&&next.enemies.length===0){
     next.phase=next.wave===WAVE_COUNT?'won':'intermission';
     if(next.phase==='won'){next.notice='세 진입로를 모두 지켰어요! 군단 방어 성공.';return next;}
-    next.coins+=120;
+    next.coins+=WAVE_SUPPLY;
     for(const u of next.units){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.35);u.x=u.home.x;u.y=u.home.y;u.cooldown=0;u.skillCooldown=1.8;}
     next.notice='습격 방어 완료 · 보급 120 골드 · 생존 병력 회복. 부대를 보충하고 다음 습격을 시작하세요.';
   }

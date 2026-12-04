@@ -6,6 +6,8 @@ export const POPULATION_CAP = 24;
 export const MAX_ENEMIES = 80;
 export const WAVE_COUNT = 4;
 export const WAVE_TOTALS = [48, 60, 78, 96] as const;
+/** Gold granted when a wave is cleared (before the next one). */
+export const WAVE_SUPPLY = 120;
 export const LANES: Point[][] = [
   [{x:60,y:200},{x:410,y:240},{x:650,y:350},{x:900,y:370},{x:1230,y:425},{x:1450,y:450}],
   [{x:60,y:450},{x:440,y:450},{x:700,y:450},{x:980,y:450},{x:1230,y:450},{x:1450,y:450}],

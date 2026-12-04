@@ -137,3 +137,34 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-funds .legion-pop{display:block;width:100%;height:6px;margin:3px 0 0;border-radius:3px;background:#ffffff2a;overflow:hidden}
 .legion-funds .legion-pop>i{display:block;height:100%;margin:0;background:#7ff3e1;transition:width .25s}
 @media(orientation:landscape) and (max-height:600px){.legion-game .legion-cards{gap:8px;padding-top:16px}.legion-game .legion-cards .lc{width:92px;height:58px;min-height:58px}.legion-game .lc .lc-art{width:50px;height:68px;top:-18px}.legion-game .lc .lc-count{font-size:13px;top:4px}.legion-game .lc b.lc-cost{font-size:13px}}
+/* Design loop 44: battle ribbon v3 — raid nodes (boss crown), village bar, kills; reinforce ring; raid-held banner; village hit pop. */
+.legion-ribbon{height:40px;gap:12px;border-radius:20px;background:rgba(36,42,46,.9);box-shadow:0 3px 0 #0007}
+.legion-nodes{display:flex;align-items:center;margin:0;padding:0;list-style:none}
+.legion-nodes li{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:900 12px system-ui;background:#2b3436;border:2px solid #6c7476;color:#9aa5a7}
+.legion-nodes li+li{margin-left:12px;position:relative}
+.legion-nodes li+li:before{content:'';position:absolute;right:100%;top:50%;width:12px;height:3px;margin-top:-1.5px;background:#6c7476}
+.legion-nodes li[data-mark=done]{background:#3fae6a;border-color:#a6e8bf;color:#fff}
+.legion-nodes li[data-mark=done]+li:before{background:#a6e8bf}
+.legion-nodes li[data-mark=on]{background:#e6b450;border-color:#ffe39a;color:#3d2700;box-shadow:0 0 8px #ffd87799}
+.legion-nodes li[data-boss]{width:26px;height:26px;background:#5a1f1c;border-color:#ff8a7a}
+.legion-nodes li[data-boss][data-mark=on]{box-shadow:0 0 10px #ff6a5acc}
+.legion-nodes li[data-boss][data-mark=done]{background:#3fae6a;border-color:#a6e8bf}
+.legion-nodes li svg{width:14px;height:14px;fill:#ffd0b8}
+.legion-status-hp svg.legion-house{width:18px;height:18px;fill:#d6a548;flex:none}
+.legion-kills{display:flex;align-items:center;gap:5px}.legion-kills svg{width:17px;height:17px}
+.legion-game .legion-pad[data-hint]{opacity:1;border-color:#ffd877;border-style:dashed;background:radial-gradient(#ffd87740,#ffd87712 70%);box-shadow:0 0 18px #ffd877aa;animation:legion-hint 1.1s ease-in-out infinite alternate}
+.legion-game .legion-pad[data-hint]:after{content:attr(data-hint);position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);padding:4px 10px;border-radius:11px;background:#fff3d4;color:#2a2f33;font:800 12px system-ui;white-space:nowrap;box-shadow:0 3px 0 #0005;pointer-events:none}
+.legion-game .legion-pad[data-hint] svg{stroke:#ffe39a;fill:#ffe39a;opacity:1}
+.legion-game .legion-pad[data-row=back][data-hint] svg{fill:none}
+.legion-game .legion-cards .lc[data-hint]:not([aria-pressed=true]){border-color:#ffe39a;box-shadow:0 0 12px #ffd877,0 4px 0 #0008}
+@keyframes legion-hint{to{transform:scale(1.07)}}
+.legion-cleared{position:absolute;z-index:5;left:50%;top:22%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;justify-items:center;gap:8px;max-width:92%;pointer-events:none;animation:legion-cleared 2.8s ease forwards}
+.legion-cleared strong{grid-column:1/-1;text-align:center;padding:6px 38px;border-radius:6px;font:900 26px system-ui;color:#3d2700;background:linear-gradient(#ffe39a,#e6b450 55%,#c48a2a);box-shadow:0 4px 0 #6b4a12;white-space:nowrap;width:max-content}
+.legion-cleared span{display:flex;align-items:center;gap:5px;padding:3px 11px;border-radius:14px;font:900 14px system-ui;color:#fff;background:#8a5a12;border:2px solid #ffe39a;box-shadow:0 3px 0 #0006}
+.legion-cleared span:first-of-type{justify-self:end}.legion-cleared span.legion-cleared-heal{justify-self:start;background:#3fae6a;border-color:#a6e8bf}
+.legion-cleared em.legion-coin{display:block;flex:none;width:14px;height:14px;border-radius:50%;background:#ffc72e;border:2px solid #6b4a0c}
+@keyframes legion-cleared{0%{opacity:0;transform:translate(-50%,-12px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;visibility:hidden}}
+.legion-hit{position:absolute;z-index:5;right:16%;top:44%;padding:3px 10px;border-radius:12px;background:#b8332a;border:2px solid #ffd0b8;color:#fff;font:900 15px system-ui;box-shadow:0 3px 0 #0006;pointer-events:none;animation:legion-hit 1.2s ease-out forwards}
+.legion-battlefield:has(.legion-hit):after{content:'';position:absolute;right:0;top:0;bottom:0;width:18%;background:linear-gradient(90deg,transparent,#ff3b2f40);pointer-events:none;animation:legion-hit 1.2s ease-out forwards}
+@keyframes legion-hit{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.legion-game .legion-pad[data-hint],.legion-hit,.legion-battlefield:has(.legion-hit):after{animation:none}.legion-cleared{animation-duration:4s}}

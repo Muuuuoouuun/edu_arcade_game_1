@@ -1,0 +1,70 @@
+import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY } from './data.ts';
+import { cardBlock, laneForecast, legionStatus, unitRow } from './status.ts';
+import type { LegionState, MonsterKind, Point, Soldier, UnitKind } from './types.ts';
+
+/** Display-only helpers for the legion battle ribbon (cycle 44). Pure: never change the state. */
+
+export type WaveNode = { n: number; mark: 'done' | 'on' | 'next'; boss: boolean };
+
+/**
+ * The four raid nodes: cleared raids are done, the running (or next, while preparing) raid is on.
+ * The last raid brings the boss, whose breach costs the whole village, so it is flagged ahead of time.
+ */
+export function legionWaveNodes(s: LegionState): WaveNode[] {
+  const cleared = s.phase === 'won' ? WAVE_COUNT : s.phase === 'wave' || s.phase === 'lost' ? s.wave - 1 : s.wave;
+  const current = s.phase === 'won' ? 0 : s.phase === 'wave' || s.phase === 'lost' ? s.wave : s.wave + 1;
+  return Array.from({ length: WAVE_COUNT }, (_, i) => {
+    const n = i + 1;
+    return { n, mark: n <= cleared ? 'done' : n === current ? 'on' : 'next', boss: n === WAVE_COUNT };
+  });
+}
+
+export type LaneLeft = { count: number; fill: number; kind: MonsterKind | null; hot: boolean };
+
+/**
+ * Lane mouth markers during a raid: enemies still to beat per lane, as a share of what the lane
+ * started with, and the lane's most common monster for the portrait. Empty outside a raid.
+ */
+export function laneLeft(s: LegionState): LaneLeft[] {
+  if (s.phase !== 'wave') return [];
+  const status = legionStatus(s), plan = laneForecast(status.wave);
+  return status.lanes.map((count, lane) => {
+    const f = plan[lane], total = f?.total ?? 0;
+    return { count, fill: total > 0 ? Math.max(0, Math.min(1, count / total)) : 0, kind: f?.kinds[0]?.kind ?? null, hot: status.hotLane === lane };
+  });
+}
+
+/** Same rule the board uses to show a pad as taken. */
+export function padFilled(units: Pick<Soldier, 'home'>[], pad: Point): boolean {
+  return units.some(u => Math.hypot(u.home.x - pad.x, u.home.y - pad.y) < 70);
+}
+
+export type ReinforceHint = { kind: UnitKind; pad: number | null };
+
+const ORDER: UnitKind[] = ['shield', 'archer', 'mage', 'beast'];
+
+/**
+ * During a raid, a unit the player can still afford and an empty pad in its row.
+ * The selected unit wins; then the card order. `pad` is set only when the hint is the selected
+ * unit, because tapping a pad places whatever is selected. Null when nothing can be added.
+ */
+export function reinforceHint(s: LegionState, selected: UnitKind, pads: { point: Point; row: 'front' | 'back' }[], cap: number): ReinforceHint | null {
+  if (s.phase !== 'wave') return null;
+  const population = s.units.length;
+  for (const kind of [selected, ...ORDER.filter(k => k !== selected)]) {
+    if (cardBlock(s.coins, population, cap, UNIT_DEFS[kind])) continue;
+    const row = unitRow(kind);
+    const pad = pads.findIndex(p => p.row === row && !padFilled(s.units, p.point));
+    if (pad < 0) continue;
+    return { kind, pad: kind === selected ? pad : null };
+  }
+  return null;
+}
+
+export type ClearedBanner = { text: string; supply: number };
+
+/** Shown when a raid has just been held: which one, and the supply gold the engine granted. */
+export function clearedBanner(s: LegionState): ClearedBanner | null {
+  if (s.phase !== 'intermission' || s.wave < 1) return null;
+  return { text: `습격 ${s.wave} 막음!`, supply: WAVE_SUPPLY };
+}
