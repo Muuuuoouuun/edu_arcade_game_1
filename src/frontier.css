@@ -201,3 +201,38 @@
 @media(prefers-reduced-motion:no-preference){.frontier-route polyline{animation:frontier-route-march 1s linear infinite}.frontier-route .frontier-route-pulse{animation:frontier-route-pulse 1.2s ease-out infinite}}
 @keyframes frontier-route-march{to{stroke-dashoffset:-12}}
 @keyframes frontier-route-pulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+/* Cycle 37 · 성문 방어 v3: square pause, wave nodes, shield bar, foe sign, break banner, coach */
+.frontier .frontier-hud .frontier-pause{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:13px;background:rgba(36,42,46,.9);border:2px solid #d6a548;box-shadow:0 3px 0 #0007}
+.frontier .frontier-hud .frontier-pause svg{width:20px;height:20px;fill:none;stroke:#f3d58a;stroke-width:3.4;stroke-linecap:round}
+.frontier .frontier-hud .frontier-pause:hover{background:rgba(52,60,64,.95)}
+.frontier-ribbon{height:40px;gap:12px;padding:0 14px;border-radius:20px;box-shadow:0 3px 0 #0007}
+.frontier-ribbon>span+span{padding-left:12px}
+.frontier-waves{display:flex;align-items:center}
+.frontier-waves i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px system-ui;font-style:normal;background:#2b3436;border:2px solid #6c7476;color:#9aa5a7}
+.frontier-waves i+i{margin-left:14px;position:relative}
+.frontier-waves i+i:before{content:'';position:absolute;right:100%;top:50%;width:16px;height:3px;margin:-1.5px 0 0;background:#6c7476}
+.frontier-waves i[data-state=on]{background:#e6b450;border-color:#ffe39a;color:#3d2700;box-shadow:0 0 8px #ffd87799}
+.frontier-waves i[data-state=done]{background:#3fae6a;border-color:#a6e8bf}
+.frontier-waves i[data-state=done]+i:before{background:#a6e8bf}
+.frontier-waves svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3.4}
+.frontier-gatehp,.frontier-gold,.frontier-beacon{display:flex;align-items:center;gap:6px}
+.frontier-gatehp>svg{width:18px;height:18px;fill:#d6a548;stroke:none}
+.frontier-gatehp>i{display:block;width:70px;height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}
+.frontier-gatehp>i>i{display:block;height:100%;background:linear-gradient(90deg,#57d38c,#9ff0c0);transition:width .25s}
+.frontier-gatehp[data-low]>i>i{background:linear-gradient(90deg,#e0533f,#ff9a6b)}
+.frontier-gatehp[data-low] b{color:#ff8a5b}
+.frontier-beacon svg{width:16px;height:16px;fill:#ffb35c}
+.frontier-beacon[data-done] b{color:#bfe8a8}
+.frontier-foes{position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2px;height:38px;padding:0 10px 0 2px;border-radius:19px;background:#b8332a;border:2px solid #ffd0b8;color:#fff;font:900 15px system-ui;box-shadow:0 3px 0 #0006;pointer-events:none}
+.frontier-foes img{width:38px;height:34px;object-fit:cover;object-position:60% 55%;transform:scaleX(-1) scale(1.5);filter:drop-shadow(0 1px 1px #0008)}
+.frontier-break{position:absolute;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none}
+.frontier-break>b{position:relative;padding:6px 30px;font:900 24px system-ui;color:#3d2700;background:linear-gradient(#ffe39a,#e6b450 55%,#c48a2a);border-radius:6px;box-shadow:0 4px 0 #6b4a12;letter-spacing:1px;white-space:nowrap}
+.frontier-break-count{width:54px;height:54px;border-radius:50%;padding:5px;background:conic-gradient(#ffd877 0 var(--left),#ffffff33 0)}
+.frontier-break-count>span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:rgba(36,42,46,.95);font:900 24px system-ui;color:#fff}
+.frontier-break em{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:14px;background:#3fae6a;color:#fff;font:900 14px system-ui;font-style:normal;box-shadow:0 3px 0 #1f6e40}
+.frontier-break em .frontier-coin{width:14px;height:14px}
+.frontier-coach{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 34px));padding:6px 11px;border-radius:12px;background:#fff3d4;color:#2a2f33;font:800 13px system-ui;box-shadow:0 3px 0 #0005;white-space:nowrap;pointer-events:none}
+.frontier-coach:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff3d4}
+@media(prefers-reduced-motion:no-preference){.frontier-coach{animation:frontier-coach-bob 1.4s ease-in-out infinite}.frontier-break>b{animation:frontier-break-in .35s ease-out}}
+@keyframes frontier-coach-bob{50%{transform:translate(-50%,calc(-100% - 40px))}}
+@keyframes frontier-break-in{from{transform:scale(.6);opacity:0}}

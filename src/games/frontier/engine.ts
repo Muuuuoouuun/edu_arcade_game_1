@@ -22,7 +22,7 @@ export const CRYSTALS:Point[]=[{x:-20,z:-14},{x:17,z:12},{x:20,z:-16}];
 /** Shared by the real interaction and its in-world presentation. */
 export const SOLO_EXIT={crystals:3,kills:6,radius:4} as const;
 export function soloExitReady(s:Pick<Frontier,'crystals'|'kills'>){return s.crystals.length===SOLO_EXIT.crystals&&s.kills>=SOLO_EXIT.kills;}
-const PATH:Point[]=[{x:-22,z:-26},{x:-12,z:-15},{x:-20,z:-2},CORE];
+export const PATH:Point[]=[{x:-22,z:-26},{x:-12,z:-15},{x:-20,z:-2},CORE];
 export const heightAt=(x:number,z:number)=>x>=2&&x<=10&&Math.abs(z)<=2.8?.36:Math.max(0,Math.min(1,(-z-2)/10))*4.6;
 export const walkable=(p:Point)=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<28&&Math.abs(p.z)<28&&!(p.x>3&&p.x<9&&Math.abs(p.z)>2);
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
