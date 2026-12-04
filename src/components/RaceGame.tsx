@@ -3,7 +3,8 @@ import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapNodes, lapShare, raceCourse } from '../games/race/raceView';
+import { lapNodes, lapShare, raceBanner, raceCourse, racePodium } from '../games/race/raceView';
+import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
 import { Dialog } from './Dialog';
@@ -73,6 +74,12 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       {s.phase === 'countdown' ? <div className="race-countdown" role="status"><strong>{Math.max(1, Math.ceil(s.countdown))}</strong><p>자동으로 출발해요. 준비!</p></div> : null}
     </section>
     {s.phase === 'paused' && !blocked ? <Dialog title="레이스 일시 정지" onClose={game.resume}><Art kind="race" className="dialog-art"/><h2>잠깐 피트 스톱!</h2><p>시간과 라이벌도 함께 멈췄어요.</p><button className="primary-button" onClick={game.resume}><Icon name="play"/>레이스 계속</button><button className="text-button" onClick={onExit}>게임 목록으로 나가기</button></Dialog> : null}
-    {s.phase === 'finished' ? <Dialog onClose={onExit} title="레이스 결과" className="race-result"><Art kind="race" className="dialog-art"/><h2>{s.finishReason === 'timeout' ? '다음엔 완주까지!' : racePlace(s) === 1 ? '짜릿한 우승!' : '멋지게 완주했어요!'}</h2><div className="race-result-place">{racePlace(s)}<small>위 / 4</small></div><p>{s.finishReason === 'finish' ? `3바퀴 완주 · ${time(s.elapsed)}` : '제한 시간 종료 · 미완주'}{score > bestBefore.current ? ' · 최고 기록!' : ''}</p><div className="result-stats"><div><strong>{score.toLocaleString()}</strong><span>점수</span></div><div><strong>{correct}<small> / {s.reviews.length}</small></strong><span>정답 상자</span></div><div><strong>{s.maxCombo}</strong><span>최대 콤보</span></div></div>{mistakes.length ? <details className="review race-review"><summary>아까 그 과학, 짧게 다시 보기 ({mistakes.length})</summary><ol>{mistakes.map(({ question, selected }) => <li key={question.id}><strong>{question.prompt}</strong><p>내 답: {selected ?? '상자를 놓침'}</p><b>정답: {question.answer}</b><p>{question.explanation}</p></li>)}</ol></details> : null}<button className="primary-button" onClick={game.restart}><Icon name="play"/>한 번 더 질주!</button><button className="text-button" onClick={onExit}>게임 목록으로</button></Dialog> : null}
+    {s.phase === 'finished' ? (() => {
+      const place = racePlace(s), finished = s.finishReason === 'finish', podium = racePodium(s);
+      const hero = <div className="kr-podium" role="img" aria-label={`최종 순위: ${podium.map((e, n) => `${n + 1}위 ${e.name}${e.time === null ? ' 미완주' : ` ${time(e.time)}`}`).join(', ')}`}>{[2, 1, 3, 4].map(rank => { const e = podium[rank - 1]; return e ? <div key={rank} className={`kr-step kr-p${rank}`} data-me={e.me || undefined}><span className="kr-face" data-rival={e.rival ?? undefined}>{e.me ? <Art kind="race" className="kr-face-art"/> : e.name.slice(0, 1)}</span><b>{rank}</b><small>{e.time === null ? '—' : time(e.time)}</small></div> : null; })}</div>;
+      const chips = <ul className="rs-chips" aria-label="이번 레이스 기록"><li><span className="rs-chip-icon kr-chip-time" aria-hidden="true">⏱</span>{finished ? time(s.elapsed) : '미완주'}<small>{finished ? ' 완주' : ''}</small></li><li><span className="rs-chip-icon ok" aria-hidden="true">?</span>{correct}<small>/{s.reviews.length} 상자</small></li><li><span className="rs-chip-icon combo" aria-hidden="true">✦</span>{s.maxCombo}<small> 콤보</small></li></ul>;
+      const sheet = { title: '아까 그 과학', label: '오답', count: mistakes.length, body: <ol className="race-review-list">{mistakes.map(({ question, selected }) => <li key={question.id}><strong>{question.prompt}</strong><p>내 답: {selected ?? '상자를 놓침'}</p><b>정답: {question.answer}</b><p>{question.explanation}</p></li>)}</ol> };
+      return <ResultStage id="race" art="race" score={score} correct={correct} total={s.reviews.length} maxCombo={s.maxCombo} bestBefore={bestBefore.current} mistakes={[]} reviews={[]} onReplay={game.restart} onExit={onExit} hero={hero} banner={raceBanner(place, finished, score, bestBefore.current)} chips={chips} sheet={sheet}/>;
+    })() : null}
   </main>;
 }

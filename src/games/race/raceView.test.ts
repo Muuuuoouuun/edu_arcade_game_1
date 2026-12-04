@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRace, LAP_LENGTH, RACE_LENGTH } from './engine.ts';
+import { createRace, LAP_LENGTH, RACE_LENGTH, racePlace } from './engine.ts';
 import { lapNodes, lapShare, raceCourse } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
@@ -22,4 +22,28 @@ test('lap nodes follow raceLap and finish all done', () => {
   assert.deepEqual(lapNodes({ ...s, phase: 'finished', distance: RACE_LENGTH }).map(n => n.state), ['done', 'done', 'done']);
   assert.equal(lapShare({ distance: LAP_LENGTH * 1.25 }), .25);
   assert.equal(lapShare({ distance: -4 }), 0);
+});
+
+import { raceBanner, racePodium } from './raceView.ts';
+
+test('podium: finishers by time, then the rest by distance; matches racePlace', () => {
+  const s = createRace(7);
+  const finished = { ...s, distance: RACE_LENGTH, finishTime: 100, place: 2, rivals: [
+    { ...s.rivals[0], finishTime: 95, distance: RACE_LENGTH },
+    { ...s.rivals[1], finishTime: null, distance: RACE_LENGTH - 50 },
+    { ...s.rivals[2], finishTime: 110, distance: RACE_LENGTH },
+  ] };
+  assert.deepEqual(racePodium(finished).map(e => [e.name, e.time]), [[s.rivals[0].name, 95], ['나', 100], [s.rivals[2].name, 110], [s.rivals[1].name, null]]);
+  assert.equal(racePodium(finished).findIndex(e => e.me) + 1, racePlace(finished));
+  const timeout = { ...s, distance: 5000, finishTime: null, rivals: s.rivals.map((r, i) => ({ ...r, distance: [6000, 4000, 7000][i], finishTime: null })) };
+  assert.deepEqual(racePodium(timeout).map(e => e.name), [s.rivals[2].name, s.rivals[0].name, '나', s.rivals[1].name]);
+  assert.equal(racePodium(timeout).findIndex(e => e.me) + 1, racePlace(timeout));
+  assert.deepEqual(racePodium(timeout).map(e => e.rival), [2, 0, null, 1], 'rival index keeps each colour');
+});
+
+test('race banner keeps the place words and picks a tone', () => {
+  assert.deepEqual(raceBanner(1, true, 3000, 2000), { text: '짜릿한 우승!', tone: 'record' });
+  assert.deepEqual(raceBanner(3, true, 1000, 2000), { text: '3위 완주!', tone: 'try' });
+  assert.deepEqual(raceBanner(2, true, 1000, 2000), { text: '2위 완주!', tone: 'good' });
+  assert.deepEqual(raceBanner(4, false, 0, 0), { text: '다음엔 완주까지!', tone: 'try' });
 });

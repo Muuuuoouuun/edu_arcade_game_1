@@ -26,3 +26,27 @@ export function lapNodes(s: Pick<RaceState, 'distance' | 'phase'>): LapNode[] {
 
 /** Share of the current lap already driven, for the fill behind the lit node. */
 export const lapShare = (s: Pick<RaceState, 'distance'>) => Number.isFinite(s.distance) ? Math.min(1, Math.max(0, (s.distance % LAP_LENGTH) / LAP_LENGTH)) : 0;
+
+export type PodiumEntry = { name: string; me: boolean; time: number | null; rival: number | null };
+
+/**
+ * Final order for the result podium: finishers by time, then the rest by distance driven.
+ * Mirrors `racePlace` (a rival ahead or already finished is above the player).
+ */
+export function racePodium(s: Pick<RaceState, 'distance' | 'rivals' | 'finishTime'>): PodiumEntry[] {
+  const karts = [
+    { name: '나', me: true, time: s.finishTime, distance: s.distance, rival: null as number | null },
+    ...s.rivals.map((r, i) => ({ name: r.name, me: false, time: r.finishTime, distance: r.distance, rival: i as number | null })),
+  ];
+  karts.sort((a, b) => a.time !== null && b.time !== null ? a.time - b.time : a.time !== null ? -1 : b.time !== null ? 1 : b.distance - a.distance);
+  return karts.map(({ name, me, time, rival }) => ({ name, me, time, rival }));
+}
+
+export type RaceTone = 'record' | 'good' | 'try';
+
+/** Ribbon for the race result: place words as before, tone from the record first, then the place. */
+export function raceBanner(place: number, finished: boolean, score: number, bestBefore: number): { text: string; tone: RaceTone } {
+  const text = !finished ? '다음엔 완주까지!' : place === 1 ? '짜릿한 우승!' : `${place}위 완주!`;
+  const tone: RaceTone = score > 0 && score > bestBefore ? 'record' : finished && place <= 2 ? 'good' : 'try';
+  return { text, tone };
+}

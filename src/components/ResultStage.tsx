@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { GameId } from '../games/engine';
 import type { QuizQuestion as Question } from '../games/quizData';
 import { recordGauge, resultBanner, resultStars } from '../lib/resultBadge';
@@ -25,18 +25,25 @@ function useReducedMotion() {
 const STAR = 'M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z';
 
 /** Full-stage mini-game result: ribbon, character, stars, count-up score, record gauge, one big replay button. */
-export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic }: {
+export type ResultSheet = { title: string; label: string; count: number; body: ReactNode };
+
+/**
+ * Optional slots let another game reuse the stage: `hero` replaces the character on the pedestal,
+ * `banner` the ribbon words and tone, `chips` the record chips, `sheet` the review sheet.
+ */
+export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips, sheet: customSheet }: {
   id: GameId; art: ComponentProps<typeof Art>['kind']; score: number; correct: number; total: number; maxCombo: number; bestBefore: number;
-  mistakes: string[]; reviews: Review[]; onReplay: () => void; onExit: () => void; onChangeTopic: () => void;
+  mistakes: string[]; reviews: Review[]; onReplay: () => void; onExit: () => void; onChangeTopic?: () => void;
+  hero?: ReactNode; banner?: { text: string; tone: 'record' | 'good' | 'try' }; chips?: ReactNode; sheet?: ResultSheet;
 }) {
   const reduced = useReducedMotion();
   const shown = useCountUp(score, reduced);
   const stars = resultStars(correct, total);
-  const banner = resultBanner(score, bestBefore, stars, total);
+  const banner = bannerOverride ?? resultBanner(score, bestBefore, stars, total);
   const gauge = recordGauge(score, bestBefore);
   const isQuiz = id === 'quiz';
-  const wrong = isQuiz ? reviews.filter(r => !r.correct).length : new Set(mistakes).size;
-  const hasReview = isQuiz ? reviews.length > 0 : wrong > 0;
+  const wrong = customSheet ? customSheet.count : isQuiz ? reviews.filter(r => !r.correct).length : new Set(mistakes).size;
+  const hasReview = customSheet ? customSheet.count > 0 : isQuiz ? reviews.length > 0 : wrong > 0;
   const [sheet, setSheetOpen] = useState(false);
   const reviewButton = useRef<HTMLButtonElement>(null);
   const setSheet = (open: boolean) => { setSheetOpen(open); if (!open) requestAnimationFrame(() => reviewButton.current?.focus({ preventScroll: true })); };
@@ -46,7 +53,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
     <div className="rs-hero" aria-hidden="true">
       <span className="rs-rays"/><span className="rs-pedestal"/>
       {banner.tone === 'record' ? <>{['a', 'b', 'c', 'd', 'e'].map(k => <i key={k} className={`rs-confetti rs-confetti-${k}`}/>)}</> : null}
-      <Art kind={art} className="rs-art"/>
+      {hero ?? <Art kind={art} className="rs-art"/>}
     </div>
     <div className="rs-ribbon"><span className="rs-tail rs-tail-l" aria-hidden="true"/><h2>{banner.text}</h2><span className="rs-tail rs-tail-r" aria-hidden="true"/></div>
     <div className="rs-main">
@@ -57,20 +64,20 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
         <div className="rs-gauge-label" aria-hidden="true"><span>{gauge.left}</span><em>{gauge.right}</em></div>
         {gauge.isNew ? <span className="rs-stamp" aria-hidden="true">NEW!</span> : null}
       </div>
-      <ul className="rs-chips" aria-label="이번 판 기록">
+      {chips ?? <ul className="rs-chips" aria-label="이번 판 기록">
         <li><span className="rs-chip-icon ok" aria-hidden="true">✔</span>{correct}<small>/{total} {correctLabel}</small></li>
         <li><span className="rs-chip-icon combo" aria-hidden="true">✦</span>{maxCombo}<small> 콤보</small></li>
-      </ul>
+      </ul>}
     </div>
     <div className="rs-actions" inert={sheet || undefined}>
       <button className="rs-go" onClick={onReplay}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>다시!</button>
-      {hasReview ? <button ref={reviewButton} className="rs-square rs-review" onClick={() => setSheet(true)} aria-label={`${isQuiz ? '정답과 해설' : '틀린 문제'} 보기${wrong ? `, ${wrong}개` : ''}`}><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>{wrong ? <em aria-hidden="true">{wrong}</em> : null}</span><span aria-hidden="true">{isQuiz ? '해설' : '오답'}</span></button> : null}
-      {isQuiz ? <button className="rs-square rs-topic" onClick={onChangeTopic} aria-label="다른 주제 고르기"><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17M3.5 12h17"/></svg></span><span aria-hidden="true">주제</span></button> : null}
+      {hasReview ? <button ref={reviewButton} className="rs-square rs-review" onClick={() => setSheet(true)} aria-label={`${customSheet ? customSheet.title : isQuiz ? '정답과 해설' : '틀린 문제'} 보기${wrong ? `, ${wrong}개` : ''}`}><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>{wrong ? <em aria-hidden="true">{wrong}</em> : null}</span><span aria-hidden="true">{customSheet ? customSheet.label : isQuiz ? '해설' : '오답'}</span></button> : null}
+      {isQuiz && onChangeTopic ? <button className="rs-square rs-topic" onClick={onChangeTopic} aria-label="다른 주제 고르기"><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17M3.5 12h17"/></svg></span><span aria-hidden="true">주제</span></button> : null}
       <button className="rs-square rs-list" onClick={onExit} aria-label="게임 목록으로"><span className="rs-sq-face"><svg viewBox="0 0 24 24" className="rs-grid" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></span><span aria-hidden="true">목록</span></button>
     </div>
-    {sheet ? <section className="rs-sheet" aria-label={isQuiz ? '정답과 해설' : '틀린 문제'}>
-      <header><h3>{isQuiz ? '정답과 해설' : '아까 그 문제'}</h3><button className="rs-sheet-close" onClick={() => setSheet(false)} autoFocus aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
-      <div className="rs-sheet-body quiz-review">{isQuiz ? <QuizReviewList reviews={reviews}/> : <ul className="rs-mistakes">{[...new Set(mistakes)].map((m, i) => <li key={i}>{m}</li>)}</ul>}</div>
+    {sheet ? <section className="rs-sheet" aria-label={customSheet ? customSheet.title : isQuiz ? '정답과 해설' : '틀린 문제'}>
+      <header><h3>{customSheet ? customSheet.title : isQuiz ? '정답과 해설' : '아까 그 문제'}</h3><button className="rs-sheet-close" onClick={() => setSheet(false)} autoFocus aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+      <div className="rs-sheet-body quiz-review">{customSheet ? customSheet.body : isQuiz ? <QuizReviewList reviews={reviews}/> : <ul className="rs-mistakes">{[...new Set(mistakes)].map((m, i) => <li key={i}>{m}</li>)}</ul>}</div>
     </section> : null}
   </Dialog>;
 }
