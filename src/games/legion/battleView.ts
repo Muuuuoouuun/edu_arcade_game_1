@@ -1,6 +1,7 @@
 import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY } from './data.ts';
 import { cardBlock, laneForecast, legionStatus, unitRow } from './status.ts';
 import type { LegionState, MonsterKind, Point, Soldier, UnitKind } from './types.ts';
+import { share, type GateInfo } from '../../components/gateView.ts';
 
 /** Display-only helpers for the legion battle ribbon (cycle 44). Pure: never change the state. */
 
@@ -84,4 +85,14 @@ export function pauseTip(s: LegionState, selected: UnitKind, pads: { point: Poin
 /** Starting over throws away placed units or a running battle, so it asks for a second tap then. */
 export function resetNeedsConfirm(s: LegionState): boolean {
   return s.phase !== 'prep' || s.units.length > 0;
+}
+
+/** Rotate gate content for the legion (design loop 52): raid nodes, village and coins; a raid counts as paused. */
+export function legionGate(s: LegionState, villageMax = 20): GateInfo {
+  const nodes = legionWaveNodes(s), on = nodes.find(n => n.mark === 'on');
+  return { title: '군단 방어', icon: 'shield', paused: s.phase === 'wave', chips: [
+    { icon: 'wave', text: on ? `습격 ${on.n}` : `습격 ${WAVE_COUNT}`, nodes: nodes.map(n => n.mark) },
+    { icon: 'heart', text: String(s.hp), fill: share(s.hp, villageMax) },
+    { icon: 'coin', text: String(s.coins) },
+  ] };
 }

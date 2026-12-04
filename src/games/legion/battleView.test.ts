@@ -72,3 +72,14 @@ test('reset asks twice only when something would be lost', async () => {
   assert.equal(resetNeedsConfirm(started()), true);
   assert.equal(resetNeedsConfirm(actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 970, y: 300 } })), true);
 });
+
+test('legion gate: raid nodes, village bar and coins; only a running raid is paused', async () => {
+  const { legionGate } = await import('./battleView.ts');
+  const prep = legionGate(createLegion());
+  assert.equal(prep.paused, false); assert.deepEqual(prep.chips.map(c => c.text), ['습격 1', '20', '600']);
+  const s = started();
+  const g = legionGate({ ...s, hp: 15 });
+  assert.equal(g.paused, true); assert.equal(g.chips[1].fill, 0.75);
+  assert.deepEqual(g.chips[0].nodes, ['on', 'next', 'next', 'next']);
+  assert.equal(legionGate({ ...s, wave: 4, phase: 'won' }).chips[0].text, '습격 4');
+});

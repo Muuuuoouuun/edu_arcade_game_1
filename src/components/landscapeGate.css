@@ -1,2 +1,31 @@
-.landscape-content{display:contents}.landscape-gate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;background:#122632;color:#edf6fa;font-family:inherit}.landscape-gate>span{font-size:80px;color:#b6d9e7;line-height:1}.landscape-gate h2{font-size:26px;margin:24px 0 12px;outline:none}.landscape-gate p{line-height:1.8;color:#d3e5ed}.landscape-gate small{max-width:280px;line-height:1.7;color:#a4bcc9}
-.landscape-gate small{word-break:keep-all;text-wrap:balance}
+.landscape-content{display:contents}
+/* Design loop 52: the game stays visible, blurred, under a game-style turn request */
+.landscape-gate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:76px 20px 28px;background:radial-gradient(circle at 50% 42%,#12263288,#0c1a22f2 75%);backdrop-filter:blur(8px) saturate(.75);-webkit-backdrop-filter:blur(8px) saturate(.75);color:#f4ead2;font-family:inherit}
+.landscape-gate h2{margin:4px 0 0;font-size:30px;font-weight:900;line-height:1.2;color:#fff;text-shadow:0 2px 0 #0006;outline:none;word-break:keep-all}
+.landscape-gate .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.lg-exit{position:absolute;top:16px;left:16px;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(36,42,46,.9);border:2px solid #d6a548;box-shadow:0 4px 0 #6b5220;color:#f4ead2}
+.lg-exit svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lg-exit small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#d9cfb6;white-space:nowrap}
+.lg-exit:active{transform:translateY(3px);box-shadow:0 1px 0 #6b5220}
+.lg-exit:focus-visible{outline:3px solid #ffe7a0;outline-offset:3px}
+.lg-emblem{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3b7d75,#1f4b46);border:3px solid #d6a548;box-shadow:0 0 0 4px #1f4b4688,0 6px 14px #0008}
+.lg-emblem svg{width:36px;height:36px}
+.landscape-gate .lg-ribbon{margin:-4px 0 0;padding:8px 46px;font-size:22px;font-weight:900;line-height:1.2;color:#f4ead2;background:linear-gradient(#2f6a63,#1f4b46);border-top:2px solid #d6a548;border-bottom:2px solid #d6a548;white-space:nowrap;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.landscape-gate .lg-stamp{margin:0;padding:4px 14px;border:3px solid #ffcf6b;border-radius:10px;font-size:16px;font-weight:900;color:#ffcf6b;background:#0007;transform:rotate(-6deg)}
+.lg-phone{width:140px;height:140px;flex:none}
+.lg-turn{transform-box:view-box;transform-origin:76px 72px;animation:lg-turn 1.6s ease-in-out infinite}
+.lg-arrow{animation:lg-arrow 1.6s ease-in-out infinite}
+@keyframes lg-turn{0%,15%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
+@keyframes lg-arrow{0%,15%{opacity:1}55%,100%{opacity:.25}}
+.lg-chips{display:flex;flex-wrap:wrap;max-width:100%;justify-content:center;gap:6px;margin:0;padding:0;list-style:none}
+.lg-chips>li{display:flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 9px;border-radius:18px;background:rgba(36,42,46,.92);border:2px solid #d6a54899;font-size:15px;font-weight:800;color:#f4ead2;font-variant-numeric:tabular-nums}
+.lg-chips svg{width:18px;height:18px}
+.lg-bar{display:block;width:54px;height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}
+.lg-bar>b{display:block;height:100%;background:linear-gradient(90deg,#5bd17a,#3aa85b)}
+.lg-nodes{display:flex;gap:4px}
+.lg-nodes>i{width:12px;height:12px;border-radius:50%;border:2px solid #d6a548;background:#0004}
+.lg-nodes>i[data-mark=done]{background:#d6a548}
+.lg-nodes>i[data-mark=on]{background:#f4ead2;box-shadow:0 0 6px #ffe7a0}
+.landscape-gate .lg-hint{margin:0;font-size:13px;font-weight:700;color:#b9c9cf}
+@media(max-height:560px){.landscape-gate{gap:8px;padding-top:70px}.lg-phone{width:96px;height:96px}.lg-emblem{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){.lg-turn{animation:none;transform:rotate(90deg)}.lg-arrow{animation:none;opacity:.25}}

@@ -5,7 +5,8 @@ import { LANE_NAMES, legionResult } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, populationFill, unitRow } from '../games/legion/status';
-import { clearedBanner, legionWaveNodes, pauseTip, reinforceHint, resetNeedsConfirm } from '../games/legion/battleView';
+import { clearedBanner, legionGate, legionWaveNodes, pauseTip, reinforceHint, resetNeedsConfirm } from '../games/legion/battleView';
+import type { GateInfo } from './gateView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
@@ -27,7 +28,7 @@ const PADS: LegionPad[] = [
 ];
 
 /** Separate army simulation: never grants classic stage rewards or changes its campaign. */
-export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 돌아가기'}:{blocked:boolean;onExit:()=>void;sound:boolean;exitLabel?:string}) {
+export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 돌아가기',onGate}:{blocked:boolean;onExit:()=>void;sound:boolean;exitLabel?:string;onGate?:(info:GateInfo)=>void}) {
   const [state,setState]=useState(createLegion), stateRef=useRef(state);
   const [selected,setSelected]=useState<UnitKind>('shield');
   const [inspected,setInspected]=useState<number|null>(null);
@@ -98,6 +99,9 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   },[pause]);
   useEffect(()=>{if(state.phase!=='prep')setMessage(state.notice);},[state.phase]);
   useEffect(()=>{if(blocked)pause('system');},[blocked,pause]);
+  const onGateRef=useRef(onGate);onGateRef.current=onGate;
+  // the rotate gate (drawn by the parent, outside this inert tree) shows where the battle stands
+  useEffect(()=>{if(blocked)onGateRef.current?.(legionGate(stateRef.current));},[blocked,state.phase]);
   useEffect(()=>{
     if(!['won','lost'].includes(state.phase)||recorded.current)return;
     recorded.current=true;
