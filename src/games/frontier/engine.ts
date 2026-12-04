@@ -32,7 +32,8 @@ function dashSegmentClear(a:Point,b:Point){
  const t0=(3-a.x)/dx,t1=(9-a.x)/dx,lo=Math.max(0,Math.min(t0,t1)),hi=Math.min(1,Math.max(t0,t1));
  if(lo>=hi)return true;return Math.max(Math.abs(a.z+dz*lo),Math.abs(a.z+dz*hi))<=2;
 }
-function travel(p:Point,target:Point,amount:number):Point{
+/** One movement step toward `target`, routed over the bridge (x 3..9, z 0). Shared with the command route preview. */
+export function travel(p:Point,target:Point,amount:number):Point{
  let t=target;
  if(p.x<=3&&target.x>3)t=Math.abs(p.z)>.1?{x:2,z:0}:{x:Math.min(10,target.x),z:0};
  else if(p.x>=9&&target.x<9)t=Math.abs(p.z)>.1?{x:10,z:0}:{x:Math.max(2,target.x),z:0};

@@ -183,3 +183,21 @@
 .frontier-overlay.fb>.fb-center{width:min(440px,calc(100% - 24px));top:calc(50% + 22px)}
 .frontier-overlay .fb-go:hover:not(:disabled){background:linear-gradient(#fff0b8,#eec062 55%,#cf9536)}
 .frontier-overlay .fb-sq:hover:not(:disabled){background:#3b5a52}
+
+/* Cycle 31 · 변경 지휘 v2: 원형 명령 버튼 + 목적지 고리 · 점선 경로 */
+.frontier .frontier-orders{display:flex;gap:12px;align-items:flex-end;padding:0 8px 14px 0}
+.frontier .frontier-order{width:58px;height:58px;min-height:58px;background:rgba(36,42,46,.9);border-color:#d6a548;box-shadow:0 4px 0 #0009}
+.frontier .frontier-order>span{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:0 6px;border-radius:7px;background:#1b2023;color:#f3d58a;font-size:10px;font-weight:800;line-height:16px;white-space:nowrap;pointer-events:none}
+.frontier .frontier-order[data-active]{background:linear-gradient(#ffe39a,#e6b450 55%,#c48a2a);border-color:#fff0c2;box-shadow:0 4px 0 #6b4a12,0 0 0 4px #ffd87755}
+.frontier .frontier-order[data-active] svg{stroke:#3d2700}
+.frontier .frontier-order[data-done]::after{content:'✓';position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#3fae6a;color:#fff;font-size:12px;font-weight:900;line-height:20px;text-align:center;box-shadow:0 0 0 2px #1b2023}
+.frontier .frontier-order[data-order=skill]{width:68px;height:68px;min-height:68px;background:#2a5d8f}
+.frontier .frontier-order:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0009}
+.frontier-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.frontier-route polyline{fill:none;stroke:#ffd877;stroke-width:4;stroke-dasharray:2 10;stroke-linecap:round;filter:drop-shadow(0 1px 1px #000a)}
+.frontier-route ellipse{fill:#ffd87733;stroke:#ffd877;stroke-width:3}
+.frontier-route[data-kind=beacon] ellipse,.frontier-route[data-kind=beacon] polyline{stroke:#ffb35c}
+.frontier-route .frontier-route-pulse{fill:none;transform-origin:center;transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference){.frontier-route polyline{animation:frontier-route-march 1s linear infinite}.frontier-route .frontier-route-pulse{animation:frontier-route-pulse 1.2s ease-out infinite}}
+@keyframes frontier-route-march{to{stroke-dashoffset:-12}}
+@keyframes frontier-route-pulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
