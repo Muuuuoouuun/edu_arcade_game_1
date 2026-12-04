@@ -49,3 +49,55 @@ export function answerMark(choice: string, feedback: { selected: string; answer:
 
 /** Shape badges for the four quiz choices, so they differ by shape as well as colour. */
 export const CHOICE_SHAPES = ['●', '▲', '■', '◆'] as const;
+
+/* Design loop 50: memory card faces, pair tray and the shared pause sheet. */
+
+export const MEMORY_PAIRS = 6;
+
+/** Memory cards are dealt as [word, meaning] per pair (makeMemoryCards): even ids are English. */
+export function cardSide(id: number): 'en' | 'ko' {
+  return id % 2 === 0 ? 'en' : 'ko';
+}
+
+export type CardLook = 'back' | 'up' | 'hit' | 'no' | 'done';
+
+/**
+ * How one memory card looks: face down, face up, glowing as a fresh pair (`fresh` is the pair
+ * just matched, or two matching cards about to resolve), red when two face-up cards differ,
+ * pressed in once matched earlier.
+ */
+export function memoryCardLook(card: { id: number; pair: number }, flipped: { id: number; pair: number }[], matched: number[], fresh: number | null): CardLook {
+  if (matched.includes(card.pair)) return card.pair === fresh ? 'hit' : 'done';
+  if (!flipped.some(c => c.id === card.id)) return 'back';
+  if (flipped.length < 2) return 'up';
+  return flipped[0].pair === flipped[1].pair ? 'hit' : 'no';
+}
+
+/** Six tray sockets, filled one per matched pair. */
+export function pairTray(matched: number, total = MEMORY_PAIRS): boolean[] {
+  const n = Math.max(0, Math.min(total, Math.trunc(matched) || 0));
+  return Array.from({ length: total }, (_, i) => i < n);
+}
+
+/** Points the round adds for a pair matched at this combo (useRound: 300 + combo × 30). */
+export function pairPoints(combo: number): number {
+  return 300 + Math.max(0, Math.trunc(combo) || 0) * 30;
+}
+
+/**
+ * One line for the pause sheet, from the round itself. Memory counts the pairs left;
+ * the others point at fever first, then the record.
+ */
+export function playPauseTip(game: string, score: number, best: number, combo: number, matched = 0): string {
+  const toBest = best > 0 && score <= best ? `최고까지 ${(best - score + 1).toLocaleString('ko-KR')}점` : null;
+  if (game === 'memory') {
+    const left = `남은 짝 ${Math.max(0, MEMORY_PAIRS - matched)}개!`;
+    return toBest ? `${toBest} · ${left}` : left;
+  }
+  const flame = comboFlame(combo);
+  if (flame.fever) return 'FEVER 중! 점수 ×2 이어 가요';
+  if (flame.combo > 0) return `${FEVER_COMBO - flame.combo}콤보 더 → FEVER 점수 ×2`;
+  if (toBest) return toBest;
+  if (best > 0) return '새 기록 중! 이대로 끝까지';
+  return '연속으로 맞히면 콤보 불꽃이 커져요';
+}

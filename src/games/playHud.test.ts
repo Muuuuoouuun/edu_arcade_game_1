@@ -34,3 +34,36 @@ test('answer marks: right answer ok, wrong pick no, others dim, nothing while wa
   assert.deepEqual(['7', '5'].map(c => answerMark(c, right)), ['ok', 'dim']);
   assert.equal(answerMark('7', null), null);
 });
+
+test('memory faces: even ids are English, looks follow flipped and matched cards', async () => {
+  const { cardSide, memoryCardLook } = await import('./playHud.ts');
+  assert.equal(cardSide(0), 'en'); assert.equal(cardSide(7), 'ko');
+  const a = { id: 0, pair: 0 }, b = { id: 1, pair: 0 }, c = { id: 2, pair: 1 };
+  assert.equal(memoryCardLook(a, [], [], null), 'back');
+  assert.equal(memoryCardLook(a, [a], [], null), 'up');
+  assert.equal(memoryCardLook(a, [a, b], [], null), 'hit');
+  assert.equal(memoryCardLook(c, [a, c], [], null), 'no');
+  assert.equal(memoryCardLook(a, [], [0], 0), 'hit');
+  assert.equal(memoryCardLook(a, [], [0], null), 'done');
+  assert.equal(memoryCardLook(c, [], [0], 0), 'back');
+});
+
+test('pair tray and pair points', async () => {
+  const { pairTray, pairPoints } = await import('./playHud.ts');
+  assert.deepEqual(pairTray(3), [true, true, true, false, false, false]);
+  assert.deepEqual(pairTray(9), Array(6).fill(true));
+  assert.deepEqual(pairTray(-1), Array(6).fill(false));
+  assert.equal(pairPoints(1), 330); assert.equal(pairPoints(4), 420);
+});
+
+test('pause tip: pairs left for memory, fever then record for the others', async () => {
+  const { playPauseTip } = await import('./playHud.ts');
+  assert.equal(playPauseTip('memory', 360, 520, 2, 3), '최고까지 161점 · 남은 짝 3개!');
+  assert.equal(playPauseTip('memory', 0, 0, 0, 0), '남은 짝 6개!');
+  assert.equal(playPauseTip('memory', 600, 520, 1, 4), '남은 짝 2개!');
+  assert.equal(playPauseTip('quiz', 640, 0, 4), '1콤보 더 → FEVER 점수 ×2');
+  assert.equal(playPauseTip('math', 900, 0, 6), 'FEVER 중! 점수 ×2 이어 가요');
+  assert.equal(playPauseTip('math', 100, 500, 0), '최고까지 401점');
+  assert.equal(playPauseTip('word', 600, 500, 0), '새 기록 중! 이대로 끝까지');
+  assert.equal(playPauseTip('word', 0, 0, 0), '연속으로 맞히면 콤보 불꽃이 커져요');
+});
