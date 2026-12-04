@@ -106,3 +106,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ['idiom-slow', '큰 인물이 되기까지 오랜 시간이 걸림은?', '대기만성', ['속전속결', '조삼모사', '일장춘몽'], '대기만성(大器晩成)은 큰 그릇은 늦게 이루어진다는 뜻이에요.'],
   ]),
 ];
+
+/** Picker order: mixed first, then each topic. */
+export const QUIZ_MODES: QuizMode[] = ['mixed', ...(Object.keys(QUIZ_TOPICS) as QuizTopic[])];
+/** Questions in one round of `mode`: the whole deck when mixed, else that topic's questions. */
+export const quizQuestionCount = (mode: QuizMode) => mode === 'mixed' ? QUIZ_QUESTIONS.length : QUIZ_QUESTIONS.filter(q => q.topic === mode).length;

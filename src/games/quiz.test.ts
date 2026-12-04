@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { makeQuizDeck } from './quiz.ts';
-import { QUIZ_QUESTIONS, QUIZ_TOPICS, isQuizMode } from './quizData.ts';
+import { QUIZ_MODES, QUIZ_QUESTIONS, QUIZ_TOPICS, isQuizMode, quizQuestionCount } from './quizData.ts';
 import type { QuizTopic } from './quizData.ts';
 
 test('quiz content has 16 questions per topic, one answer per question, and local flag assets', () => {
@@ -56,4 +56,11 @@ test('mixed decks visit every subject in each four-question block without repeat
 test('stored topic validation rejects unrelated keys and invalid values', () => {
   for (const mode of ['mixed', ...Object.keys(QUIZ_TOPICS)]) assert(isQuizMode(mode));
   for (const value of [null, undefined, 1, {}, 'constructor', '__proto__', 'science']) assert(!isQuizMode(value));
+});
+
+test('the topic picker lists mixed first and counts questions per mode', () => {
+  assert.deepEqual(QUIZ_MODES, ['mixed', 'flags', 'korean-history', 'world-history', 'idioms']);
+  assert.equal(quizQuestionCount('mixed'), 64);
+  for (const topic of Object.keys(QUIZ_TOPICS) as (keyof typeof QUIZ_TOPICS)[]) assert.equal(quizQuestionCount(topic), 16);
+  assert.ok(QUIZ_MODES.every(isQuizMode));
 });
