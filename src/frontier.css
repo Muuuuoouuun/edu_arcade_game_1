@@ -236,3 +236,32 @@
 @media(prefers-reduced-motion:no-preference){.frontier-coach{animation:frontier-coach-bob 1.4s ease-in-out infinite}.frontier-break>b{animation:frontier-break-in .35s ease-out}}
 @keyframes frontier-coach-bob{50%{transform:translate(-50%,calc(-100% - 40px))}}
 @keyframes frontier-break-in{from{transform:scale(.6);opacity:0}}
+/* Cycle 40 · 수정 원정 v2: same gold ribbon as the gate, icon pins, crystal pop, exit-open ribbon */
+.frontier-kills,.frontier-gems,.frontier-lock{display:flex;align-items:center;gap:4px}
+.frontier-kills img{width:30px;height:24px;object-fit:cover;object-position:60% 55%;transform:scaleX(-1) scale(1.4);filter:drop-shadow(0 1px 1px #000a);margin-right:3px}
+.frontier-kills i{width:9px;height:12px;border-radius:3px;background:#3a4446;border:1px solid #6c7476}
+.frontier-kills i[data-on]{background:#e6b450;border-color:#ffe39a}
+.frontier-kills[data-done] i{background:#3fae6a;border-color:#a6e8bf}
+.frontier-ribbon .frontier-check{width:15px;height:15px;fill:none;stroke:#a6e8bf;stroke-width:3.6;stroke-linecap:round}
+.frontier-gems svg{width:17px;height:21px;fill:#2b3436;stroke:#6c7476;stroke-width:1.4}
+.frontier-gems svg[data-on]{fill:#7fe0ff;stroke:#bff3ff;filter:drop-shadow(0 0 4px #7fe0ffaa)}
+.frontier-lock svg{width:20px;height:20px;fill:none;stroke:#8b9496;stroke-width:2.6;stroke-linecap:round}.frontier-lock rect{fill:#8b9496;stroke:none}
+.frontier-lock[data-open] svg{stroke:#ffd877}.frontier-lock[data-open] rect{fill:#ffd877}
+.frontier-ribbon .frontier-herohp>svg{fill:#ff7a6b;width:17px;height:17px}
+.frontier-herohp>i{width:60px}
+.frontier-herohp em{font-style:normal;padding:1px 6px;border-radius:9px;background:#1b2023;color:#ffd877;font-size:11px;font-weight:900;border:1px solid #d6a548}
+.frontier-marker[data-pin]{height:32px;padding:0 9px 0 3px;border-radius:16px;font-size:13px;font-weight:800;gap:4px;border-width:2px;box-shadow:0 3px 0 #0006}
+.frontier-marker[data-pin] b{font-size:12px}
+.frontier-pin-icon{width:24px;height:24px;border-radius:50%;flex-shrink:0;background:#2e86a8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cpath d='M9 1 16 8 9 21 2 8Z' fill='%23bff3ff'/%3E%3C/svg%3E") center/12px 15px no-repeat}
+.frontier-marker[data-pin][data-kind=crystal]{background:#1e5a74;border-color:#9fe8ff}
+.frontier-pin-icon[data-kind=exit]{background:#555c5f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='11' width='14' height='10' rx='2' fill='%23cfd5d6'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3' stroke='%23cfd5d6' stroke-width='2.6' fill='none'/%3E%3C/svg%3E") center/15px no-repeat}
+.frontier-marker[data-pin][data-locked]{padding-right:3px;background:#3a3f42;border-color:#8b9496}
+.frontier-marker[data-pin][data-kind=exit]:not([data-locked]){height:38px;border-radius:19px;font-size:14px;color:#3d2700;background:linear-gradient(#ffe39a,#e6b450);border-color:#fff3c4;box-shadow:0 0 0 4px #ffd87755,0 3px 0 #6b4a12}
+.frontier-marker[data-pin][data-kind=exit]:not([data-locked]) b{color:#3d2700}
+.frontier-marker[data-pin][data-kind=exit]:not([data-locked]) .frontier-pin-icon{width:28px;height:28px;background:#a8741c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 21V5l9-2v18M14 5h5v16' stroke='%23fff3c4' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat}
+.frontier-marker[data-pin][data-kind=exit]:not([data-locked]) i:after{border-left-color:#e6b450}
+.frontier-gem-pop{position:absolute;z-index:4;transform:translate(-50%,calc(-100% - 46px));display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:14px;background:#2e86a8;color:#fff;font:900 14px system-ui;box-shadow:0 3px 0 #164a5e;border:2px solid #9fe8ff;pointer-events:none;white-space:nowrap}
+.frontier-gem-pop svg{width:13px;height:16px;fill:#bff3ff}
+.frontier-exit-open>b{font-size:24px}
+@media(prefers-reduced-motion:no-preference){.frontier-gem-pop{animation:frontier-gem-pop .4s ease-out}}
+@keyframes frontier-gem-pop{from{transform:translate(-50%,calc(-100% - 20px)) scale(.6);opacity:0}}
