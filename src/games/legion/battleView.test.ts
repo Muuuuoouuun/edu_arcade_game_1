@@ -55,3 +55,20 @@ test('cleared banner only between raids, with the supply the engine grants', () 
   assert.deepEqual(clearedBanner({ ...s, phase: 'intermission' }), { text: '습격 1 막음!', supply: WAVE_SUPPLY });
   assert.equal(clearedBanner(createLegion()), null);
 });
+
+test('pause tip: boss raid first, then reinforcement in battle, then an empty army', async () => {
+  const { pauseTip } = await import('./battleView.ts');
+  assert.equal(pauseTip(createLegion(), 'shield', PADS, 24), '방패병은 앞 칸, 궁수·마법사는 뒤 칸');
+  const s = started();
+  assert.equal(pauseTip(s, 'archer', PADS, 24), '금화가 모이면 빛나는 빈 칸을 눌러 증원');
+  assert.equal(pauseTip({ ...s, coins: 0 }, 'archer', PADS, 24), '방패는 앞에서만 막아요 · 후열을 지켜 주세요');
+  assert.equal(pauseTip({ ...s, phase: 'intermission', wave: 3 }, 'archer', PADS, 24), '마지막 습격엔 보스! 돌파하면 마을 −20');
+  assert.equal(pauseTip({ ...s, wave: 4 }, 'archer', PADS, 24), '마지막 습격엔 보스! 돌파하면 마을 −20');
+});
+
+test('reset asks twice only when something would be lost', async () => {
+  const { resetNeedsConfirm } = await import('./battleView.ts');
+  assert.equal(resetNeedsConfirm(createLegion()), false);
+  assert.equal(resetNeedsConfirm(started()), true);
+  assert.equal(resetNeedsConfirm(actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 970, y: 300 } })), true);
+});

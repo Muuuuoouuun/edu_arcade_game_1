@@ -68,3 +68,20 @@ export function clearedBanner(s: LegionState): ClearedBanner | null {
   if (s.phase !== 'intermission' || s.wave < 1) return null;
   return { text: `습격 ${s.wave} 막음!`, supply: WAVE_SUPPLY };
 }
+
+/**
+ * One short tip for the pause screen (design loop 48), picked from the battle itself:
+ * the boss raid first, then an affordable reinforcement, then an empty army, then a row reminder.
+ */
+export function pauseTip(s: LegionState, selected: UnitKind, pads: { point: Point; row: 'front' | 'back' }[], cap: number): string {
+  const nextRaid = s.phase === 'wave' ? s.wave : s.wave + 1;
+  if (nextRaid === WAVE_COUNT && s.phase !== 'won' && s.phase !== 'lost') return '마지막 습격엔 보스! 돌파하면 마을 −20';
+  if (reinforceHint(s, selected, pads, cap)) return '금화가 모이면 빛나는 빈 칸을 눌러 증원';
+  if (s.units.length === 0) return '방패병은 앞 칸, 궁수·마법사는 뒤 칸';
+  return '방패는 앞에서만 막아요 · 후열을 지켜 주세요';
+}
+
+/** Starting over throws away placed units or a running battle, so it asks for a second tap then. */
+export function resetNeedsConfirm(s: LegionState): boolean {
+  return s.phase !== 'prep' || s.units.length > 0;
+}

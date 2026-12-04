@@ -5,7 +5,7 @@ import { LANE_NAMES, legionResult } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, populationFill, unitRow } from '../games/legion/status';
-import { clearedBanner, legionWaveNodes, reinforceHint } from '../games/legion/battleView';
+import { clearedBanner, legionWaveNodes, pauseTip, reinforceHint, resetNeedsConfirm } from '../games/legion/battleView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
@@ -37,6 +37,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const [speed,setSpeed]=useState<1|2>(1),speedRef=useRef(speed);
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [help,setHelp]=useState(false),helpRef=useRef(false);
+  const [resetArmed,setResetArmed]=useState(false);
   const [message,setMessage]=useState('병종을 고르고 빛나는 칸을 눌러 배치하세요.');
   const [best,setBest]=useState(readBest),[prevBest,setPrevBest]=useState(0),[saveFailed,setSaveFailed]=useState(false);
   const recorded=useRef(false), resetClock=useRef(true);
@@ -57,7 +58,10 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
     if(action.type==='start'&&next.phase==='wave'){unlockAudio();playSound('start');setInspected(null);setMessage('전투 중에도 병종과 위치를 골라 추가 소환할 수 있어요.');}
   },[publish]);
   const place=(point:Point)=>dispatch({type:'deploy',kind:selected,point});
-  const resume=()=>{if(blockedRef.current||document.hidden)return;pauseRef.current=null;setPauseReason(null);resetClock.current=true;};
+  const resume=()=>{if(blockedRef.current||document.hidden)return;pauseRef.current=null;setPauseReason(null);setResetArmed(false);resetClock.current=true;};
+  const closeHelp=()=>{helpRef.current=false;setHelp(false);resetClock.current=true;};
+  /** From the pause screen: swap the pause for the picture help, which also keeps the battle stopped. */
+  const helpFromPause=()=>{helpRef.current=true;setHelp(true);pauseRef.current=null;setPauseReason(null);setResetArmed(false);};
   const restart=(next:LegionState,text:string)=>{if(blockedRef.current)return;recorded.current=false;setSaveFailed(false);pauseRef.current=null;setPauseReason(null);helpRef.current=false;setHelp(false);resetClock.current=true;setInspected(null);publish(next);setMessage(text);};
   const reset=()=>restart(createLegion(),'병종을 고르고 빛나는 칸을 눌러 배치하세요.');
   const retrySame=()=>{const next=retryOpening(stateRef.current);if(next)restart(next,next.notice);};
@@ -153,8 +157,27 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
       <p className="legion-portrait-tip">가로로 돌리면 세 진입로와 전선을 더 넓게 볼 수 있어요.</p>
     </div>
     <p className="legion-live-status" role="status">{message}</p>
-    {!blocked&&pauseReason&&!terminal?<Dialog title="군단 방어 일시정지" className="legion-dialog" onClose={resume}><p className="legion-eyebrow">LEGION DEFENSE</p><h2>{pauseReason==='system'?'잠시 전투를 멈췄어요':'수비대 작전실'}</h2><p>소환·이동·공격이 모두 멈췄어요.</p><button onClick={resume}>계속하기</button><button onClick={reset}>처음부터 다시 배치</button><button onClick={onExit}>{exitLabel}</button><small>진행 중인 군단 전투는 종료됩니다. 최고 격퇴 기록은 이 기기에 저장됩니다.</small></Dialog>:null}
-    {!blocked&&help&&!pauseReason?<Dialog title="군단 배치 도움말" className="legion-dialog" onClose={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}><p className="legion-eyebrow">배치하고, 함께 지켜라</p><h2>개별 조작 없는 군단 전투</h2><p>병종을 고른 뒤 빛나는 칸(앞 칸 = 전열, 뒤 칸 = 후열)이나 그 주변 땅을 눌러 소환하세요. 방패병은 바라보는 정면에서 받는 피해를 70% 막아요. 뒤에서 맞으면 막을 수 없으니 앞에 배치하고 후열을 지켜 주세요.</p><p>전투 중 이동·공격·스킬은 자동입니다. 추가 소환으로 전선을 보강하세요. 준비 중 부대를 누르면 회수할 수 있어요.</p><p>마을 체력이 0이 되거나 보스가 돌파하면 패배합니다. 네 번의 습격을 막아내세요.</p><button onClick={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}>배치로 돌아가기</button></Dialog>:null}
+    {!blocked&&pauseReason&&!terminal?<Dialog title="군단 방어 일시정지" className="legion-sheet legion-pause-sheet" onClose={resume}>
+      <h2 className="ls-ribbon">{pauseReason==='system'?'잠시 멈췄어요':'잠시 멈춤'}</h2>
+      <p className="ls-tip">{pauseTip(state,selected,PADS,POPULATION_CAP)}</p>
+      <button className="ls-go" onClick={resume}>계속!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+      <nav className="ls-corner ls-left" aria-label="다른 행동">
+        <button className="ls-sq" onClick={onExit} aria-label={exitLabel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>나가기</span></button>
+        <button className="ls-sq" data-warn data-armed={resetArmed||undefined} onClick={()=>{if(resetArmed||!resetNeedsConfirm(state)){setResetArmed(false);reset();}else setResetArmed(true);}} aria-label={resetArmed?'한 번 더 누르면 처음부터 다시 배치':'처음부터 다시 배치'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg><span>새로 배치</span></button>
+        {resetArmed?<p className="ls-confirm" role="status">한 번 더 누르면 처음부터</p>:null}
+      </nav>
+      <nav className="ls-corner ls-right" aria-label="도움말"><button className="ls-sq" onClick={helpFromPause} aria-label="군단 도움말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 1.7V15"/><path d="M12 18.5v.5"/></svg><span>도움말</span></button></nav>
+    </Dialog>:null}
+    {!blocked&&help&&!pauseReason?<Dialog title="군단 도움말" className="legion-sheet legion-help-sheet" onClose={closeHelp}>
+      <h2 className="ls-ribbon">군단 작전</h2>
+      <ol className="ls-cards">
+        <li><svg viewBox="0 0 150 92" aria-hidden="true"><rect x="8" y="22" width="46" height="56" rx="8" fill="#243034" stroke="#d6a548" strokeWidth="2"/><path d="M31 34 42 38v11c0 8-5 12-11 15-6-3-11-7-11-15V38z" fill="#2b8fa1"/><path d="M60 50h22" stroke="#ffe39a" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 7"/><path d="M80 44l8 6-8 6" fill="none" stroke="#ffe39a" strokeWidth="3"/><ellipse cx="118" cy="52" rx="26" ry="18" fill="#7ff3e122" stroke="#7ff3e1" strokeWidth="3" strokeDasharray="6 4"/><path d="M118 42 126 45v6c0 5-3 8-8 10-5-2-8-5-8-10v-6z" fill="#e9fffb"/></svg><p>병종 고르고 <b>빛나는 칸</b>에<small>앞 칸 = 방패·늑대 · 뒤 칸 = 궁수·마법사</small></p></li>
+        <li><svg viewBox="0 0 150 92" aria-hidden="true"><path d="M75 14 98 22v22c0 16-10 26-23 31-13-5-23-15-23-31V22z" fill="#2b8fa1" stroke="#efcd81" strokeWidth="3"/><path d="M14 46h30" stroke="#ff8a7a" strokeWidth="4"/><path d="M38 38l9 8-9 8" fill="#ff8a7a"/><circle cx="20" cy="26" r="11" fill="#3fae6a"/><path d="m15 26 4 4 7-8" stroke="#fff" strokeWidth="2.6" fill="none"/><path d="M136 46h-24" stroke="#ff8a7a" strokeWidth="4"/><circle cx="132" cy="26" r="11" fill="#c94a4a"/><path d="m127 21 10 10m0-10-10 10" stroke="#fff" strokeWidth="2.6"/><text x="75" y="88" textAnchor="middle" fontSize="15" fontWeight="900" fill="#ffe39a">70%</text></svg><p>방패는 <b>앞에서만</b> 막아요<small>뒤에서 맞으면 못 막아요</small></p></li>
+        <li><svg viewBox="0 0 150 92" aria-hidden="true"><g transform="translate(20 18) scale(2.2)"><path d="M14 3h7v7L10 21l-4-4z" fill="#e6e0cf"/><path d="M4 15l5 5M3 21l3-3" stroke="#d6a548" strokeWidth="2.6" strokeLinecap="round"/></g><ellipse cx="112" cy="52" rx="28" ry="20" fill="#ffd87722" stroke="#ffd877" strokeWidth="3" strokeDasharray="6 4"/><text x="112" y="61" textAnchor="middle" fontSize="26" fontWeight="900" fill="#ffe39a">+</text></svg><p>전투는 <b>자동</b><small>금화로 빈 칸에 증원 · 준비 때 부대를 누르면 회수</small></p></li>
+        <li><svg viewBox="0 0 150 92" aria-hidden="true"><g transform="translate(6 20) scale(1.7)"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#d6a548"/></g><text x="26" y="80" textAnchor="middle" fontSize="15" fontWeight="900" fill="#ff8a7a">0</text><text x="64" y="50" textAnchor="middle" fontSize="13" fontWeight="900" fill="#c9c2b0">또는</text><circle cx="118" cy="44" r="24" fill="#5a1f1c" stroke="#ff8a7a" strokeWidth="3"/><path d="M103 54 104 36l8 8 6-13 6 13 8-8 1 18z" fill="#ffd0b8"/></svg><p>마을 0 · <b>보스 돌파</b> = 패배<small>네 번의 습격을 막으면 승리</small></p></li>
+      </ol>
+      <button className="ls-go" onClick={closeHelp}>알겠어!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+    </Dialog>:null}
     {!blocked&&terminal?<LegionResultScreen state={state} prevBest={prevBest} saveFailed={saveFailed} exitLabel={exitLabel} onRetrySame={retrySame} onReset={reset} onExit={onExit} reduced={reduced}/>:null}
   </main>;
 }

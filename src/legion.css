@@ -168,3 +168,29 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-battlefield:has(.legion-hit):after{content:'';position:absolute;right:0;top:0;bottom:0;width:18%;background:linear-gradient(90deg,transparent,#ff3b2f40);pointer-events:none;animation:legion-hit 1.2s ease-out forwards}
 @keyframes legion-hit{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 @media(prefers-reduced-motion:reduce){.legion-game .legion-pad[data-hint],.legion-hit,.legion-battlefield:has(.legion-hit):after{animation:none}.legion-cleared{animation-duration:4s}}
+/* Design loop 48: pause + help as game sheets (same frame as the frontier pause): ribbon, one 3D button, corner squares, picture cards. */
+.dialog-backdrop:has(>.legion-sheet){background:rgba(6,18,20,.58);backdrop-filter:blur(2px) saturate(.8);padding:0}
+.dialog.legion-sheet{position:static;width:100%;max-width:none;height:100%;max-height:none;padding:12px;border-radius:0;background:none;box-shadow:none;color:#f4ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:auto}
+.legion-sheet .ls-ribbon{margin:0;padding:8px 50px;font-weight:900;font-size:22px;line-height:1.2;color:#f4ead2;background:linear-gradient(#2f6a63,#1f4b46);border-top:2px solid #d6a548;border-bottom:2px solid #d6a548;white-space:nowrap;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.legion-sheet .ls-tip{margin:0;max-width:min(560px,90vw);padding:8px 16px;border-radius:18px;background:rgba(36,42,46,.92);border:2px solid #6c7476;font-size:13px;font-weight:700;text-align:center;color:#f4ead2}
+.legion-sheet button.ls-go{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 34px;border-radius:16px;font-weight:900;font-size:24px;line-height:1;color:#3d2700;background:linear-gradient(#ffe39a,#e6b450 60%,#c48a2a);border:2px solid #fff0c0;box-shadow:0 5px 0 #6b4a12,0 8px 14px #0006;cursor:pointer}
+.legion-sheet button.ls-go svg{width:20px;height:20px;fill:#3d2700}
+.legion-sheet button.ls-go:active{transform:translateY(4px);box-shadow:0 1px 0 #6b4a12}
+.legion-sheet .ls-corner{position:fixed;top:max(8px,env(safe-area-inset-top));display:flex;gap:10px;margin:0;padding:0}
+.legion-sheet .ls-left{left:max(12px,env(safe-area-inset-left))}.legion-sheet .ls-right{right:max(12px,env(safe-area-inset-right))}
+.legion-sheet button.ls-sq{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:0;background:none;border:0;color:#f4ead2;font-weight:800;font-size:11px;line-height:1.2;text-shadow:0 1px 2px #000;cursor:pointer}
+.legion-sheet button.ls-sq svg{box-sizing:border-box;width:46px;height:46px;padding:11px;border-radius:13px;background:rgba(36,42,46,.92);border:2px solid #d6a548;box-shadow:0 3px 0 #0007;stroke:#f3d58a;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.legion-sheet button.ls-sq[data-warn] svg{border-color:#ff8a7a}
+.legion-sheet button.ls-sq[data-armed] svg{background:#8a2a22;stroke:#fff;animation:legion-hint .5s ease-in-out infinite alternate}
+.legion-sheet .ls-confirm{position:absolute;left:44px;top:72px;margin:0;padding:6px 10px;border-radius:10px;background:#fff3d4;color:#2a2f33;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #0005}
+.legion-sheet .ls-cards{display:flex;gap:10px;margin:0;padding:0;list-style:none;max-width:100%}
+.legion-sheet .ls-cards li{width:170px;min-width:0;flex:0 1 170px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:14px;background:rgba(36,42,46,.92);border:2px solid #d6a548;box-shadow:0 3px 0 #0007;counter-increment:ls}
+.legion-sheet .ls-cards{counter-reset:ls}
+.legion-sheet .ls-cards li:before{content:counter(ls);align-self:flex-start;width:22px;height:22px;margin:-2px 0 -18px;border-radius:50%;background:#d6a548;color:#3d2700;font:900 12px/22px system-ui;text-align:center}
+.legion-sheet .ls-cards svg{width:100%;max-width:150px;height:auto;aspect-ratio:150/92}
+.legion-sheet .ls-cards p{margin:0;font-size:13px;font-weight:800;line-height:1.3;text-align:center}
+.legion-sheet .ls-cards b{color:#ffe39a}
+.legion-sheet .ls-cards small{display:block;margin-top:3px;font-size:10.5px;font-weight:600;color:#b8c6c0}
+@media(max-height:430px){.dialog.legion-sheet{gap:10px}.legion-sheet .ls-cards li{padding:8px 6px}.legion-sheet .ls-cards svg{max-width:120px}}
+@media(max-width:600px){.legion-sheet .ls-cards{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:380px}.legion-sheet .ls-cards li{width:auto}}
+@media(prefers-reduced-motion:reduce){.legion-sheet button.ls-sq[data-armed] svg{animation:none}}
