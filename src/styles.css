@@ -495,3 +495,69 @@
   .qs-go-row{flex-direction:column;gap:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .qs .qs-go{min-width:220px}
 }
+/* Design loop 46: one-line game ribbon (time dial · score plaque + record gauge · combo flame), answer marks, quiz shape tiles */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+main.game-page .game-bar.play-ribbon{gap:8px;height:auto;min-height:52px;padding:0;background:none;box-shadow:none;border-radius:0}
+main.game-page .play-ribbon .game-heading{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}
+main.game-page .play-ribbon .game-bar-button{width:44px;height:44px;border-radius:14px;background:#fff;border:3px solid #d9ccff;box-shadow:0 4px 0 #b7a6f0;color:#6a4fd6}
+main.game-page .play-ribbon .game-bar-button:active{transform:translateY(3px);box-shadow:0 1px 0 #b7a6f0}
+.ribbon-gap{flex:1}
+.ribbon-dial{flex:none;width:50px;height:50px;padding:5px;border-radius:50%;background:conic-gradient(#7d5cf0 0 var(--fill),#e7e0ff 0);box-shadow:0 4px 0 #b7a6f0}
+.ribbon-dial>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;font:900 19px/1 var(--round,system-ui);color:#4a2fb8;font-variant-numeric:tabular-nums}
+.ribbon-dial[data-low]{background:conic-gradient(#e5483a 0 var(--fill),#ffe1dc 0);animation:ribbon-tick 1s steps(2) infinite}
+.ribbon-dial[data-low]>span{color:#e5483a}
+@keyframes ribbon-tick{50%{transform:scale(1.06)}}
+.ribbon-plaque{position:relative;flex:0 1 230px;min-width:118px;display:flex;flex-direction:column;justify-content:center;height:50px;padding:0 14px 0 40px;border-radius:16px;background:linear-gradient(#7d5cf0,#5b3dd0);border:3px solid #ffd96b;box-shadow:0 4px 0 #3b2690;color:#fff}
+.ribbon-plaque:before{content:'★';position:absolute;left:9px;top:50%;margin-top:-15px;font:900 24px/30px system-ui;color:#ffd96b;text-shadow:0 2px 0 #b7860f}
+.ribbon-plaque>b{font:900 22px/1 var(--round,system-ui);letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.ribbon-rec{position:relative;display:block;height:6px;margin-top:5px;border-radius:3px;background:#ffffff40}
+.ribbon-rec>i{display:block;height:100%;max-width:100%;border-radius:3px;background:#ffd96b;transition:width .25s;margin:0}
+.ribbon-rec>u{position:absolute;right:0;bottom:8px;text-decoration:none;font:800 10px/1 system-ui;color:#ffe9a8;white-space:nowrap}
+.ribbon-rec[data-beaten]>i{background:linear-gradient(90deg,#ffd96b,#fff3b0,#ffd96b)}
+.ribbon-rec[data-beaten]>u{color:#fff;background:#ff5e3a;padding:1px 5px;border-radius:6px}
+.ribbon-flame{flex:none;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px 0 8px;border-radius:22px;background:#fff;border:3px solid #ffc2a0;box-shadow:0 4px 0 #f0a07a;color:#e8592c}
+.ribbon-flame svg{width:20px;height:24px}
+.ribbon-flame>b{font:900 20px/1 var(--round,system-ui)}
+.ribbon-flame[data-fever]{background:linear-gradient(#ff9a3c,#ff5e3a);border-color:#ffe08a;color:#fff;box-shadow:0 4px 0 #c13d1e,0 0 14px #ff8a3c}
+.ribbon-flame small{font:900 11px/1 system-ui;margin-left:2px;padding:3px 6px;border-radius:8px;background:#fff;color:#e8592c}
+.combo-pips{display:none}
+/* answer marks */
+main.game-page .answer-bubble{position:relative}
+main.game-page .answer-bubble[data-mark=ok]{box-shadow:0 0 0 5px #3fbf73,0 0 18px #3fbf73}
+main.game-page .answer-bubble[data-mark=no]{filter:grayscale(.85) brightness(.95);transform:translateY(3px) scale(.96)}
+main.game-page .answer-bubble[data-mark=dim]{opacity:.55}
+.answer-tag{position:absolute;top:-12px;right:6px;padding:2px 9px;border-radius:10px;background:#3fbf73;color:#fff;font:900 13px/1.3 system-ui;font-style:normal;box-shadow:0 2px 0 #2c9a58;white-space:nowrap}
+.answer-x{position:absolute;top:-6px;right:-4px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ff6b6b;color:#fff;font:900 15px/1 system-ui;font-style:normal;box-shadow:0 2px 0 #c94a4a}
+/* quiz: white 3D tiles with shape badges */
+main.game-quiz .answer-bubble{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding-left:12px;text-align:left;background:#fff;color:#2b2340;border:3px solid #d9ccff;box-shadow:0 6px 0 #b7a6f0}
+main.game-quiz .fever .answer-bubble:not(.correct):not(.wrong){background:#fff8ec;border-color:#ffc98a;box-shadow:0 6px 0 #f0a860;color:#2b2340}
+main.game-quiz .answer-bubble.correct{background:#e9fff1;border-color:#3fbf73;color:#173d2b;box-shadow:0 6px 0 #2c9a58}
+main.game-quiz .answer-bubble.wrong{background:#f1eef6;border-color:#c9c2d8;color:#8a8398;box-shadow:0 3px 0 #c9c2d8}
+main.game-quiz .answer-bubble[data-mark=ok]{box-shadow:0 6px 0 #2c9a58,0 0 0 4px #3fbf7333}
+main.game-quiz .answer-bubble[data-mark=no]{filter:none;transform:translateY(3px)}
+main.game-quiz .answer-x{top:50%;right:10px;margin-top:-14px}
+.answer-shape{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;font:900 15px/1 system-ui;font-style:normal;color:#fff}
+.answer-shape[data-shape="0"]{background:#ff8fa3}.answer-shape[data-shape="1"]{background:#3fbf73}.answer-shape[data-shape="2"]{background:#8f7cf0}.answer-shape[data-shape="3"]{background:#f5b13d}
+main.game-quiz .answer-slot kbd{display:none}
+/* feedback: score pop for a hit, stamp for a miss (the full sentence stays for screen readers) */
+main.game-page .feedback.ribbon-feedback{position:absolute;z-index:6;left:22%;right:auto;top:10px;margin:0;min-height:0;width:auto;padding:0;background:none;box-shadow:none;transform:none;opacity:0;font:900 30px/1 var(--round,system-ui);white-space:nowrap}
+main.game-page .feedback.ribbon-feedback.visible{opacity:1}
+main.game-page .feedback.ribbon-feedback.good>span[aria-hidden]{display:block;color:#fff;-webkit-text-stroke:2px #3b9b5a;paint-order:stroke;text-shadow:0 3px 0 #2c7a45;animation:ribbon-pop .9s ease-out both}
+main.game-page .feedback.ribbon-feedback.bad{left:22%;top:auto;bottom:14%}
+main.game-page .feedback.ribbon-feedback.bad>span[aria-hidden]{display:block;padding:4px 14px;border:4px solid #ff6b6b;border-radius:12px;color:#ff6b6b;background:#ffffffcc;font-size:22px;letter-spacing:1px;animation:ribbon-stamp .35s ease-out both}
+main.game-memory .feedback.ribbon-feedback.bad{left:50%;bottom:auto;top:40%;transform:translateX(-50%)}
+@keyframes ribbon-pop{0%{transform:translateY(16px) scale(.7);opacity:0}25%{transform:none;opacity:1}100%{transform:translateY(-26px);opacity:.15}}
+@keyframes ribbon-stamp{0%{transform:scale(1.6) rotate(-8deg);opacity:0}100%{transform:rotate(-8deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ribbon-dial[data-low],main.game-page .feedback.ribbon-feedback>span[aria-hidden]{animation:none}}
+/* narrow portrait: the flame leaves the ribbon and becomes five pips in the empty middle */
+@media(max-width:480px){
+main.game-page .ribbon-flame{display:none}
+main.game-page .ribbon-plaque{flex:1 1 auto}
+main.game-page .ribbon-gap{display:none}
+main:not(.game-memory) .combo-pips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 0;margin:4px 0 10px;order:1;flex:none;pointer-events:none}
+main.game-page .answers{order:2}
+.combo-pips>i{display:inline-block;width:22px;height:22px;margin:0 3px;border-radius:50%;background:#ffffffaa;border:3px solid #ffc2a0}
+.combo-pips>i[data-on]{background:linear-gradient(#ffb347,#ff5e3a);border-color:#ffe08a;box-shadow:0 0 8px #ff8a3c}
+.combo-pips>b{flex-basis:100%;text-align:center;font:900 15px/1 var(--round,system-ui);color:#c94a1e}
+.combo-pips:not([data-fever])>b{color:#a58fc9}
+}
