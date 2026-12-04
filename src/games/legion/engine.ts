@@ -60,7 +60,8 @@ export function actLegion(s:LegionState,action:LegionAction):LegionState {
   }
   return s;
 }
-function kindFor(wave:number,index:number):MonsterKind {
+/** Monster kind for the `index`-th spawn of `wave` (1-based). Pure, shared by spawning and the prep forecast. */
+export function kindFor(wave:number,index:number):MonsterKind {
   if(wave===4&&index===WAVE_TOTALS[3]-1)return 'boss';
   if(wave>=2&&index%11===0)return 'stone';
   if(wave>=2&&index%7===0)return 'metal';

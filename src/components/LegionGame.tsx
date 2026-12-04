@@ -8,7 +8,7 @@ import { cardBlock, legionStatus } from '../games/legion/status';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
 import { legionShieldAsset } from '../games/legion/shieldMotion';
-import LegionBoard from './LegionBoard';
+import LegionBoard, { type LegionPad } from './LegionBoard';
 import { Dialog } from './Dialog';
 import { Icon } from './Icon';
 import { NATIVE_BACKGROUND } from '../lib/nativeEvents';
@@ -19,10 +19,12 @@ const ORDER:UnitKind[] = ['shield','archer','mage','beast'];
 const BEST_KEY = 'arcana.legion.best.v1';
 function readBest() { try { const n=Number(localStorage.getItem(BEST_KEY)); return Number.isFinite(n)?Math.max(0,Math.min(100000,Math.trunc(n))):0; } catch { return 0; } }
 const phaseNames = {prep:'배치 준비',wave:'자동 전투',intermission:'다음 습격 준비',won:'방어 성공',lost:'방어선 붕괴'};
-const anchorPoints: {name:string;point:Point}[] = [
-  {name:'상단 전열',point:{x:970,y:300}}, {name:'중앙 전열',point:{x:970,y:450}}, {name:'하단 전열',point:{x:970,y:610}},
-  {name:'상단 후열',point:{x:1210,y:300}}, {name:'중앙 후열',point:{x:1210,y:450}}, {name:'하단 후열',point:{x:1210,y:610}},
+/** Six placement pads: front row faces the lanes, back row sits behind it. Also the keyboard and screen-reader targets. */
+const PADS: LegionPad[] = [
+  {name:'상단 전열',point:{x:970,y:300},row:'front'}, {name:'중앙 전열',point:{x:970,y:450},row:'front'}, {name:'하단 전열',point:{x:970,y:610},row:'front'},
+  {name:'상단 후열',point:{x:1210,y:300},row:'back'}, {name:'중앙 후열',point:{x:1210,y:450},row:'back'}, {name:'하단 후열',point:{x:1210,y:610},row:'back'},
 ];
+const FRONT_KINDS:UnitKind[]=['shield','beast'];
 
 /** Separate army simulation: never grants classic stage rewards or changes its campaign. */
 export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 돌아가기'}:{blocked:boolean;onExit:()=>void;sound:boolean;exitLabel?:string}) {
@@ -35,7 +37,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const [speed,setSpeed]=useState<1|2>(1),speedRef=useRef(speed);
   const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [help,setHelp]=useState(false),helpRef=useRef(false);
-  const [message,setMessage]=useState('병종을 고르고 청록색 구역을 눌러 배치하세요.');
+  const [message,setMessage]=useState('병종을 고르고 빛나는 칸을 눌러 배치하세요.');
   const [best,setBest]=useState(readBest),[prevBest,setPrevBest]=useState(0),[saveFailed,setSaveFailed]=useState(false);
   const recorded=useRef(false), resetClock=useRef(true);
   const publish=useCallback((next:LegionState)=>{stateRef.current=next;setState(next);},[]);
@@ -57,7 +59,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const place=(point:Point)=>dispatch({type:'deploy',kind:selected,point});
   const resume=()=>{if(blockedRef.current||document.hidden)return;pauseRef.current=null;setPauseReason(null);resetClock.current=true;};
   const restart=(next:LegionState,text:string)=>{if(blockedRef.current)return;recorded.current=false;setSaveFailed(false);pauseRef.current=null;setPauseReason(null);helpRef.current=false;setHelp(false);resetClock.current=true;setInspected(null);publish(next);setMessage(text);};
-  const reset=()=>restart(createLegion(),'병종을 고르고 청록색 구역을 눌러 배치하세요.');
+  const reset=()=>restart(createLegion(),'병종을 고르고 빛나는 칸을 눌러 배치하세요.');
   const retrySame=()=>{const next=retryOpening(stateRef.current);if(next)restart(next,next.notice);};
   useEffect(()=>{ document.body.classList.add('legion-active'); return()=>document.body.classList.remove('legion-active'); },[]);
   useEffect(()=>{
@@ -119,14 +121,14 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         <button className="legion-pause" onClick={()=>pause('manual')} aria-label="군단 전투 일시정지">Ⅱ</button>
       </header>
       <section className="legion-battlefield" aria-label="군단 배치와 자동 전투">
-        <LegionBoard state={state} selected={selected} onPlace={place} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
+        <LegionBoard state={state} selected={selected} onPlace={place} pads={PADS} padLabel={(pad,filled)=>`${pad.name}${filled?' (배치됨)':''}에 ${selectedDef.name} 배치`} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
         {terminal?null:<div className="legion-status" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}, ${status.preview?'적':'남은 적'} ${status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}`}>
           <span>{status.preview?'다음 습격':'습격'} <b>{status.wave}/{status.waves}</b></span>
           <span>{status.preview?'적':'남은 적'} <b>{status.remaining}</b></span>
           <span className="legion-status-hp">마을 <i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i> <b>{status.hp}/{status.maxHp}</b></span>
         </div>}
         <div className="legion-field-top"><span>이동 · 공격 · 스킬 자동</span><span>전장 적 <b>{state.enemies.length}</b> · 격퇴 <b>{state.kills}</b></span></div>
-        {state.phase==='prep'?<div className="legion-deploy-hint">병종 선택 → 청록색 구역에 배치</div>:null}
+        {state.phase==='prep'&&population===0&&!disabled?<div className="legion-coach" aria-hidden="true">{FRONT_KINDS.includes(selected)?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
         {state.phase==='wave'?<div className="legion-wave-progress" aria-label={`출현 ${state.spawned}/${WAVE_TOTALS[state.wave-1]}`}><span>습격 {state.spawned}/{WAVE_TOTALS[state.wave-1]}</span><progress max={WAVE_TOTALS[state.wave-1]} value={state.spawned}/></div>:null}
         {unit&&state.phase!=='wave'?<div className="legion-unit-panel"><strong>{UNIT_DEFS[unit.kind].name}</strong><span>체력 {Math.ceil(unit.hp)}/{unit.maxHp}</span><button onClick={()=>dispatch({type:'remove',id:unit.id})}>회수 +{Math.floor(UNIT_DEFS[unit.kind].cost/UNIT_DEFS[unit.kind].count)} G</button><button onClick={()=>setInspected(null)} aria-label="부대 정보 닫기">×</button></div>:null}
       </section>
@@ -134,16 +136,15 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         <div className="legion-supply"><span>출전 병력</span><strong>{population}<i>/{POPULATION_CAP}</i></strong><small>최고 격퇴 {best}</small></div>
         <div className="legion-funds" aria-label={`소환 골드 ${state.coins}, 병력 ${population}/${POPULATION_CAP}`}><span><i className="legion-coin" aria-hidden="true"/><b>{state.coins}</b></span><span>병력 <b>{population}/{POPULATION_CAP}</b></span></div>
         <div className="legion-cards" role="group" aria-label="소환 병종 선택">{ORDER.map(kind=>{const d=UNIT_DEFS[kind],block=cardBlock(state.coins,population,POPULATION_CAP,d);return <button key={kind} className={`legion-card ${block?'unavailable':''}`} data-block={block?.reason} aria-pressed={selected===kind} onClick={()=>{if(canAct()){setSelected(kind);setInspected(null);setMessage(`${d.name} ${d.count}명 · ${d.description}`);}}} aria-label={`${d.name} ${d.count}명, ${d.cost} 골드${block?`, ${block.label}`:''}`}><LegionPortrait kind={kind} index={d.sprite}/><span><strong>{d.name}<small> ×{d.count}</small></strong>{block?<em className="legion-card-block">{block.label}</em>:<b>{d.cost} G</b>}</span></button>;})}</div>
-        <div className="legion-primary-actions">{state.phase==='wave'?null:<button className="legion-start" disabled={!canStart} onClick={()=>dispatch({type:'start'})}>{state.phase==='intermission'?'다음 습격':'전투 시작'}<span>▶</span></button>}
+        <div className="legion-primary-actions">{state.phase==='wave'?null:<button className="legion-start" data-ready={canStart||undefined} disabled={!canStart} aria-label={population===0?'배치 먼저: 부대를 한 칸 이상 배치하세요':state.phase==='intermission'?'다음 습격 출전':'출전'} onClick={()=>dispatch({type:'start'})}>{population===0?<>배치 먼저</>:<>출전!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>}</button>}
 
         </div>
       </footer>
-      <div className="legion-placement-strip"><div className="legion-placement-buttons" role="group" aria-label={`${selectedDef.name} 빠른 배치`}>{anchorPoints.map(a=><button key={a.name} disabled={state.coins<selectedDef.cost||population+selectedDef.count>POPULATION_CAP} onClick={()=>place(a.point)}>{a.name}</button>)}</div></div>
       <p className="legion-portrait-tip">가로로 돌리면 세 진입로와 전선을 더 넓게 볼 수 있어요.</p>
     </div>
     <p className="legion-live-status" role="status">{message}</p>
     {!blocked&&pauseReason&&!terminal?<Dialog title="군단 방어 일시정지" className="legion-dialog" onClose={resume}><p className="legion-eyebrow">LEGION DEFENSE</p><h2>{pauseReason==='system'?'잠시 전투를 멈췄어요':'수비대 작전실'}</h2><p>소환·이동·공격이 모두 멈췄어요.</p><button onClick={resume}>계속하기</button><button onClick={reset}>처음부터 다시 배치</button><button onClick={onExit}>{exitLabel}</button><small>진행 중인 군단 전투는 종료됩니다. 최고 격퇴 기록은 이 기기에 저장됩니다.</small></Dialog>:null}
-    {!blocked&&help&&!pauseReason?<Dialog title="군단 배치 도움말" className="legion-dialog" onClose={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}><p className="legion-eyebrow">배치하고, 함께 지켜라</p><h2>개별 조작 없는 군단 전투</h2><p>병종을 고른 뒤 청록색 구역에 소환하세요. 방패병은 바라보는 정면에서 받는 피해를 70% 막아요. 뒤에서 맞으면 막을 수 없으니 앞에 배치하고 후열을 지켜 주세요.</p><p>전투 중 이동·공격·스킬은 자동입니다. 추가 소환으로 전선을 보강하세요. 준비 중 부대를 누르면 회수할 수 있어요.</p><p>마을 체력이 0이 되거나 보스가 돌파하면 패배합니다. 네 번의 습격을 막아내세요.</p><button onClick={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}>배치로 돌아가기</button></Dialog>:null}
+    {!blocked&&help&&!pauseReason?<Dialog title="군단 배치 도움말" className="legion-dialog" onClose={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}><p className="legion-eyebrow">배치하고, 함께 지켜라</p><h2>개별 조작 없는 군단 전투</h2><p>병종을 고른 뒤 빛나는 칸(앞 칸 = 전열, 뒤 칸 = 후열)이나 그 주변 땅을 눌러 소환하세요. 방패병은 바라보는 정면에서 받는 피해를 70% 막아요. 뒤에서 맞으면 막을 수 없으니 앞에 배치하고 후열을 지켜 주세요.</p><p>전투 중 이동·공격·스킬은 자동입니다. 추가 소환으로 전선을 보강하세요. 준비 중 부대를 누르면 회수할 수 있어요.</p><p>마을 체력이 0이 되거나 보스가 돌파하면 패배합니다. 네 번의 습격을 막아내세요.</p><button onClick={()=>{helpRef.current=false;setHelp(false);resetClock.current=true;}}>배치로 돌아가기</button></Dialog>:null}
     {!blocked&&terminal?<LegionResultScreen state={state} prevBest={prevBest} saveFailed={saveFailed} exitLabel={exitLabel} onRetrySame={retrySame} onReset={reset} onExit={onExit} reduced={reduced}/>:null}
   </main>;
 }

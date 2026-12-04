@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { spriteAsset } from '../games/defense/art';
 import type { SpriteAsset } from '../games/defense/art';
 import { DEPLOY, LANES, UNIT_DEFS, WORLD } from '../games/legion/data';
@@ -143,15 +143,32 @@ function effects(ctx:CanvasRenderingContext2D,list:LegionEffect[],reduced:boolea
 }
 
 
-/** Enemies left per entry lane, drawn at each lane mouth. Preparing shows the coming wave as a preview. */
-function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState){
+/** Enemies left per entry lane, drawn at each lane mouth. Preparing shows who is coming: monster icons and counts. */
+function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boolean){
  if(state.phase==='won'||state.phase==='lost')return;
  const status=legionStatus(state);
- ctx.save();ctx.font='bold 30px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.save();ctx.font='900 30px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
  status.lanes.forEach((count,lane)=>{
-  const hot=status.hotLane===lane&&!status.preview,label=status.preview?`다음 ${count}`:`${count}`;
-  const tw=ctx.measureText(label).width,w=tw+58,h=48,x=14,mouth=LANES[lane][0].y,y=lane===0?mouth+40:Math.min(mouth,650)-h-40;
-  round(ctx,x,y,w,h,24,hot?'#d9412bf0':status.preview?'#173c3eeb':count>0?'#a6602aeb':'#2f4a45d9',hot?'#ffe2a6':'#0b1512');
+  const mouth=LANES[lane][0].y;
+  if(status.preview){
+   const f=status.forecast[lane];if(!f)return;
+   const items=f.kinds.slice(0,2),h=60,x=0,y=lane===0?mouth+34:Math.min(mouth,650)-h-34;
+   const widths=items.map(k=>54+ctx.measureText(`×${k.count}`).width+14);const w=18+widths.reduce((a,b)=>a+b,0)+(f.heavy?40:0);
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w-h/2,y);ctx.arc(x+w-h/2,y+h/2,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(x,y+h);ctx.closePath();
+   ctx.fillStyle='rgba(36,42,46,.9)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#d6a548';ctx.stroke();
+   let cx=x+16;
+   items.forEach((k,i)=>{
+    const fake={x:0,y:0,id:-1-i,kind:k.kind,hp:1,maxHp:1,lane,progress:0,cooldown:0,hit:0,slow:0,facing:1} as Monster;
+    const size=k.kind==='boss'?52:44;
+    if(!renderAsset(ctx,monsterAsset(fake,reduced,size),cx+24,y+h-6,size))oval(ctx,cx+24,y+h/2,14,14,'#b8c78a');
+    ctx.fillStyle='#ffe8a8';ctx.fillText(`×${k.count}`,cx+52,y+h/2+1);cx+=widths[i];
+   });
+   if(f.heavy){oval(ctx,cx+14,y+h/2,16,16,'#e0483a');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 24px system-ui';ctx.fillText('!',cx+14,y+h/2+1);ctx.textAlign='left';ctx.font='900 30px system-ui';}
+   return;
+  }
+  const hot=status.hotLane===lane,label=`${count}`;
+  const tw=ctx.measureText(label).width,w=tw+58,h=48,x=14,y=lane===0?mouth+40:Math.min(mouth,650)-h-40;
+  round(ctx,x,y,w,h,24,hot?'#d9412bf0':count>0?'#a6602aeb':'#2f4a45d9',hot?'#ffe2a6':'#0b1512');
   if(hot){ctx.lineWidth=4;ctx.strokeStyle='#ffe2a6';ctx.beginPath();ctx.roundRect(x-5,y-5,w+10,h+10,29);ctx.stroke();}
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x+18,y+12);ctx.lineTo(x+36,y+h/2);ctx.lineTo(x+18,y+h-12);ctx.closePath();ctx.fill();
   ctx.fillText(label,x+44,y+h/2+1);
@@ -159,7 +176,11 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState){
  ctx.restore();
 }
 
-export default function LegionBoard({state,selected,onPlace,onInspect,disabled,reducedMotion}:Props){
+export type LegionPad={name:string;point:Point;row:'front'|'back'};
+const PAD_ICON={front:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 5v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z"/></svg>,back:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5a13 13 0 0 1 0 19M8 2.5v19M3 12h17m-4-4 4 4-4 4" fill="none"/></svg>};
+
+export default function LegionBoard({state,selected,onPlace,onInspect,disabled,reducedMotion,pads=[],padLabel}:Props&{pads?:LegionPad[];padLabel?:(pad:LegionPad,filled:boolean)=>string}){
+ const [vp,setVp]=useState<Viewport|null>(null);
  const canvasRef=useRef<HTMLCanvasElement>(null),viewport=useRef<Viewport>({width:1600,height:900,scale:1,x:0,y:0});
  const shieldMotion=useRef<ShieldMotionState|null>(null);
  const pointer=useRef<{x:number;y:number;id:number}|null>(null);
@@ -173,17 +194,17 @@ export default function LegionBoard({state,selected,onPlace,onInspect,disabled,r
   // Wide phones crop only decorative north/south margins; retain all three paths.
   // The 700-unit vertical safety floor also keeps extreme ultrawide windows playable.
   const wide=rect.width/rect.height>WORLD.width/WORLD.height;
-  const scale=wide?Math.min(rect.width/WORLD.width,rect.height/700):Math.min(rect.width/WORLD.width,rect.height/WORLD.height),x=(rect.width-WORLD.width*scale)/2,y=(rect.height-WORLD.height*scale)/2;viewport.current={width:rect.width,height:rect.height,scale,x,y};
+  const scale=wide?Math.min(rect.width/WORLD.width,rect.height/700):Math.min(rect.width/WORLD.width,rect.height/WORLD.height),x=(rect.width-WORLD.width*scale)/2,y=(rect.height-WORLD.height*scale)/2;viewport.current={width:rect.width,height:rect.height,scale,x,y};setVp(old=>old&&old.scale===scale&&old.x===x&&old.y===y?old:{width:rect.width,height:rect.height,scale,x,y});
   ctx.translate(x,y);ctx.scale(scale,scale);const terrainArt=imageCache.get(TERRAIN_ART);if(terrainArt)ctx.drawImage(terrainArt,0,0,WORLD.width,WORLD.height);else ctx.drawImage(terrain(),0,0);ctx.save();ctx.beginPath();ctx.rect(0,0,WORLD.width,WORLD.height);ctx.clip();
   if(selected&&!disabled&&state.phase!=='won'&&state.phase!=='lost'){
-   ctx.save();ctx.globalAlpha=state.phase==='wave'?.32:.7;ctx.fillStyle='#7cebd514';ctx.strokeStyle='#bcfff0';ctx.lineWidth=2;ctx.setLineDash([9,8]);ctx.beginPath();ctx.roundRect(DEPLOY.left,DEPLOY.top,DEPLOY.right-DEPLOY.left,DEPLOY.bottom-DEPLOY.top,20);ctx.fill();ctx.stroke();ctx.restore();
-   for(const p of [{x:990,y:320},{x:1160,y:450},{x:1040,y:610}]){if(state.units.some(u=>Math.hypot(u.home.x-p.x,u.home.y-p.y)<65))continue;ctx.globalAlpha=.55;oval(ctx,p.x,p.y,17,11,'#e8e7ba');line(ctx,[{x:p.x-6,y:p.y},{x:p.x+6,y:p.y}],3,'#477760');line(ctx,[{x:p.x,y:p.y-5},{x:p.x,y:p.y+5}],3,'#477760');ctx.globalAlpha=1;}
+   // Soft glow marks where free placement works; the six pads (DOM buttons) are the main targets.
+   ctx.save();const glow=ctx.createRadialGradient((DEPLOY.left+DEPLOY.right)/2,(DEPLOY.top+DEPLOY.bottom)/2,40,(DEPLOY.left+DEPLOY.right)/2,(DEPLOY.top+DEPLOY.bottom)/2,300);glow.addColorStop(0,state.phase==='wave'?'#7ff3e110':'#7ff3e126');glow.addColorStop(1,'#7ff3e100');ctx.fillStyle=glow;ctx.beginPath();ctx.roundRect(DEPLOY.left,DEPLOY.top,DEPLOY.right-DEPLOY.left,DEPLOY.bottom-DEPLOY.top,40);ctx.fill();ctx.restore();
   }
   shieldMotion.current=advanceShieldMotion(shieldMotion.current,state.time,state.phase,state.units);
   const actors=[...state.units.map(unit=>({unit,friendly:true})),...state.enemies.map(unit=>({unit,friendly:false}))].sort((a,b)=>a.unit.y-b.unit.y||a.unit.id-b.unit.id);
   for(const a of actors){const attack=state.effects.find(e=>e.age<.2&&e.kind!=='death'&&e.kind!=='summon'&&Math.hypot(e.from.x-a.unit.x,e.from.y-a.unit.y)<16);const shieldAttack=a.friendly&&a.unit.kind==='shield'?state.effects.find(e=>e.kind==='slash'&&e.sourceId===a.unit.id&&e.age<.22):undefined;actor(ctx,a.unit,a.friendly,state.time,reducedMotion,Boolean(attack),shieldAttack?.age??null,a.friendly?shieldMotion.current.units.get(a.unit.id):undefined);}
   effects(ctx,state.effects,reducedMotion);
-  laneBadges(ctx,state);
+  laneBadges(ctx,state,reducedMotion);
   if(hover&&selected&&!disabled){const issue=deploymentIssue(state,selected,hover),count=UNIT_DEFS[selected].count;ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=3;ctx.strokeStyle=issue?'#f7b1a0':'#caffed';for(let i=0;i<count;i++){ctx.beginPath();ctx.ellipse(hover.x,hover.y+(i-(count-1)/2)*32,21,12,0,0,TAU);ctx.stroke();}ctx.font='bold 15px system-ui';ctx.textAlign='center';const label=issue??`${UNIT_DEFS[selected].name} ${count}명 배치`,tw=ctx.measureText(label).width,tx=clamp(hover.x,tw/2+12,WORLD.width-tw/2-12),ty=clamp(hover.y-count*16-22,25,WORLD.height-20);round(ctx,tx-tw/2-8,ty-17,tw+16,24,5,issue?'#663f35e6':'#1d5147eb');ctx.fillStyle=issue?'#ffe0c8':'#d2ffef';ctx.fillText(label,tx,ty);ctx.restore();}
   ctx.restore();
  },[state,selected,disabled,reducedMotion,hover]);
@@ -193,5 +214,5 @@ export default function LegionBoard({state,selected,onPlace,onInspect,disabled,r
  const worldPoint=(event:PointerEvent<HTMLCanvasElement>):Point|null=>{const rect=event.currentTarget.getBoundingClientRect(),v=viewport.current;const point={x:(event.clientX-rect.left-v.x)/v.scale,y:(event.clientY-rect.top-v.y)/v.scale};return point.x<0||point.x>WORLD.width||point.y<0||point.y>WORLD.height?null:point;};
  const placeOrInspect=(p:Point)=>{if(disabled)return;const nearest=state.units.filter(u=>Math.hypot(u.x-p.x,u.y-p.y)<23).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(nearest&&onInspect&&(state.phase==='prep'||state.phase==='intermission')){onInspect(nearest.id);return;}if(selected)onPlace(p);};
  const keyDown=(event:KeyboardEvent<HTMLCanvasElement>)=>{if(disabled)return;const arrows:Record<string,Point>={ArrowLeft:{x:-40,y:0},ArrowRight:{x:40,y:0},ArrowUp:{x:0,y:-40},ArrowDown:{x:0,y:40}};if(arrows[event.key]){event.preventDefault();const d=arrows[event.key];keyPoint.current={x:clamp(keyPoint.current.x+d.x,DEPLOY.left+30,DEPLOY.right-30),y:clamp(keyPoint.current.y+d.y,DEPLOY.top+30,DEPLOY.bottom-30)};setKeyboard(true);setHover(keyPoint.current);}else if(event.key==='Enter'||event.key===' '){event.preventDefault();placeOrInspect(keyPoint.current);}};
- return <div className="legion-board-wrap"><canvas ref={canvasRef} className="legion-board" role="img" aria-label="군단 방어 전장. 부대 선택 후 밝은 배치 구역을 누르세요. 방향키로 위치를 고르고 Enter로 배치할 수 있습니다." tabIndex={disabled?-1:0} onKeyDown={keyDown} onBlur={()=>{setKeyboard(false);setHover(null);}} onPointerDown={event=>{if(disabled)return;pointer.current={x:event.clientX,y:event.clientY,id:event.pointerId};event.currentTarget.setPointerCapture(event.pointerId);setKeyboard(false);const p=worldPoint(event);if(p)setHover(p);}} onPointerMove={event=>{if(event.pointerType==='mouse'&&!keyboard)setHover(worldPoint(event));}} onPointerLeave={()=>{if(!keyboard)setHover(null);}} onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerUp={event=>{const down=pointer.current;pointer.current=null;if(!down||down.id!==event.pointerId||Math.hypot(down.x-event.clientX,down.y-event.clientY)>14)return;const p=worldPoint(event);if(p)placeOrInspect(p);if(event.pointerType!=='mouse')setHover(null);}}/><span className="legion-board-description">아군 {state.units.length}명 · 몬스터 {state.enemies.length}마리 · 세 진입로에서 마을을 방어합니다.</span></div>;
+ return <div className="legion-board-wrap"><canvas ref={canvasRef} className="legion-board" role="img" aria-label="군단 방어 전장. 부대 선택 후 밝은 배치 구역을 누르세요. 방향키로 위치를 고르고 Enter로 배치할 수 있습니다." tabIndex={disabled?-1:0} onKeyDown={keyDown} onBlur={()=>{setKeyboard(false);setHover(null);}} onPointerDown={event=>{if(disabled)return;pointer.current={x:event.clientX,y:event.clientY,id:event.pointerId};event.currentTarget.setPointerCapture(event.pointerId);setKeyboard(false);const p=worldPoint(event);if(p)setHover(p);}} onPointerMove={event=>{if(event.pointerType==='mouse'&&!keyboard)setHover(worldPoint(event));}} onPointerLeave={()=>{if(!keyboard)setHover(null);}} onPointerCancel={()=>{pointer.current=null;setHover(null);}} onPointerUp={event=>{const down=pointer.current;pointer.current=null;if(!down||down.id!==event.pointerId||Math.hypot(down.x-event.clientX,down.y-event.clientY)>14)return;const p=worldPoint(event);if(p)placeOrInspect(p);if(event.pointerType!=='mouse')setHover(null);}}/>{vp&&selected&&state.phase!=='won'&&state.phase!=='lost'?<div className="legion-pads" role="group" aria-label="배치 칸">{pads.map(pad=>{const filled=state.units.some(u=>Math.hypot(u.home.x-pad.point.x,u.home.y-pad.point.y)<70);return <button key={pad.name} type="button" className="legion-pad" data-row={pad.row} data-filled={filled||undefined} data-wave={state.phase==='wave'||undefined} disabled={disabled} tabIndex={disabled?-1:0} style={{left:vp.x+pad.point.x*vp.scale,top:vp.y+pad.point.y*vp.scale,'--pad':`${Math.max(44,150*vp.scale)}px`} as CSSProperties} aria-label={padLabel?padLabel(pad,filled):pad.name} onClick={()=>{if(!disabled)onPlace(pad.point);}}>{filled?null:PAD_ICON[pad.row]}</button>;})}</div>:null}<span className="legion-board-description">아군 {state.units.length}명 · 몬스터 {state.enemies.length}마리 · 세 진입로에서 마을을 방어합니다.</span></div>;
 }

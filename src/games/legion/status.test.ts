@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion, stepLegion } from './engine.ts';
 import { WAVE_COUNT, WAVE_TOTALS } from './data.ts';
-import { LEGION_TOWN_HP, cardBlock, legionStatus } from './status.ts';
+import { LEGION_TOWN_HP, cardBlock, laneForecast, legionStatus } from './status.ts';
 import type { LegionState } from './types.ts';
 
 const ready = () => actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 1050, y: 450 } });
@@ -68,4 +68,29 @@ test('card block: shortfall in gold, a full army first', () => {
   assert.equal(cardBlock(99, 22, 24, archer), null, 'exactly reaching the cap is allowed');
   assert.deepEqual(cardBlock(99, 23, 24, archer), { reason: 'cap', label: '병력 가득' });
   assert.deepEqual(cardBlock(0, 24, 24, archer), { reason: 'cap', label: '병력 가득' }, 'more gold would not help');
+});
+
+test('laneForecast matches the spawn rules lane by lane', () => {
+  const w1 = laneForecast(1);
+  assert.equal(w1.length, 3);
+  assert.deepEqual(w1[0].kinds, [{ kind: 'wood', count: 12 }, { kind: 'frostwolf', count: 4 }]);
+  assert.deepEqual(w1[1].kinds, [{ kind: 'sprout', count: 13 }, { kind: 'frostwolf', count: 3 }]);
+  assert.deepEqual(w1.map(l => l.total), [16, 16, 16]);
+  // Wood soldiers are the toughest of wave 1, so the top lane carries the most health.
+  assert.deepEqual(w1.map(l => l.heavy), [true, false, false]);
+});
+
+test('laneForecast sums to the wave size and puts the boss first in the last wave', () => {
+  for (let w = 1; w <= 4; w++) assert.equal(laneForecast(w).reduce((a, l) => a + l.total, 0), [48, 60, 78, 96][w - 1]);
+  const bossLane = laneForecast(4).find(l => l.kinds.some(k => k.kind === 'boss'));
+  assert.ok(bossLane);
+  assert.equal(bossLane.kinds[0].kind, 'boss');
+  assert.deepEqual(laneForecast(0), []);
+  assert.deepEqual(laneForecast(5), []);
+});
+
+test('legionStatus carries the forecast only while preparing', () => {
+  const prep = legionStatus(createLegion());
+  assert.equal(prep.forecast.length, 3);
+  assert.equal(legionStatus({ ...createLegion(), phase: 'wave', wave: 1 }).forecast.length, 0);
 });

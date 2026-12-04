@@ -96,3 +96,25 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .dialog.legion-result .lr-btn-sub{height:52px;width:58px}
 .lr-actions{padding-top:4px}
 }
+
+/* Cycle 30 · 배치 C: 지도 위 배치 칸, 첫 방문 말풍선, 입체 출전 버튼 */
+.legion-board-wrap{position:absolute;inset:0}
+.legion-pads{position:absolute;inset:0;pointer-events:none}
+.legion-game .legion-pad{position:absolute;pointer-events:auto;width:var(--pad);height:calc(var(--pad)*.74);min-height:0;margin:calc(var(--pad)*-.37) 0 0 calc(var(--pad)*-.5);padding:0;border-radius:50%;border:3px dashed #7ff3e1;background:radial-gradient(#7ff3e15c,#7ff3e114 70%);box-shadow:0 0 14px #7ff3e199;display:grid;place-items:center;transition:transform .12s}
+.legion-game .legion-pad svg{width:46%;height:60%;fill:#e9fffb;stroke:#e9fffb;stroke-width:2.4;stroke-linecap:round;opacity:.72;filter:drop-shadow(0 1px 2px #0008)}
+.legion-game .legion-pad[data-row=back] svg{fill:none}
+.legion-game .legion-pad[data-filled]{border-style:solid;border-color:#ffd877;background:radial-gradient(#ffd8773d,#ffd87710 70%);box-shadow:0 0 16px #ffd87799}
+.legion-game .legion-pad[data-wave]{opacity:.45;box-shadow:none}
+.legion-game .legion-pad:hover:not(:disabled){transform:scale(1.06);background:radial-gradient(#7ff3e180,#7ff3e120 70%)}
+.legion-game .legion-pad:disabled{opacity:.3}
+.legion-coach{position:absolute;left:61%;top:22%;transform:translate(-50%,-100%);padding:6px 12px;border-radius:12px;background:#fff3d4;color:#2a2f33;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 3px 0 #0005;pointer-events:none;z-index:2}
+.legion-coach::after{content:'';position:absolute;left:50%;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff3d4;transform:translateX(-50%)}
+@media(prefers-reduced-motion:no-preference){.legion-coach{animation:legion-coach-bob 1.6s ease-in-out infinite}}
+@keyframes legion-coach-bob{50%{transform:translate(-50%,calc(-100% - 4px))}}
+.legion-game .legion-start{justify-content:center;gap:8px;min-height:56px;border-radius:16px;font-size:22px;font-weight:900;letter-spacing:-.5px;background:#2b3a38;color:#8fa39d;border:2px dashed #6f8a84;opacity:1}
+.legion-game .legion-start:disabled{opacity:1}
+.legion-game .legion-start[data-ready]{background:linear-gradient(#ffe39a,#e6b450 55%,#c48a2a);color:#3d2700;border:2px solid #ffe7a8;box-shadow:0 5px 0 #6b4a12,0 0 0 4px #ffd87755,inset 0 2px 0 #fff8}
+.legion-game .legion-start[data-ready]:hover{background:linear-gradient(#fff0bd,#efc062 55%,#cf9534)}
+.legion-game .legion-start[data-ready]:active{transform:translateY(3px);box-shadow:0 2px 0 #6b4a12,0 0 0 4px #ffd87755}
+.legion-game .legion-start svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(orientation:landscape) and (max-height:600px){.legion-game .legion-start{min-height:48px;font-size:19px}.legion-coach{font-size:11px;padding:4px 9px}}
