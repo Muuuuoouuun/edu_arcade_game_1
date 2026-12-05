@@ -3,11 +3,11 @@ import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapNodes, lapShare, raceBanner, raceCourse, racePodium } from '../games/race/raceView';
+import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
-import { Dialog } from './Dialog';
+import { DOOR, PlaySheet } from './PlaySheet';
 import { Icon } from './Icon';
 import '../race.css';
 
@@ -32,6 +32,7 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
   const inventoryItem = s.inventory[0];
   const playing = s.phase === 'racing';
   const controlsDisabled = !playing;
+  const clock = raceClock(s.elapsed, RACE_LIMIT);
 
   useEffect(() => {
     if (s.phase !== 'finished') { recorded.current = false; bestBefore.current = best; return; }
@@ -53,6 +54,7 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
         <div className="race-position" aria-label="현재 순위"><strong>{racePlace(s)}<small>위</small></strong><span>/ 4</span></div>
         <div className="race-laps" aria-label={`현재 바퀴 ${raceLap(s)} / 3`}>{lapNodes(s).map(n => <i key={n.n} data-state={n.state} style={n.state === 'on' ? { ['--lap' as string]: `${lapShare(s) * 100}%` } : undefined}>{n.n}</i>)}</div>
         <div className="race-course" aria-hidden="true"><span className="race-course-rail"><i style={{ width: `${raceCourse(s).at(-1)!.at * 100}%` }}/></span>{raceCourse(s).map(d => <span key={d.id} className="race-course-dot" data-id={d.id} style={{ ['--at' as string]: d.at.toFixed(4) }} title={d.name}/>)}<span className="race-course-flag"/></div>
+        <div className="race-dial" data-low={clock.low || undefined} role="timer" aria-label={`남은 시간 ${clock.label}`} style={{ ['--fill' as string]: `${clock.fill * 100}%` }}><span aria-hidden="true">{clock.label}</span></div>
         <div aria-label="현재 속도"><strong>{Math.round(s.speed * METERS_PER_UNIT * 3.6)}</strong><span className="speed-unit">km/h</span></div>
         <button className="race-pause" onClick={game.pause} disabled={!playing && s.phase !== 'countdown'} aria-label="레이스 일시 정지"><Icon name="pause" size={27}/></button>
       </div>
@@ -73,7 +75,10 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       {s.phase === 'ready' ? <div className="race-ready-overlay"><button className="race-ready-back" onClick={onExit} aria-label="게임 목록으로"><Icon name="back"/></button><div className="race-ready-panel"><Art kind="race"/><div className="race-ready-body"><h2>과학으로 추월해!</h2><ul className="race-tiles"><li aria-label="3바퀴 레이스"><span className="race-tile-icon race-tile-flag"/><b>3</b><small>바퀴</small></li><li aria-label="컴퓨터 카트 3대와 대결"><span className="race-tile-icon race-tile-faces"><i/><i/><i/></span><b>3</b><small>라이벌</small></li><li aria-label="문제를 읽고 1, 2, 3 정답 차선의 상자를 통과"><span className="race-tile-icon race-tile-box">?</span><b>1·2·3</b><small>정답 차선</small></li><li aria-label="제한 시간 3분"><span className="race-tile-icon race-tile-clock"/><b>3:00</b><small>제한 시간</small></li></ul><div className="race-gems" aria-label="정답 상자를 통과하면 부스터, 쉴드, 번개 중 하나"><span>맞히면</span>{(['boost', 'shield', 'lightning'] as Item[]).map(item => <span key={item} className="race-gem" data-item={item} title={ITEM_INFO[item].short}><ItemIcon item={item}/></span>)}</div><div className="race-ready-foot">{best > 0 ? <span className="race-best" aria-label={`최고 기록 ${best.toLocaleString()}점`}><i aria-hidden="true">🏆</i>{best.toLocaleString()}</span> : null}{game.assetError ? <><p className="race-load-error">트랙 그림을 불러오지 못했어요.</p><button className="primary-button race-go" onClick={game.retry}>다시 불러오기</button></> : <button className="primary-button race-go" onClick={game.start} disabled={!game.ready}><Icon name="play"/>{game.ready ? '출발!' : '준비 중…'}</button>}</div></div></div></div> : null}
       {s.phase === 'countdown' ? <div className="race-countdown" role="status"><strong>{Math.max(1, Math.ceil(s.countdown))}</strong><p>자동으로 출발해요. 준비!</p></div> : null}
     </section>
-    {s.phase === 'paused' && !blocked ? <Dialog title="레이스 일시 정지" onClose={game.resume}><Art kind="race" className="dialog-art"/><h2>잠깐 피트 스톱!</h2><p>시간과 라이벌도 함께 멈췄어요.</p><button className="primary-button" onClick={game.resume}><Icon name="play"/>레이스 계속</button><button className="text-button" onClick={onExit}>게임 목록으로 나가기</button></Dialog> : null}
+    {s.phase === 'paused' && !blocked ? <PlaySheet title="레이스 일시 정지" ribbon="피트 스톱" go="출발!" onGo={game.resume}
+      chips={[{ icon: '🏁', text: `${racePlace(s)}위` }, { icon: '🔄', text: `${raceLap(s)}/3 바퀴` }, { icon: '⏱', text: `${clock.label} 남음` }, { k: 'pair', icon: '?', text: `${correct}/${s.reviews.length} 상자`, sr: '정답' }]}
+      tip={racePauseTip(Boolean(gate), gate ? null : nextGate ? (nextGate.at - s.distance) * METERS_PER_UNIT : null)}
+      left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }]}/> : null}
     {s.phase === 'finished' ? (() => {
       const place = racePlace(s), finished = s.finishReason === 'finish', podium = racePodium(s);
       const hero = <div className="kr-podium" role="img" aria-label={`최종 순위: ${podium.map((e, n) => `${n + 1}위 ${e.name}${e.time === null ? ' 미완주' : ` ${time(e.time)}`}`).join(', ')}`}>{[2, 1, 3, 4].map(rank => { const e = podium[rank - 1]; return e ? <div key={rank} className={`kr-step kr-p${rank}`} data-me={e.me || undefined}><span className="kr-face" data-rival={e.rival ?? undefined}>{e.me ? <Art kind="race" className="kr-face-art"/> : e.name.slice(0, 1)}</span><b>{rank}</b><small>{e.time === null ? '—' : time(e.time)}</small></div> : null; })}</div>;

@@ -4,7 +4,7 @@ import { GAME_INFO } from '../games/engine';
 import { useRound } from '../games/useRound';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
-import { Dialog } from './Dialog';
+import { DOOR, PlaySheet, TOPICS } from './PlaySheet';
 import { Icon } from './Icon';
 import { QuizQuestion } from './QuizQuestion';
 import { ResultStage } from './ResultStage';
@@ -12,8 +12,6 @@ import { quizModeLabel } from '../games/quizData';
 import type { QuizMode } from '../games/quizData';
 import { CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, memoryCardLook, pairPoints, pairTray, playPauseTip, recordGauge, timeDial } from '../games/playHud';
 
-const DOOR = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6v16h8M10 12h10M16 8l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
-const TOPICS = <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.6"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></g></svg>;
 const FIRE = <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 1 3 2 4 3 4-1-4 0-8 1-11z" fill="currentColor"/><path d="M12 14c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 1-3 2-4z" fill="#ffe08a"/></svg>;
 
 export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExit, onFinish, onReplay, onChangeTopic }: { id: GameId; best: number; quizMode?: QuizMode; sound: boolean; onToggleSound: () => void; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: () => void; onChangeTopic: () => void }) {
@@ -69,24 +67,11 @@ export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExi
       {s.phase === 'countdown' ? <div className="countdown-overlay"><div className="countdown-number" key={s.countdown}>{s.countdown}</div><p>{id === 'memory' ? '영어와 뜻을 짝지어 보세요!' : '준비됐나요? 팡팡 시작!'}</p></div> : null}
     </section>
     <p className="game-instruction">{id === 'memory' ? '카드 두 장을 뒤집어 영어와 뜻의 짝을 맞춰요' : <>정답을 클릭하거나 <strong>1–4</strong> 키를 누르세요</>}</p>
-    {s.phase === 'paused' ? <Dialog title="잠시 멈춤" onClose={resume} className="play-sheet">
-      <h2 className="ps-ribbon">잠시 멈춤</h2>
-      <ul className="ps-chips" aria-label="지금 상황">
-        <li><i aria-hidden="true">⏱</i>{dial.sec}초</li>
-        <li data-k="score"><i aria-hidden="true">★</i>{s.score.toLocaleString()}</li>
-        {id === 'memory' ? <li data-k="pair"><i aria-hidden="true">🃏</i>짝 {s.matched.length}/{MEMORY_PAIRS}</li> : null}
-        <li data-k="combo"><i aria-hidden="true">🔥</i>{s.combo}<span className="sr-only">콤보</span></li>
-      </ul>
-      <p className="ps-tip">{playPauseTip(id, s.score, bestBefore, s.combo, s.matched.length)}</p>
-      <button className="ps-go" onClick={resume}><Icon name="play"/>계속!</button>
-      <nav className="ps-corner ps-left" aria-label="나가기">
-        <button className="ps-sq" onClick={onExit} aria-label="게임 목록으로 나가기">{DOOR}<small aria-hidden="true">나가기</small></button>
-        {id === 'quiz' ? <button className="ps-sq" onClick={onChangeTopic} aria-label="다른 주제 고르기">{TOPICS}<small aria-hidden="true">주제</small></button> : null}
-      </nav>
-      <nav className="ps-corner ps-right" aria-label="설정">
-        <button className="ps-sq" onClick={onToggleSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/><small aria-hidden="true">소리</small></button>
-      </nav>
-    </Dialog> : null}
+    {s.phase === 'paused' ? <PlaySheet title="잠시 멈춤" ribbon="잠시 멈춤" go="계속!" onGo={resume}
+      chips={[{ icon: '⏱', text: `${dial.sec}초` }, { k: 'score', icon: '★', text: s.score.toLocaleString() }, ...(id === 'memory' ? [{ k: 'pair', icon: '🃏', text: `짝 ${s.matched.length}/${MEMORY_PAIRS}` }] : []), { k: 'combo', icon: '🔥', text: String(s.combo), sr: '콤보' }]}
+      tip={playPauseTip(id, s.score, bestBefore, s.combo, s.matched.length)}
+      left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }, ...(id === 'quiz' ? [{ icon: TOPICS, label: '주제', aria: '다른 주제 고르기', onClick: onChangeTopic }] : [])]}
+      right={[{ icon: <Icon name={sound ? 'sound' : 'muted'} size={22}/>, label: '소리', aria: sound ? '효과음 끄기' : '효과음 켜기', onClick: onToggleSound, pressed: sound }]}/> : null}
     {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={onReplay} onExit={onExit} onChangeTopic={onChangeTopic}/> : null}
   </main>;
 }

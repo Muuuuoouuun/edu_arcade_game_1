@@ -50,3 +50,24 @@ export function raceBanner(place: number, finished: boolean, score: number, best
   const tone: RaceTone = score > 0 && score > bestBefore ? 'record' : finished && place <= 2 ? 'good' : 'try';
   return { text, tone };
 }
+
+/* Design loop 54: the race clock dial and the pit-stop (pause) sheet. */
+
+export type RaceClock = { sec: number; fill: number; low: boolean; label: string };
+
+/** Time left of the race limit, for the HUD dial: whole seconds, a 0..1 ring and the last 20 s warning. */
+export function raceClock(elapsed: number, limit: number): RaceClock {
+  const left = Math.max(0, Math.min(limit, limit - (Number.isFinite(elapsed) ? elapsed : 0)));
+  const sec = Math.ceil(left);
+  return { sec, fill: limit > 0 ? left / limit : 0, low: left < 20, label: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` };
+}
+
+/**
+ * One line for the pit stop: the open question first, then the distance to the next box,
+ * then the final sprint once every box is behind.
+ */
+export function racePauseTip(inGate: boolean, metersToBox: number | null): string {
+  if (inGate) return '문제를 읽고 정답 차선으로!';
+  if (metersToBox !== null && Number.isFinite(metersToBox)) return `다음 상자까지 ${Math.max(0, Math.ceil(metersToBox))} m · 정답 차선으로!`;
+  return '마지막 스퍼트! 결승선까지 달려요';
+}

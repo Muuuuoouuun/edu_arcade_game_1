@@ -47,3 +47,14 @@ test('race banner keeps the place words and picks a tone', () => {
   assert.deepEqual(raceBanner(2, true, 1000, 2000), { text: '2위 완주!', tone: 'good' });
   assert.deepEqual(raceBanner(4, false, 0, 0), { text: '다음엔 완주까지!', tone: 'try' });
 });
+
+test('race clock and pit-stop tip', async () => {
+  const { raceClock, racePauseTip } = await import('./raceView.ts');
+  assert.deepEqual(raceClock(7, 180), { sec: 173, fill: 173 / 180, low: false, label: '2:53' });
+  assert.equal(raceClock(165, 180).low, true);
+  assert.equal(raceClock(300, 180).label, '0:00');
+  assert.equal(raceClock(Number.NaN, 180).sec, 180);
+  assert.equal(racePauseTip(true, 40), '문제를 읽고 정답 차선으로!');
+  assert.equal(racePauseTip(false, 189.2), '다음 상자까지 190 m · 정답 차선으로!');
+  assert.equal(racePauseTip(false, null), '마지막 스퍼트! 결승선까지 달려요');
+});
