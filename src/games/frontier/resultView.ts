@@ -1,0 +1,61 @@
+import {EXIT,MODES,SOLO_EXIT,TOWER_COST,createFrontier,type Frontier,type Mode} from './engine.ts';
+import {WAVES} from './waveView.ts';
+
+export type ResultNode='ok'|'x'|'ahead'|'gold';
+export type ResultPlate={k:'kills'|'towers'|'gold'|'time'|'gate'|'beacon'|'crystals'|'level'|'stars';icon:string;value:string;label:string;hot:boolean};
+export type FrontierResult={
+ won:boolean;cause:'gate'|'hero'|null;title:string;subtitle:string;
+ /** Wave track for defense/command; empty for solo, which shows gem slots instead. */
+ nodes:ResultNode[];gems:boolean[];
+ plates:ResultPlate[];tip:{chip:string;text:string};stars:0|1|2|3;
+ /** Main button: retry, or on a win the lobby's next mode when it is a different one. */
+ primary:{label:string;next:Mode|null};
+};
+
+export const clock=(t:number)=>{const s=Math.max(0,Math.floor(t));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+const GATE_MAX=createFrontier('defense').coreHp;
+
+/** 1-3 stars on a win: gate hp kept (defense/command) or hero hp kept (solo). 0 on a loss. */
+export function frontierStars(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):0|1|2|3{
+ if(s.phase!=='won')return 0;
+ const share=s.mode==='solo'?s.hero.hp/Math.max(1,s.hero.maxHp):s.coreHp/GATE_MAX;
+ return share>=.88?3:share>=.5?2:1;
+}
+
+/** Everything the result overlay shows, read from the finished battle. */
+export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
+ const won=s.phase==='won',cause=won?null:s.coreHp<=0?'gate':'hero';
+ const stars=frontierStars(s),wave=Math.max(1,Math.min(WAVES,s.wave));
+ const nodes:ResultNode[]=s.mode==='solo'?[]:Array.from({length:WAVES},(_,i)=>won?'gold':i<wave-1?'ok':i===wave-1?'x':'ahead');
+ const gems=s.mode==='solo'?Array.from({length:SOLO_EXIT.crystals},(_,i)=>i<s.crystals.length):[];
+ const time={k:'time',icon:'⏱',value:clock(s.time),label:won?'걸린 시간':s.mode==='solo'?'탐험':'버틴 시간',hot:false} as const;
+ const kills={k:'kills',icon:'🐺',value:s.mode==='solo'?`${Math.min(s.kills,SOLO_EXIT.kills)}/${SOLO_EXIT.kills}`:String(s.kills),label:'처치',hot:!won&&s.mode==='solo'&&s.kills<SOLO_EXIT.kills} as const;
+ const starPlate={k:'stars',icon:'⭐',value:'★'.repeat(stars)+'☆'.repeat(3-stars),label:s.mode==='solo'?'영웅 체력 기준':'성문 기준',hot:false} as const;
+ let plates:ResultPlate[],tip:{chip:string;text:string},subtitle:string;
+ if(s.mode==='solo'){
+  const left=Math.max(0,SOLO_EXIT.kills-s.kills),gemsLeft=SOLO_EXIT.crystals-s.crystals.length,metres=Math.round(Math.hypot(s.hero.x-EXIT.x,s.hero.z-EXIT.z));
+  plates=[kills,{k:'crystals',icon:'◆',value:`${s.crystals.length}/${SOLO_EXIT.crystals}`,label:'수정',hot:!won&&gemsLeft>0},won?starPlate:{k:'level',icon:'⭐',value:`Lv${s.level}`,label:'영웅',hot:false},time];
+  subtitle=won?MODES.solo.name:`수정 ${s.crystals.length}/${SOLO_EXIT.crystals} · 출구까지 ${metres}m`;
+  tip=won?(stars<3?{chip:'★3',text:'체력을 지키면 별 3개 · 대시로 빠져요'}:{chip:'★3',text:'완벽한 원정!'})
+   :gemsLeft>0?{chip:'◆',text:`빛나는 수정 ${gemsLeft}개를 먼저 모아요`}
+   :left>0?{chip:'💨',text:`늑대가 몰리면 대시로 빠져요 · 처치 ${left} 더!`}
+   :{chip:'⇢',text:`출구까지 ${metres}m 남았어요!`};
+ }else{
+  const towers={k:'towers',icon:'🏹',value:String(s.towers.length),label:'노포',hot:!won&&s.towers.length===0} as const;
+  const spare=!won&&s.gold>=TOWER_COST.build;
+  const third:ResultPlate=won?{k:'gate',icon:'🛡',value:String(Math.max(0,Math.ceil(s.coreHp))),label:'성문 체력',hot:false}
+   :s.mode==='command'?{k:'beacon',icon:'🔥',value:`${Math.round(s.beacon*100)}%`,label:'봉화',hot:s.beacon<1}
+   :{k:'gold',icon:'●',value:String(s.gold),label:'남은 금화',hot:spare};
+  plates=[kills,won?third:towers,won?towers:third,won?starPlate:time];
+  subtitle=won?MODES[s.mode].name:cause==='gate'?`웨이브 ${wave}에서 무너졌어요`:`웨이브 ${wave}에서 영웅이 쓰러졌어요`;
+  tip=won?(stars<3?{chip:'★3',text:`성문 ${Math.ceil(GATE_MAX*.88)} 이상 지키면 별 3개`}:{chip:'★3',text:'성문이 거의 그대로! 완벽한 방어'})
+   :s.towers.length===0?{chip:`+ ${TOWER_COST.build}`,text:spare?`빈 칸을 눌러 노포부터! 금화 ${s.gold}이 남았어요`:'빈 칸을 눌러 노포부터!'}
+   :s.mode==='command'&&s.beacon<1?{chip:'🔥',text:`땅을 눌러 분대를 봉화로 · ${Math.round(s.beacon*100)}%`}
+   :spare?{chip:`+ ${TOWER_COST.build}`,text:`금화 ${s.gold}이 남았어요 · 노포를 더!`}
+   :cause==='hero'?{chip:'♥',text:'영웅이 앞에 서면 위험해요 · 노포 뒤에서 싸워요'}
+   :{chip:'▲',text:`노포를 강화해요 (금화 ${TOWER_COST.upgrade})`};
+ }
+ const title=won?'임무 완료!':cause==='gate'?'성문 함락':'영웅 쓰러짐';
+ const primary=won&&next&&next!==s.mode?{label:`다음: ${MODES[next].name}`,next}:{label:won?'한 번 더':'다시!',next:null};
+ return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary};
+}

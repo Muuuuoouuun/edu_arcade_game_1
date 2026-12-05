@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createFrontier,type Frontier} from './engine.ts';
+import {clock,frontierResult,frontierStars} from './resultView.ts';
+
+const end=(mode:Frontier['mode'],patch:Partial<Frontier>):Frontier=>({...createFrontier(mode),phase:'lost',...patch});
+
+test('frontierResult: defense loss names the cause, the wave and the fix', () => {
+ const r=frontierResult(end('defense',{wave:2,coreHp:0,kills:14,gold:240,time:102,towers:[]}));
+ assert.equal(r.title,'성문 함락');
+ assert.equal(r.cause,'gate');
+ assert.equal(r.subtitle,'웨이브 2에서 무너졌어요');
+ assert.deepEqual(r.nodes,['ok','x','ahead']);
+ assert.deepEqual(r.plates.map(p=>[p.k,p.value,p.hot]),[['kills','14',false],['towers','0',true],['gold','240',true],['time','1:42',false]]);
+ assert.equal(r.tip.text,'빈 칸을 눌러 노포부터! 금화 240이 남았어요');
+ assert.deepEqual(r.primary,{label:'다시!',next:null});
+ assert.equal(r.stars,0);
+ const built=frontierResult(end('defense',{wave:3,coreHp:0,gold:20,towers:[{pad:0,level:1}] as Frontier['towers']}));
+ assert.match(built.tip.text,/노포를 강화해요/);
+ assert.equal(built.plates[2].hot,false,'too little gold to build is not a mistake');
+});
+
+test('frontierResult: solo loss counts gems, kills and the way to the exit', () => {
+ const s=createFrontier('solo');
+ const r=frontierResult(end('solo',{kills:2,crystals:[0],time:58,level:2,hero:{...s.hero,hp:0,x:23,z:15}}));
+ assert.equal(r.title,'영웅 쓰러짐');
+ assert.equal(r.subtitle,'수정 1/3 · 출구까지 38m');
+ assert.deepEqual(r.gems,[true,false,false]);
+ assert.deepEqual(r.nodes,[]);
+ assert.deepEqual(r.plates.map(p=>[p.k,p.value,p.hot]),[['kills','2/6',true],['crystals','1/3',true],['level','Lv2',false],['time','0:58',false]]);
+ assert.match(r.tip.text,/수정 2개를 먼저/);
+ assert.match(frontierResult(end('solo',{kills:3,crystals:[0,1,2],hero:{...s.hero,hp:0}})).tip.text,/처치 3 더/);
+});
+
+test('frontierResult: a win shows stars and offers the next mode', () => {
+ const r=frontierResult({...createFrontier('defense'),phase:'won',wave:3,coreHp:142,kills:38,time:200,towers:[{},{},{},{}] as Frontier['towers']},'command');
+ assert.equal(r.title,'임무 완료!');
+ assert.equal(r.stars,2);
+ assert.deepEqual(r.nodes,['gold','gold','gold']);
+ assert.deepEqual(r.plates.map(p=>p.value),['38','142','4','★★☆']);
+ assert.deepEqual(r.primary,{label:'다음: 변경 지휘',next:'command'});
+ assert.deepEqual(frontierResult({...createFrontier('defense'),phase:'won',coreHp:180},'defense').primary,{label:'한 번 더',next:null});
+ assert.equal(frontierResult(end('command',{wave:2,coreHp:90,beacon:.4,towers:[{}] as Frontier['towers'],gold:10,hero:{...createFrontier('command').hero,hp:0}})).tip.text,'땅을 눌러 분대를 봉화로 · 40%');
+ const s=createFrontier('solo');
+ assert.deepEqual([frontierStars({...s,phase:'won',hero:{...s.hero,hp:100}}),frontierStars({...s,phase:'won',hero:{...s.hero,hp:50}}),frontierStars({...s,phase:'won',hero:{...s.hero,hp:10}}),frontierStars({...s,phase:'lost'})],[3,2,1,0]);
+ assert.equal(clock(125.7),'2:05');
+});

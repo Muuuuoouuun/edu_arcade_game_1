@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {MODES,type Mode} from './engine';
 import {FRONTIER_THEMES,type FrontierTheme} from './themes';
 import {firstVisit,lobbyCards,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
+import type {FrontierResult} from './resultView';
 
 const svg=(children:ReactNode)=><svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
 const EMBLEM:Record<Mode,ReactNode>={
@@ -61,10 +62,11 @@ const SQ_ICON={
 };
 
 /** Pre-battle briefing, pause and result overlay: gold ribbon, objective tiles, one 시작!/계속!/다시! button, corner icon squares. */
-export function FrontierBriefing({view,mapLabel,speed,overview,onPrimary,onModes,onMap,onSpeed,onOverview,onZoomIn,onZoomOut}:{
- view:BriefingView;mapLabel:string;speed?:number;overview?:boolean;
- onPrimary:()=>void;onModes:()=>void;onMap:()=>void;onSpeed?:()=>void;onOverview?:()=>void;onZoomIn:()=>void;onZoomOut:()=>void;
+export function FrontierBriefing({view,result,mapLabel,speed,overview,onPrimary,onNext,onModes,onMap,onSpeed,onOverview,onZoomIn,onZoomOut}:{
+ view:BriefingView;result?:FrontierResult|null;mapLabel:string;speed?:number;overview?:boolean;
+ onPrimary:()=>void;onNext?:(mode:Mode)=>void;onModes:()=>void;onMap:()=>void;onSpeed?:()=>void;onOverview?:()=>void;onZoomIn:()=>void;onZoomOut:()=>void;
 }){
+ if(result&&!view.blocked)return <FrontierResultCard r={result} mapLabel={mapLabel} onRetry={onPrimary} onNext={onNext} onModes={onModes} onMap={onMap}/>;
  return <div className="frontier-overlay fb" data-kind={view.kind}>
   <div className="fb-corner fb-left"><button className="fb-sq" onClick={onModes} aria-label="모드 선택">{SQ_ICON.modes}</button></div>
   <div className="fb-corner fb-right">
@@ -80,6 +82,29 @@ export function FrontierBriefing({view,mapLabel,speed,overview,onPrimary,onModes
    {view.message?<p className="fb-msg">{view.message}</p>:null}
    <button className="fb-go" disabled={view.blocked} onClick={onPrimary} autoFocus>{view.action}{PLAY}</button>
    {view.hint?<p className="fb-hint">{view.hint}</p>:null}
+  </div>
+ </div>;
+}
+
+const RETRY=svg(<><path className="fl-stroke" d="M19 8a8 8 0 1 0 1 7"/><path className="fl-stroke" d="M20 3v6h-6"/></>);
+/** Win/loss card (design-loop 59): cause ribbon + crest, wave nodes or gem slots, four stat plates (the problem ones glow red), one tip, a gold main button between two squares. */
+function FrontierResultCard({r,mapLabel,onRetry,onNext,onModes,onMap}:{r:FrontierResult;mapLabel:string;onRetry:()=>void;onNext?:(mode:Mode)=>void;onModes:()=>void;onMap:()=>void}){
+ const next=r.primary.next&&onNext?r.primary.next:null;
+ const modes=<button className="fr-sq" onClick={onModes} aria-label="모드 선택">{SQ_ICON.modes}<span>모드</span></button>;
+ return <div className="frontier-overlay fb fr-result" data-kind={r.won?'won':'lost'}>
+  {r.won?<div className="fr-rays" aria-hidden="true"/>:null}
+  <div className="fr-center" role="dialog" aria-label={`${r.title}. ${r.subtitle}`}>
+   <div className="fr-crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path className="fr-crest-shield" d="M32 3 59 13v22c0 17-12 29-27 34C17 64 5 52 5 35V13z"/><path className="fr-crest-inner" d="M32 10 52 17v18c0 12-8 21-20 25-12-4-20-13-20-25V17z"/>{r.won?<path className="fr-crest-mark" d="m21 36 8 8 15-17"/>:<path className="fr-crest-mark" d="m22 24 20 22M42 24 22 46"/>}</svg></div>
+   <div className="fr-ribbon"><h2>{r.title}</h2><p>{r.won?`${r.subtitle} · ${mapLabel}`:r.subtitle}</p></div>
+   {r.nodes.length?<ol className="fr-nodes" aria-label={r.won?'웨이브 모두 방어':`웨이브 ${r.nodes.indexOf('x')+1}에서 실패`}>{r.nodes.map((n,i)=><li key={i} data-n={n}><span>{n==='ok'||n==='gold'?'✓':n==='x'?'✕':i+1}</span></li>)}</ol>:null}
+   {r.gems.length?<p className="fr-gems" aria-label={`수정 ${r.gems.filter(Boolean).length}/${r.gems.length}`}>{r.gems.map((on,i)=><svg key={i} viewBox="0 0 18 22" data-on={on||undefined} aria-hidden="true"><path d="M9 1 16 8 9 21 2 8Z"/></svg>)}</p>:null}
+   <ul className="fr-plates">{r.plates.map(p=><li key={p.k} data-k={p.k} data-hot={p.hot||undefined} aria-label={`${p.label} ${p.value}`}><span aria-hidden="true">{p.k==='gold'?<i className="frontier-coin"/>:p.icon}</span><b aria-hidden="true">{p.value}</b><small aria-hidden="true">{p.label}</small></li>)}</ul>
+   <p className="fr-tip"><span className="fr-chip" aria-hidden="true">{r.tip.chip}</span>{r.tip.text}</p>
+   <nav className="fr-actions" aria-label="다음 행동">
+    {next?<button className="fr-sq" onClick={onRetry} aria-label="같은 모드 한 번 더">{RETRY}<span>한 번 더</span></button>:modes}
+    <button className="fb-go fr-go" onClick={next?()=>onNext!(next):onRetry} autoFocus>{next?<span className="fr-flag" aria-hidden="true">⚑</span>:RETRY}{r.primary.label}</button>
+    {next?modes:<button className="fr-sq" onClick={onMap} aria-label={`3D 전장 변경: ${mapLabel}`}>{SQ_ICON.map}<span>전장</span></button>}
+   </nav>
   </div>
  </div>;
 }
