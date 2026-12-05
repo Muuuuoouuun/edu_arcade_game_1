@@ -87,3 +87,18 @@
 .ah-plate{height:34px;font-size:17px}
 .ah-hero{bottom:42px;height:calc(100% - 86px)}
 }
+
+/* Design loop 72 — title mode cards v2: 전술 훈련 on its real 3D scene with threat marks + ★ n/6, legion's next goal under the best medal. */
+.ah-scene-frontier{background:url(/frontier/frost-command.jpg) 18% 60%/auto 118% no-repeat;filter:saturate(1.3) contrast(1.1) brightness(.9)}
+.ah-card-frontier .ah-scene:after{content:'';position:absolute;inset:0;background:linear-gradient(#4a8aff38,#0000 40%)}
+.ah-card-frontier .ah-hero{width:58%;left:auto;right:-6%;height:calc(100% - 150px);opacity:.95}
+.ah-threat{position:absolute;z-index:2;left:46%;top:42%;display:flex;gap:6px;pointer-events:none}
+.ah-threat i{width:0;height:0;border:7px solid transparent;border-right:11px solid #ff5a3a;border-left:0;filter:drop-shadow(0 0 5px #ff3a1a);animation:ah-march 1.6s ease-in-out infinite}
+.ah-threat i:nth-child(2){animation-delay:.2s}.ah-threat i:nth-child(3){animation-delay:.4s}
+@keyframes ah-march{50%{translate:-5px 0}}
+.ah-card-frontier .ah-progress{right:auto;width:calc(100% - 16px)}
+.ah-tag-corner{left:auto;right:8px;top:50px;height:20px;padding:0 7px;font-size:11px}
+.ah-next{position:absolute;z-index:3;left:8px;top:64px;display:flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:10px;background:#0b1a19d9;border:1px solid #d6a54899;font:400 12px var(--round);color:#ffe28a}
+.ah-next .ah-bar{width:30px;margin:0;flex:none}@media (min-width:1000px){.ah-next .ah-bar{width:44px}}
+.ah-next svg{width:12px;height:12px}.ah-next path{fill:#ffd23f;stroke:#ffd23f;stroke-width:1.6;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.ah-threat i{animation:none}}

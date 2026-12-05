@@ -7,11 +7,12 @@ import { addRound, readSaved, saveState } from './lib/storage';
 import type { RoundRecord } from './lib/storage';
 import { playSound, setSound, unlockAudio } from './lib/sound';
 import { NATIVE_BACK } from './lib/nativeEvents';
-import { LEGION_BEST_KEY, RUSH_SAVE_KEY, legionBest, modeCards, rushProgress } from './lib/titleProgress';
+import { FRONTIER_SAVE_KEY, LEGION_BEST_KEY, RUSH_SAVE_KEY, frontierTitleTally, legionBest, modeCards, rushProgress } from './lib/titleProgress';
 import type { ModeProgress } from './lib/titleProgress';
 
 const readRush = () => { try { return rushProgress(localStorage.getItem(RUSH_SAVE_KEY)); } catch { return null; } };
 const readLegion = () => { try { return legionBest(localStorage.getItem(LEGION_BEST_KEY)); } catch { return 0; } };
+const readFrontier = () => { try { return frontierTitleTally(localStorage.getItem(FRONTIER_SAVE_KEY)); } catch { return frontierTitleTally(null); } };
 
 const DefenseGame = lazy(() => import('./components/DefenseGame'));
 
@@ -22,9 +23,10 @@ export default function ArcanaApp() {
   const [playing, setPlaying] = useState<false | 'camp' | 'legion'>(false);
   const [rush] = useState(readRush);
   const [legion, setLegion] = useState(readLegion);
+  const [frontier] = useState(readFrontier);
   const [settings, setSettings] = useState(false);
   const hasJourney = campaign.cleared.length > 0 || campaign.processedRuns.length > 0;
-  const cards = modeCards({ rush, cleared: campaign.cleared.length, stageCount: STAGE_COUNT, journey: hasJourney, legion });
+  const cards = modeCards({ rush, cleared: campaign.cleared.length, stageCount: STAGE_COUNT, journey: hasJourney, legion, frontier });
 
   useEffect(() => { saveState(saved); setSound(saved.sound); }, [saved]);
   const finish = useCallback((record: RoundRecord) => setSaved(previous => addRound(previous, record)), []);
@@ -73,7 +75,9 @@ export default function ArcanaApp() {
               const body = <>
                 <span className={`ah-scene ah-scene-${card.id}`} aria-hidden="true"/>
                 <img className="ah-hero" src={`/arcana/title/${card.id}-hero.webp`} alt="" aria-hidden="true" decoding="async"/>
+                {card.id === 'frontier' ? <span className="ah-threat" aria-hidden="true"><i/><i/><i/></span> : null}
                 <ModeMark progress={card.progress}/>
+                {card.tag ? <span className="ah-tag ah-tag-corner" aria-hidden="true">{card.tag}</span> : null}
                 {card.isNew ? <span className="ah-new" aria-hidden="true">NEW</span> : null}
                 {card.id === 'rush' && !rush ? <span className="ah-start" aria-hidden="true">시작!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
                 <span className="ah-plate" aria-hidden="true">{card.name}</span>
@@ -100,7 +104,10 @@ export default function ArcanaApp() {
 
 function ModeMark({ progress }: { progress: ModeProgress }) {
   if (!progress) return null;
-  if (progress.kind === 'medal') return <span className="ah-medal" aria-hidden="true"><b>{progress.value}</b><small>최고</small></span>;
+  if (progress.kind === 'medal') return <>
+    <span className="ah-medal" aria-hidden="true"><b>{progress.value}</b><small>최고</small></span>
+    <span className="ah-next" aria-hidden="true"><span className="ah-bar"><i style={{ width: `${progress.fill * 100}%` }}/></span><b>{progress.next}</b><svg viewBox="0 0 24 24"><path d="M6 21V3M7 4h11l-3 4 3 4H7z"/></svg></span>
+  </>;
   if (progress.kind === 'tag') return <span className="ah-tag" aria-hidden="true">{progress.text}</span>;
   const ratio = progress.max > 0 ? Math.min(1, progress.value / progress.max) : 0;
   return <span className="ah-progress" aria-hidden="true">

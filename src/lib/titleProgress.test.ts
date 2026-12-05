@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createKingdom, latestStage, serializeKingdom } from '../rush/kingdom.ts';
-import { legionBest, modeCards, rushProgress } from './titleProgress.ts';
+import { frontierTitleTally, legionBest, legionNextGoal, modeCards, rushProgress } from './titleProgress.ts';
+import { frontierTally, parseProgress } from '../games/frontier/progress.ts';
 
 test('no save, a broken save or an untouched kingdom shows no continue card', () => {
   assert.equal(rushProgress(null), null);
@@ -47,6 +48,28 @@ test('mode cards: saved progress becomes gauges and a medal with matching labels
   assert.equal(cards[1].name, '원정');
   assert.equal(cards[1].label, '원정 이어가기, 구한 마을 3/12');
   assert.deepEqual(cards[1].progress, { kind: 'gauge', icon: 'pin', value: 3, max: 12 });
-  assert.deepEqual(cards[2].progress, { kind: 'medal', value: 37 });
+  assert.deepEqual(cards[2].progress, { kind: 'medal', value: 37, next: 40, fill: 0.7 });
+  assert.equal(cards[2].label, '군단 방어, 최고 격퇴 37, 다음 목표 40');
   assert.equal(cards[2].isNew, false);
+});
+
+test('legion next goal is the next ten above the best', () => {
+  assert.equal(legionNextGoal(0), null);
+  assert.deepEqual(legionNextGoal(24), { next: 30, fill: 0.4 });
+  assert.deepEqual(legionNextGoal(30), { next: 40, fill: 0 });
+  assert.deepEqual(legionNextGoal(9.8), { next: 10, fill: 0.9 });
+});
+
+test('title frontier tally matches the frontier lobby count and turns the card into a ★ gauge once played', () => {
+  const raw = JSON.stringify({ forest: { defense: { plays: 2, clears: 1 }, command: { plays: 3, clears: 0 } }, frost: { solo: { plays: 1, clears: 2 } }, bogus: { defense: { clears: 9 } } });
+  const t = frontierTitleTally(raw);
+  assert.deepEqual(t, { cleared: 2, total: 6, played: true });
+  assert.equal(t.cleared, frontierTally(parseProgress(raw)).cleared);
+  for (const bad of [null, '', '{', '[]', '{"forest":3}']) assert.deepEqual(frontierTitleTally(bad), { cleared: 0, total: 6, played: false });
+  const played = modeCards({ rush: null, cleared: 0, stageCount: 12, journey: false, legion: 0, frontier: t })[3];
+  assert.deepEqual(played.progress, { kind: 'gauge', icon: 'star', value: 2, max: 6 });
+  assert.equal(played.tag, '연습');
+  assert.equal(played.label, '전술 훈련, 연습 모드 보상 없음, 돌파 2/6');
+  const fresh = modeCards({ rush: null, cleared: 0, stageCount: 12, journey: false, legion: 0, frontier: frontierTitleTally(null) })[3];
+  assert.deepEqual(fresh.progress, { kind: 'tag', text: '연습' });
 });
