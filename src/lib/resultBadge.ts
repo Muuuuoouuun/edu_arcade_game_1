@@ -30,3 +30,80 @@ export function recordGauge(score: number, bestBefore: number): RecordGauge {
   if (score === bestBefore) return { fill: 1, mark: 1, left: `최고 ${n(bestBefore)}`, right: '최고와 같아요', isNew: false };
   return { fill: Math.max(0, score) / bestBefore, mark: 1, left: `최고 ${n(bestBefore)}`, right: `${n(bestBefore - score)}점 더!`, isNew: false };
 }
+
+/** Medal steps per mini-game (bronze · silver · gold · diamond). Race and defense have their own results. */
+export const MEDAL_NAMES = ['동', '은', '금', '다이아'] as const;
+export const MEDAL_TIERS: Record<string, readonly [number, number, number, number]> = {
+  math: [500, 1500, 3000, 5000],
+  word: [500, 1500, 3000, 5000],
+  quiz: [400, 1200, 2400, 4000],
+  memory: [600, 1200, 2000, 2800],
+};
+export type MedalNode = { name: string; at: number; pos: number; on: boolean };
+export type MedalTrack = { nodes: MedalNode[]; fill: number; tier: number; fresh: string | null; next: string | null; toNext: number };
+
+/** Highest medal index the score has reached, -1 below bronze. */
+export function medalTier(game: string, score: number): number {
+  const tiers = MEDAL_TIERS[game];
+  if (!tiers) return -1;
+  let t = -1;
+  tiers.forEach((at, i) => { if (score >= at) t = i; });
+  return t;
+}
+
+/** Track along the medal steps: nodes placed by score, the step newly passed this round, and the next one. */
+export function medalTrack(game: string, score: number, bestBefore: number): MedalTrack | null {
+  const tiers = MEDAL_TIERS[game];
+  if (!tiers) return null;
+  const top = tiers[tiers.length - 1];
+  const tier = medalTier(game, score), before = medalTier(game, bestBefore);
+  const nodes = tiers.map((at, i) => ({ name: MEDAL_NAMES[i], at, pos: at / top, on: i <= tier }));
+  const next = tier + 1 < tiers.length ? MEDAL_NAMES[tier + 1] : null;
+  return { nodes, fill: Math.max(0, Math.min(1, score / top)), tier, fresh: tier > before ? MEDAL_NAMES[tier] : null, next, toNext: next ? tiers[tier + 1] - score : 0 };
+}
+
+/** Nothing answered or flipped: the result shows how to play instead of empty numbers. */
+export function isEmptyRound(score: number, total: number): boolean {
+  return total <= 0 && score <= 0;
+}
+
+/** Memory stars count pairs found: 2 · 4 · 6 pairs → ★ · ★★ · ★★★. */
+export const PAIR_STARS = [2, 4, 6] as const;
+export function pairStars(pairs: number): 0 | 1 | 2 | 3 {
+  return PAIR_STARS.filter(n => pairs >= n).length as 0 | 1 | 2 | 3;
+}
+
+export type ResultGoal = { title: string; sub: string };
+export type ResultPlan = {
+  empty: boolean; stars: 0 | 1 | 2 | 3; banner: { text: string; tone: ResultTone };
+  headline: string | null; goal: ResultGoal | null; primary: string;
+};
+
+/**
+ * What the mini-game result stage leads with. Records keep their ribbon; memory names the pairs found;
+ * an empty round says the time is up and points at the first answer; a new medal turns the main button
+ * into the next medal's challenge.
+ */
+export function resultPlan(game: string, score: number, correct: number, total: number, bestBefore: number): ResultPlan {
+  const n = (v: number) => v.toLocaleString('ko-KR');
+  const memory = game === 'memory';
+  const empty = isEmptyRound(score, total);
+  const stars = memory ? pairStars(correct) : resultStars(correct, total);
+  const track = medalTrack(game, score, bestBefore);
+  if (empty) return {
+    empty, stars: 0, banner: { text: '시간 끝!', tone: 'try' },
+    headline: memory ? '첫 짝꿍을 찾아요' : '첫 정답을 맞혀요',
+    goal: bestBefore > 0 ? { title: memory ? '한 쌍부터 시작!' : '한 문제부터 시작!', sub: `최고 ${n(bestBefore)}` } : { title: memory ? '1쌍 = 첫 기록' : '1문제 = 첫 기록', sub: '' },
+    primary: '시작!',
+  };
+  let banner = resultBanner(score, bestBefore, stars, total);
+  if (memory && banner.tone !== 'record') banner = { text: `짝꿍 ${correct}쌍!`, tone: stars >= 2 ? 'good' : 'try' };
+  let goal: ResultGoal | null = null;
+  if (memory && stars < 3) {
+    const need = PAIR_STARS[stars as 0 | 1 | 2];
+    const toBest = ` · ${n(bestBefore - score + 1)}점 더!`;
+    goal = { title: `${need}쌍이면 ${'★'.repeat(stars + 1)}`, sub: bestBefore > 0 && score <= bestBefore ? `최고 ${n(bestBefore)}${toBest}` : '' };
+  }
+  const primary = track?.fresh && track.next ? `${track.next} 도전!` : '다시!';
+  return { empty, stars, banner, headline: null, goal, primary };
+}

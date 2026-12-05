@@ -95,6 +95,6 @@ export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExi
       tip={playPauseTip(id, s.score, bestBefore, s.combo, s.matched.length)}
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }, ...(id === 'quiz' ? [{ icon: TOPICS, label: '주제', aria: '다른 주제 고르기', onClick: onChangeTopic }] : [])]}
       right={[{ icon: <Icon name={sound ? 'sound' : 'muted'} size={22}/>, label: '소리', aria: sound ? '효과음 끄기' : '효과음 켜기', onClick: onToggleSound, pressed: sound }]}/> : null}
-    {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={onReplay} onExit={onExit} onChangeTopic={onChangeTopic}/> : null}
+    {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={onReplay} onExit={onExit} onChangeTopic={onChangeTopic} pairs={id === 'memory' ? s.matched.map(p => ({ en: cards.find(c => c.id === p * 2)?.label ?? '', ko: cards.find(c => c.id === p * 2 + 1)?.label ?? '' })) : undefined}/> : null}
   </main>;
 }

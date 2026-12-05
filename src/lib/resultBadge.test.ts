@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordGauge, resultBanner, resultStars } from './resultBadge.ts';
+import { isEmptyRound, medalTier, medalTrack, pairStars, recordGauge, resultBanner, resultPlan, resultStars } from './resultBadge.ts';
 
 test('stars follow accuracy thirds', () => {
   assert.equal(resultStars(0, 0), 0);
@@ -30,4 +30,46 @@ test('gauge toward previous best', () => {
   assert.deepEqual(recordGauge(0, 0), { fill: 0, mark: null, left: '첫 기록에 도전', right: '', isNew: false });
   assert.equal(recordGauge(50, 0).isNew, true);
   assert.equal(recordGauge(980, 980).right, '최고와 같아요');
+});
+
+test('medal track: steps, fresh medal and next', () => {
+  const t = medalTrack('math', 3293, 1240)!;
+  assert.equal(t.tier, 2);
+  assert.equal(t.fresh, '금');
+  assert.equal(t.next, '다이아');
+  assert.equal(t.toNext, 1707);
+  assert.deepEqual(t.nodes.map(x => x.on), [true, true, true, false]);
+  assert.equal(medalTrack('math', 3100, 3050)!.fresh, null);
+  assert.equal(medalTrack('memory', 0, 0)!.tier, -1);
+  assert.equal(medalTrack('math', 6000, 0)!.next, null);
+  assert.equal(medalTrack('race', 900, 0), null);
+  assert.equal(medalTier('quiz', 1200), 1);
+});
+
+test('pair stars and empty rounds', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(pairStars), [0, 0, 1, 1, 2, 2, 3]);
+  assert.equal(isEmptyRound(0, 0), true);
+  assert.equal(isEmptyRound(0, 3), false);
+});
+
+test('result plan: memory names pairs, empty round guides, new medal challenges the next', () => {
+  const m = resultPlan('memory', 660, 2, 7, 900);
+  assert.deepEqual(m.banner, { text: '짝꿍 2쌍!', tone: 'try' });
+  assert.equal(m.stars, 1);
+  assert.deepEqual(m.goal, { title: '4쌍이면 ★★', sub: '최고 900 · 241점 더!' });
+  assert.equal(m.primary, '다시!');
+  const e = resultPlan('memory', 0, 0, 0, 900);
+  assert.equal(e.empty, true);
+  assert.deepEqual(e.banner, { text: '시간 끝!', tone: 'try' });
+  assert.equal(e.headline, '첫 짝꿍을 찾아요');
+  assert.deepEqual(e.goal, { title: '한 쌍부터 시작!', sub: '최고 900' });
+  assert.equal(e.primary, '시작!');
+  assert.deepEqual(resultPlan('math', 0, 0, 0, 0).goal, { title: '1문제 = 첫 기록', sub: '' });
+  const r = resultPlan('math', 3293, 9, 9, 1240);
+  assert.deepEqual(r.banner, { text: '최고 기록!', tone: 'record' });
+  assert.equal(r.primary, '다이아 도전!');
+  assert.equal(r.goal, null);
+  assert.equal(resultPlan('memory', 2500, 6, 8, 0).goal, null);
+  // a memory record drops the old best from the goal
+  assert.deepEqual(resultPlan('memory', 1080, 3, 5, 900).goal, { title: '4쌍이면 ★★', sub: '' });
 });
