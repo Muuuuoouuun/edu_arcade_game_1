@@ -229,3 +229,31 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .lr-squad-t+p{margin-left:0}
 @media(max-height:540px){.lr-stars span{font-size:20px}.lr-stars span:nth-child(2){font-size:26px}.lr-record{margin-top:16px}.lr-tok{width:32px;height:32px}.lr-tok .def-sprite{width:26px!important;height:30px!important}.lr-squad p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.lr-rays:before{animation:none}}
+
+/* Design loop 64 — prep v2: suggested army, troop pips, grey 3D start, desktop command tray */
+.legion-game .legion-primary-actions{flex-direction:row;align-items:center;gap:10px}
+.legion-game .legion-suggest{position:relative;display:grid;place-items:center;flex:none;width:52px;height:52px;min-height:0;padding:0;border-radius:15px;background:linear-gradient(#6a4fe0,#3b2690);border:2px solid #b9a1ff;box-shadow:0 5px 0 #1e1260;color:#fff;font-size:22px;line-height:1}
+.legion-game .legion-suggest small{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:10px;font-weight:800;color:#e9ddff;white-space:nowrap}
+.legion-game .legion-suggest[aria-pressed=true]{box-shadow:0 5px 0 #1e1260,0 0 0 4px #ffd87766,0 0 16px #ffd877}
+.legion-game .legion-suggest:active{transform:translateY(3px);box-shadow:0 2px 0 #1e1260}
+.legion-game .legion-start:not([data-ready]){flex-direction:column;gap:0;line-height:1.05;background:linear-gradient(#5d6f6a,#3e4f4a);color:#c9d9d3;border:2px solid #ffffff22;box-shadow:0 5px 0 #1c2a27}
+.legion-game .legion-start .legion-start-left{font-size:12px;font-weight:800;color:#a9bdb6}
+.legion-game .legion-start{white-space:nowrap}
+.legion-funds .legion-pips{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:100%;margin-top:3px}
+.legion-funds .legion-pips>b{height:6px;border-radius:2px;background:#ffffff22}
+.legion-funds .legion-pips>b[data-on]{background:#7ff3e1;box-shadow:0 0 4px #7ff3e199}
+.legion-funds .legion-pips>b[data-ghost]{background:repeating-linear-gradient(45deg,#ffd877cc 0 2px,#ffd87744 2px 4px)}
+.legion-funds .legion-spend{text-decoration:none;font-size:12px;font-weight:800;color:#ff9a7a}
+.legion-game .legion-pad[data-ghost]{border-color:#ffd877;background:radial-gradient(#ffd87733,#ffd87708 70%);box-shadow:0 0 14px #ffd87788}
+.legion-game .legion-ghost{position:absolute;left:50%;bottom:22%;width:82%;height:130%;transform:translateX(-50%);opacity:.72;filter:drop-shadow(0 0 5px #ffd877) saturate(.7);pointer-events:none}
+.legion-game .legion-ghost svg{width:100%;height:100%}
+@media(min-width:900px) and (min-height:601px){
+  .legion-game .legion-command{width:min(100%,1060px);margin:6px auto 0;padding:14px 18px 12px;border:3px solid #d9a441;border-bottom-width:0;border-radius:22px 22px 0 0;background:linear-gradient(#3a2a1c,#22180f);box-shadow:inset 0 3px 0 #ffffff1f,0 -6px 20px #0006}
+  .legion-game .legion-cards .lc{width:128px;height:82px;min-height:82px}
+  .legion-funds{min-width:150px;padding:8px 12px}
+  .legion-funds b{font-size:18px}
+  .legion-funds .legion-pips>b{height:9px}
+  .legion-game .legion-suggest{width:60px;height:60px;font-size:26px}
+  .legion-game .legion-start{min-width:150px}
+}
+@media(orientation:landscape) and (max-height:600px){.legion-game .legion-suggest{width:48px;height:48px}.legion-game .legion-suggest small{display:none}}

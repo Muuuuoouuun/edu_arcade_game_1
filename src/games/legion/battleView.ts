@@ -1,4 +1,5 @@
 import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY } from './data.ts';
+import { actLegion } from './engine.ts';
 import { cardBlock, laneForecast, legionStatus, unitRow } from './status.ts';
 import type { LegionState, MonsterKind, Point, Soldier, UnitKind } from './types.ts';
 import { share, type GateInfo } from '../../components/gateView.ts';
@@ -95,4 +96,35 @@ export function legionGate(s: LegionState, villageMax = 20): GateInfo {
     { icon: 'heart', text: String(s.hp), fill: share(s.hp, villageMax) },
     { icon: 'coin', text: String(s.coins) },
   ] };
+}
+
+export type SuggestedSquad = { pad: number; kind: UnitKind };
+export type Suggestion = { squads: SuggestedSquad[]; cost: number; troops: number };
+
+/**
+ * One-tap starting army for the prep screen (design loop 63): every empty front pad gets shields,
+ * then the empty back pads, most dangerous lane of the coming raid first, get archers and the last
+ * one a mage. Each squad is tried with the real deploy rule, so the plan never spends gold or troops
+ * the player does not have. Pads map to lanes by index (pad i sits on lane i % lanes).
+ */
+export function suggestPlacement(s: LegionState, pads: { point: Point; row: 'front' | 'back' }[]): Suggestion {
+  const empty: Suggestion = { squads: [], cost: 0, troops: 0 };
+  if (s.phase !== 'prep' && s.phase !== 'intermission') return empty;
+  const forecast = laneForecast(Math.min(WAVE_COUNT, s.wave + 1));
+  const danger = (pad: number) => forecast[pad % Math.max(1, forecast.length)]?.hp ?? 0;
+  const order = (row: 'front' | 'back') => pads.map((p, i) => ({ p, i })).filter(x => x.p.row === row && !padFilled(s.units, x.p.point))
+    .sort((a, b) => danger(b.i) - danger(a.i) || a.i - b.i);
+  const plan: { pad: number; kinds: UnitKind[] }[] = [
+    ...order('front').map(x => ({ pad: x.i, kinds: ['shield'] as UnitKind[] })),
+    ...order('back').map((x, n, all) => ({ pad: x.i, kinds: (n === all.length - 1 && all.length > 1 ? ['mage', 'archer'] : ['archer', 'mage']) as UnitKind[] })),
+  ];
+  let state = s;
+  const squads: SuggestedSquad[] = [];
+  for (const { pad, kinds } of plan) {
+    for (const kind of kinds) {
+      const next = actLegion(state, { type: 'deploy', kind, point: pads[pad].point });
+      if (next !== state) { state = next; squads.push({ pad, kind }); break; }
+    }
+  }
+  return { squads, cost: s.coins - state.coins, troops: state.units.length - s.units.length };
 }

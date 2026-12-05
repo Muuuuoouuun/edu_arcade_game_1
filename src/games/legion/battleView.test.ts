@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { clearedBanner, laneLeft, legionWaveNodes, padFilled, reinforceHint } from './battleView.ts';
+import { clearedBanner, laneLeft, legionWaveNodes, padFilled, reinforceHint, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -82,4 +82,32 @@ test('legion gate: raid nodes, village bar and coins; only a running raid is pau
   assert.equal(g.paused, true); assert.equal(g.chips[1].fill, 0.75);
   assert.deepEqual(g.chips[0].nodes, ['on', 'next', 'next', 'next']);
   assert.equal(legionGate({ ...s, wave: 4, phase: 'won' }).chips[0].text, '습격 4');
+});
+
+const SIX = [
+  { point: { x: 970, y: 300 }, row: 'front' as const }, { point: { x: 970, y: 450 }, row: 'front' as const }, { point: { x: 970, y: 610 }, row: 'front' as const },
+  { point: { x: 1210, y: 300 }, row: 'back' as const }, { point: { x: 1210, y: 450 }, row: 'back' as const }, { point: { x: 1210, y: 610 }, row: 'back' as const },
+];
+
+test('suggested army: shields in front, archers behind the heavy lane first, a mage last, within the starting gold', () => {
+  const s = createLegion();
+  const plan = suggestPlacement(s, SIX);
+  assert.deepEqual(plan.squads.map(q => `${q.pad}:${q.kind}`), ['0:shield', '1:shield', '2:shield', '3:archer', '4:archer', '5:mage']);
+  assert.equal(plan.cost, 600);
+  assert.equal(plan.troops, 17);
+  // applying it with the real deploy action gives the same army
+  let applied = s;
+  for (const q of plan.squads) applied = actLegion(applied, { type: 'deploy', kind: q.kind, point: SIX[q.pad].point });
+  assert.equal(applied.coins, 0);
+  assert.equal(applied.units.length, 17);
+});
+
+test('suggested army skips filled pads, stops at the gold left, and is empty during a raid', () => {
+  let s = actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: SIX[0].point });
+  s = actLegion(s, { type: 'deploy', kind: 'mage', point: SIX[3].point });
+  const plan = suggestPlacement(s, SIX);
+  assert.ok(plan.squads.every(q => q.pad !== 0 && q.pad !== 3));
+  assert.ok(plan.cost <= s.coins);
+  assert.deepEqual(plan.squads.map(q => q.kind), ['shield', 'shield', 'archer', 'archer']);
+  assert.equal(suggestPlacement(actLegion(s, { type: 'start' }), SIX).squads.length, 0);
 });
