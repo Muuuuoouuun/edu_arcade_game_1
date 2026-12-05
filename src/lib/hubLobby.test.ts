@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAILY_GAMES, dailyChallenge, dailyGoal, starTotal } from './hubLobby.ts';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, hubCards, starTotal } from './hubLobby.ts';
 import type { GameStats, RoundRecord } from './storage.ts';
 
 const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
@@ -63,4 +63,27 @@ test('starTotal adds result-stage stars and skips 수비대', () => {
   const t = at(2026, 12, 3);
   assert.equal(starTotal([round('math', 1, t, 10, 10), round('quiz', 1, t, 7, 10), round('word', 1, t, 0, 10), round('defense', 1, t, 10, 10)]), 5);
   assert.equal(starTotal([]), 0);
+});
+
+test('hub cards show the score-step medal, the next step and flag the nearest played medal', () => {
+  const st = empty();
+  st.math = { best: 3293, plays: 2 }; st.word = { best: 1620, plays: 1 }; st.memory = { best: 900, plays: 1 }; st.race = { best: 4200, plays: 3 };
+  const cards = hubCards(st, ['math', 'word', 'memory', 'quiz', 'race', 'defense']);
+  const by = Object.fromEntries(cards.map(c => [c.game, c]));
+  assert.equal(by.math.medal, 'gold'); assert.equal(by.math.step?.next, 'diamond'); assert.equal(by.math.step?.toNext, 1707);
+  assert.equal(by.word.medal, 'silver'); assert.equal(by.word.step?.toNext, 1380);
+  assert.equal(by.memory.medal, 'bronze'); assert.equal(by.memory.step?.next, 'silver'); assert.equal(by.memory.step?.fill, 0.5);
+  assert.deepEqual(cards.filter(c => c.hot).map(c => c.game), ['memory']);
+  // never played: no medal, first step is the goal, never flagged
+  assert.equal(by.quiz.played, false); assert.equal(by.quiz.medal, null); assert.equal(by.quiz.step?.next, 'bronze'); assert.equal(by.quiz.step?.nextAt, 400); assert.equal(by.quiz.hot, false);
+  // games without steps keep only their best
+  assert.equal(by.race.medal, null); assert.equal(by.race.step, null); assert.equal(by.race.maxed, false); assert.equal(by.defense.step, null);
+});
+
+test('hub cards: a new player has no flag, a maxed game has no next step', () => {
+  assert.equal(hubCards(empty(), ['math', 'word']).some(c => c.hot), false);
+  const st = empty(); st.math = { best: 5200, plays: 4 }; st.word = { best: 100, plays: 1 };
+  const [math, word] = hubCards(st, ['math', 'word']);
+  assert.equal(math.medal, 'diamond'); assert.equal(math.step, null); assert.equal(math.maxed, true); assert.equal(math.hot, false);
+  assert.equal(word.medal, null); assert.equal(word.step?.next, 'bronze'); assert.equal(word.step?.toNext, 400); assert.equal(word.hot, true);
 });

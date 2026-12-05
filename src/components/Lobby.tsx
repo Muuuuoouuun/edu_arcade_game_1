@@ -1,12 +1,15 @@
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { dailyChallenge, starTotal } from '../lib/hubLobby';
+import { dailyChallenge, hubCards, starTotal } from '../lib/hubLobby';
+import { MEDAL_LABEL, type Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { Icon } from './Icon';
 import { HubBar, Trophy } from './HubBar';
 
 const CARDS: GameId[] = ['math', 'word', 'memory', 'quiz', 'race', 'defense'];
+const MARK: Record<Medal, string> = { diamond: '◆', gold: '금', silver: '은', bronze: '동' };
+const n = (v: number) => v.toLocaleString('ko-KR');
 
 
 /** Mini-game hub as a game lobby: top bar, today's challenge and a rail of game cards. */
@@ -36,15 +39,22 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
     </section>
     <section className="hub-rail" aria-label="게임 고르기">
       <ul>
-        {CARDS.map(id => {
-          const game = GAME_INFO[id];
-          const played = stats[id].plays > 0;
-          const showBest = id !== 'defense' && played;
-          return <li key={id}><button className={`hub-card hub-c-${game.color}`} onClick={() => onPlay(id)} aria-label={`${game.title}${showBest ? `, 최고 ${stats[id].best.toLocaleString('ko-KR')}점` : !played ? ', 새 게임' : ''}`}>
-            {showBest ? <span className="hub-best" aria-hidden="true"><Trophy/>{stats[id].best.toLocaleString('ko-KR')}</span> : null}
-            {!played ? <span className="hub-new" aria-hidden="true">NEW</span> : null}
+        {hubCards(stats, CARDS).map(c => {
+          const id = c.game, game = GAME_INFO[id], st = c.step;
+          const label = !c.played ? `${game.title}, 새 게임${st ? `, ${MEDAL_LABEL[st.next]} ${n(st.nextAt)}점 도전` : ''}`
+            : `${game.title}, 최고 ${n(c.best)}점${c.medal ? `, ${MEDAL_LABEL[c.medal]} 메달` : ''}${st ? `, ${MEDAL_LABEL[st.next]}까지 ${n(st.toNext)}점` : c.maxed ? ', 최고 단계' : ''}${c.hot ? ', 가장 가까운 메달' : ''}`;
+          return <li key={id}><button className={`hub-card hub-c-${game.color}${c.hot ? ' is-hot' : ''}${st || c.maxed ? ' has-step' : ''}`} onClick={() => onPlay(id)} aria-label={label}>
+            {c.played && id !== 'defense' ? c.medal || st ? <span className="hub-medal" aria-hidden="true"><i className={c.medal ? `tr-medal tr-${c.medal}` : 'tr-medal tr-none'}>{c.medal ? MARK[c.medal] : '?'}</i><b>{n(c.best)}</b></span>
+              : <span className="hub-best" aria-hidden="true"><Trophy/>{n(c.best)}</span> : null}
+            {!c.played ? <span className="hub-new" aria-hidden="true">NEW</span> : null}
+            {c.hot && st ? <span className="hub-hot" aria-hidden="true">▶ {n(st.toNext)} 더!</span> : null}
             <Art kind={game.art} className="hub-card-art"/>
-            <span className="hub-plate" aria-hidden="true">{game.title}</span>
+            <span className={`hub-plate${!c.played && st ? ' is-goal' : ''}`} aria-hidden="true">
+              <b>{game.title}</b>
+              {!c.played && st ? <small>▶ {MEDAL_LABEL[st.next]} {n(st.nextAt)} 도전</small>
+                : st ? <span className="hub-step"><i className="hub-step-bar"><i style={{ width: `${st.fill * 100}%` }}/></i><i className={`tr-medal tr-${st.next}`}>{MARK[st.next]}</i><small>{n(st.toNext)} 더</small></span>
+                : c.maxed ? <small className="hub-max">최고 단계!</small> : null}
+            </span>
           </button></li>;
         })}
         <li><a className="hub-card hub-c-forest hub-card-proto" href="prototype/3d_game.html" aria-label="3D 카드 수비대, 실험 중인 게임">

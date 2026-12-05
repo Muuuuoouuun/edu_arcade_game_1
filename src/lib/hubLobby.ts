@@ -1,6 +1,7 @@
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from './storage';
 import { resultStars } from './resultBadge.ts';
+import { nearestMedal, plaqueStep, type Medal } from './trophyRoom.ts';
 
 /** Games the hub's daily challenge rotates through. 수비대 keeps its own campaign loop. */
 export const DAILY_GAMES: GameId[] = ['math', 'word', 'memory', 'quiz', 'race'];
@@ -56,4 +57,34 @@ export function dailyChallenge(now: number, stats: GameStats, rounds: RoundRecor
 /** Stars across every recorded round (same rule as the result stage). 수비대 rounds have no stars. */
 export function starTotal(rounds: RoundRecord[]): number {
   return rounds.reduce((sum, r) => sum + (r.game === 'defense' ? 0 : resultStars(r.correct, r.total)), 0);
+}
+
+export type HubCard = {
+  game: GameId;
+  played: boolean;
+  best: number;
+  /** Score-step medal of the best score (결과 · 내 기록과 같은 뜻); null below bronze or for games without steps. */
+  medal: Medal | null;
+  /** Next step to reach, how many points away and how far along (0–1); null for games without steps or when every step is done. */
+  step: { next: Medal; toNext: number; nextAt: number; fill: number } | null;
+  /** Every step done (다이아). */
+  maxed: boolean;
+  /** The played game closest (by share of its step) to its next medal — gets the hub's ‘▶ n 더!’ flag. */
+  hot: boolean;
+};
+
+/** Hub game cards (design loop 70): medal, next-step plaque and the nearest-medal flag, from saved best scores only. */
+export function hubCards(stats: GameStats, games: GameId[]): HubCard[] {
+  const played = games.filter(g => stats[g].plays > 0);
+  const near = nearestMedal(stats, played);
+  return games.map(game => {
+    const st = stats[game], p = plaqueStep(game, st.best);
+    return {
+      game, played: st.plays > 0, best: st.best,
+      medal: p?.medal ?? null,
+      step: p && p.next ? { next: p.next, toNext: p.toNext, nextAt: p.nextAt, fill: p.fill } : null,
+      maxed: !!p && !p.next,
+      hot: near?.game === game,
+    };
+  });
 }
