@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone } from './playHud.ts';
 
 test('time dial: whole seconds left, ring fill, red under ten seconds, clamped', () => {
   assert.deepEqual(timeDial(60_000), { sec: 60, fill: 1, low: false });
@@ -87,4 +87,13 @@ test('countdown brief: goal chips, rule line and start word per game', async () 
   assert.equal(memoryPeek('memory', 'countdown'), true);
   assert.equal(memoryPeek('memory', 'playing'), false);
   assert.equal(memoryPeek('math', 'countdown'), false);
+});
+
+test('word catch: four choices get four different bubble tones, and the chip counts questions from 1', () => {
+  assert.deepEqual([0, 1, 2, 3].map(wordTone), ['pink', 'gold', 'sky', 'leaf']);
+  assert.equal(new Set([0, 1, 2, 3].map(wordTone)).size, 4);
+  assert.equal(wordTone(5), 'gold'); assert.equal(wordTone(-1), 'leaf');
+  assert.equal(wordChip(0), '뜻 → 영어 · 1번째');
+  assert.equal(wordChip(2), '뜻 → 영어 · 3번째');
+  assert.equal(wordChip(-3), '뜻 → 영어 · 1번째');
 });

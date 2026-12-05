@@ -131,3 +131,10 @@ export const MEMORY_PEEK = true;
 export function memoryPeek(game: string, phase: string): boolean {
   return MEMORY_PEEK && game === 'memory' && phase === 'countdown';
 }
+
+/** Word catch v2 (design loop 74): each choice gets its own bubble colour by position, so the four never look alike. */
+export const WORD_TONES = ['pink', 'gold', 'sky', 'leaf'] as const;
+export type WordTone = typeof WORD_TONES[number];
+export function wordTone(index: number): WordTone { return WORD_TONES[((index % 4) + 4) % 4]; }
+/** The question card's chip: what to do and which question this is (1-based). */
+export function wordChip(index: number): string { return `뜻 → 영어 · ${Math.max(0, Math.floor(index)) + 1}번째`; }
