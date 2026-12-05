@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion, retryOpening, stepLegion } from './engine.ts';
-import { legionResult } from './result.ts';
+import { legionResult, legionStars } from './result.ts';
 import type { LegionState, UnitKind } from './types.ts';
 
 const deploy = (s: LegionState, kind: UnitKind, x = 1050, y = 450) => actLegion(s, { type: 'deploy', kind, point: { x, y } });
@@ -54,4 +54,40 @@ test('legionResult: wave marks, record gap and hint order', () => {
   assert.equal(won.newRecord, true);
   assert.equal(won.overBest, 245);
   assert.match(won.hint, /한 마리도/);
+});
+
+test('legionResult v2: record defeat, primary button, squad strip, lane callout and win stars', () => {
+  const shields = { coins: 20, units: [1, 2, 3, 4].map(i => ({ kind: 'shield' as const, x: i, y: i })) };
+  const record = legionResult({ phase: 'lost', wave: 4, kills: 217, breaches: [17, 0, 13], opening: shields }, 37);
+  assert.equal(record.tone, 'record');
+  assert.equal(record.title, '신기록!');
+  assert.equal(record.subtitle, '제4 습격까지 버텼어요');
+  assert.equal(record.hintKind, 'squad');
+  assert.equal(record.need, 'archer');
+  assert.equal(record.primary, 'reset', 'a line-up problem leads with a new line-up');
+  assert.deepEqual(record.squad, [{ kind: 'shield', n: 2 }], 'four shield soldiers are two 3-man squads');
+  assert.equal(record.laneCall, '위 길로 17마리!');
+  assert.equal(record.stars, 0);
+  const first = legionResult({ phase: 'lost', wave: 1, kills: 12, breaches: [0, 0, 20], opening: shields }, 0);
+  assert.equal(first.tone, 'lost', 'beating an empty record is not a record defeat');
+  assert.equal(first.subtitle, '제1 습격에서 무너졌어요');
+  const mixed = { coins: 40, units: [{ kind: 'shield' as const, x: 1, y: 1 }, { kind: 'archer' as const, x: 2, y: 2 }, { kind: 'shield' as const, x: 3, y: 3 }] };
+  const lane = legionResult({ phase: 'lost', wave: 1, kills: 18, breaches: [7, 0, 13], opening: mixed }, 37);
+  assert.equal(lane.hintKind, 'lane');
+  assert.equal(lane.primary, 'retry');
+  assert.equal(lane.need, null);
+  assert.equal(lane.say, '아래 길에 전열!');
+  assert.deepEqual(lane.squad, [{ kind: 'shield', n: 1 }, { kind: 'archer', n: 1 }]);
+  assert.equal(legionResult({ phase: 'lost', wave: 1, kills: 0, breaches: [20, 0, 0], opening: undefined }, 37).primary, 'reset', 'nothing to retry');
+  const won = legionResult({ phase: 'won', wave: 4, kills: 264, breaches: [4, 0, 2], opening: mixed, hp: 14 }, 300);
+  assert.equal(won.tone, 'won');
+  assert.equal(won.stars, 2);
+  assert.equal(won.primary, 'retry');
+  assert.equal(won.laneCall, '위 길을 막으면 ★3');
+  assert.equal(won.say, '★3은 마을 18 이상');
+  const perfect = legionResult({ phase: 'won', wave: 4, kills: 300, breaches: [0, 0, 0], opening: mixed, hp: 20 }, 37);
+  assert.equal(perfect.stars, 3);
+  assert.equal(perfect.laneCall, null);
+  assert.equal(perfect.say, '한 마리도 안 놓쳤어요!');
+  assert.deepEqual([legionStars(true, 18), legionStars(true, 17), legionStars(true, 10), legionStars(true, 9), legionStars(false, 20)], [3, 2, 2, 1, 0]);
 });

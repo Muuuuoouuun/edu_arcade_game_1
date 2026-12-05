@@ -202,32 +202,45 @@ const LANE_PATHS=LANES.map(lane=>lane.map(p=>`${(p.x/WORLD.width*100).toFixed(1)
 function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onReset,onExit,reduced}:{state:LegionState;prevBest:number;saveFailed:boolean;exitLabel:string;onRetrySame:()=>void;onReset:()=>void;onExit:()=>void;reduced:boolean}){
   const r=legionResult(state,prevBest),kills=useCountUp(state.kills,reduced);
   const ratio=r.newRecord?1:Math.min(1,state.kills/Math.max(1,prevBest));
-  return <Dialog title={r.won?'군단 방어 승리':'군단 방어 패배'} className={`legion-result ${r.won?'is-won':'is-lost'}`}>
+  const flagAt=r.newRecord?Math.min(.9,prevBest/Math.max(1,state.kills)):1;
+  const hot=r.hotLane===null?null:LANES[r.hotLane][1];
+  const crestMark=r.tone==='won'?<path d="m21 36 8 8 15-17" className="lr-crest-mark"/>:r.tone==='record'?<path d="M32 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" className="lr-crest-star"/>:<path d="m22 24 20 22M42 24 22 46" className="lr-crest-mark"/>;
+  const retryBtn=(main:boolean)=><button key="retry" className={`lr-btn ${main?'lr-btn-main':'lr-btn-sub'}`} onClick={onRetrySame} aria-label={r.won?'같은 배치로 한 번 더':'같은 배치로 재도전'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 7"/><path d="M20 3v6h-6"/></svg><span>{r.won?'한 번 더':'재도전'}</span></button>;
+  const resetBtn=(main:boolean)=><button key="reset" className={`lr-btn ${main?'lr-btn-main':'lr-btn-sub'}`} onClick={onReset} aria-label="다른 조합으로 새로 배치"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/></svg><span>새 편성</span></button>;
+  const lead=r.primary==='reset'||!r.canRetrySame;
+  return <Dialog title={r.won?'군단 방어 승리':r.tone==='record'?'군단 방어 패배, 격퇴 신기록':'군단 방어 패배'} className={`legion-result is-${r.tone==='won'?'won':'lost'} tone-${r.tone}`}>
+    {r.tone!=='lost'?<div className="lr-rays" aria-hidden="true"/>:null}
     <header className="lr-banner">
-      <div className="lr-crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M32 3 59 13v22c0 17-12 29-27 34C17 64 5 52 5 35V13z" className="lr-crest-shield"/><path d="M32 10 52 17v18c0 12-8 21-20 25-12-4-20-13-20-25V17z" className="lr-crest-inner"/>{r.won?<path d="m21 36 8 8 15-17" className="lr-crest-mark"/>:<><path d="m22 24 20 22M42 24 22 46" className="lr-crest-mark"/></>}</svg></div>
-      <div className="lr-ribbon"><h2>{r.won?'승리':'패배'}</h2><p>{r.won?'4번의 습격을 모두 막았어요':`제${r.fellAt} 습격에서 무너졌어요`}</p></div>
+      <div className="lr-crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M32 3 59 13v22c0 17-12 29-27 34C17 64 5 52 5 35V13z" className="lr-crest-shield"/><path d="M32 10 52 17v18c0 12-8 21-20 25-12-4-20-13-20-25V17z" className="lr-crest-inner"/>{crestMark}</svg></div>
+      <div className="lr-ribbon"><h2>{r.title}</h2><p>{r.subtitle}</p></div>
       <ol className="lr-waves" aria-label={r.won?'습격 4번 모두 방어':`습격 ${r.fellAt}번째에서 실패`}>{r.waves.map((w,i)=><li key={i} data-mark={w}><span>{w==='cleared'?'✓':w==='fell'?'✕':i+1}</span></li>)}</ol>
     </header>
     <section className="lr-body">
       <div className="lr-score">
+        {r.stars?<p className="lr-stars" aria-label={`별 ${r.stars}개`}>{[1,2,3].map(n=><span key={n} data-on={n<=r.stars||undefined} aria-hidden="true">★</span>)}</p>:null}
         <span className="lr-label">격퇴</span>
         <strong className="lr-kills">{kills}</strong>
-        {r.newRecord&&prevBest>0?<span className="lr-stamp">NEW RECORD</span>:null}
-        <div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/></div><span>{r.newRecord?(prevBest>0?<>최고 {prevBest} <b>+{r.overBest}</b></>:<b>첫 기록!</b>):<>최고 {prevBest}까지 <b>{r.toBest}</b></>}</span></div>
+        {r.newRecord&&prevBest>0?<span className="lr-stamp">{state.kills>=prevBest*1.5?`BEST ×${(state.kills/prevBest).toFixed(1)}`:'NEW RECORD'}</span>:null}
+        <div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/>{prevBest>0?<em className="lr-flag" style={{left:`${Math.round(flagAt*100)}%`}}>{r.newRecord?'이전':'최고'} {prevBest}</em>:null}</div><span>{r.newRecord?(prevBest>0?<>신기록 <b>+{r.overBest}</b></>:<b>첫 기록!</b>):<><b>{r.toBest}</b>마리 더!</>}</span></div>
       </div>
-      <figure className="lr-map" aria-label={`진입로별 돌파: ${r.breaches.map((n,i)=>`${LANE_NAMES[i]} ${n}`).join(', ')}`}>
+      <figure className="lr-map" aria-label={`뚫린 적, 진입로별: ${r.breaches.map((n,i)=>`${LANE_NAMES[i]} ${n}`).join(', ')}`}>
         <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">{LANE_PATHS.map((d,i)=><polyline key={i} points={d} className="lr-lane" data-hot={r.hotLane===i||undefined}/>)}</svg>
-        {r.breaches.map((n,i)=>{const p=LANES[i][1];return <span key={i} className="lr-pin" data-hot={r.hotLane===i||undefined} data-zero={n===0||undefined} style={{left:`${p.x/WORLD.width*100}%`,top:`${p.y/WORLD.height*100}%`}}>{n}</span>;})}
+        {r.breaches.map((n,i)=>{const p=LANES[i][1];return <span key={i} className="lr-pin" data-hot={r.hotLane===i||undefined} data-zero={n===0||undefined} style={{left:`${p.x/WORLD.width*100}%`,top:`${p.y/WORLD.height*100}%`}}>{n===0?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>:n}</span>;})}
         <span className="lr-village" aria-hidden="true" style={{left:`${LANES[1][5].x/WORLD.width*100}%`,top:`${LANES[1][5].y/WORLD.height*100}%`}}/>
-        <figcaption>돌파</figcaption>
+        {hot&&r.laneCall?<span className="lr-call" aria-hidden="true" style={{left:`${hot.x/WORLD.width*100}%`,top:`${hot.y/WORLD.height*100}%`}}>{r.laneCall}</span>:null}
+        <figcaption>뚫린 적</figcaption>
       </figure>
-      <div className="lr-advice"><span className="lr-advisor"><LegionPortrait kind="archer" index={UNIT_DEFS.archer.sprite}/></span><p>{r.won?`마을 체력 ${state.hp}/20 · ${r.hint}`:r.hint}</p></div>
+      <div className="lr-squad" data-kind={r.hintKind}>
+        <span className="lr-squad-t" aria-hidden="true">출전</span>
+        {r.squad.map(u=><span key={u.kind} className="lr-tok" aria-hidden="true"><LegionPortrait kind={u.kind} index={UNIT_DEFS[u.kind].sprite}/><b>×{u.n}</b></span>)}
+        {r.need?<span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.need} index={UNIT_DEFS[r.need].sprite}/></span>:null}
+        <p><span className="lr-sr">{r.won?`마을 체력 ${state.hp}/20. `:''}{r.hint}</span><span aria-hidden="true">{r.say}</span></p>
+      </div>
       {saveFailed?<p className="lr-save" role="status">기록을 저장하지 못했어요</p>:null}
     </section>
     <nav className="lr-actions" aria-label="다음 행동">
       <button className="lr-btn lr-btn-sub" onClick={onExit} aria-label={exitLabel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>나가기</span></button>
-      {r.canRetrySame?<button className="lr-btn lr-btn-main" onClick={onRetrySame} aria-label={r.won?'같은 배치로 한 번 더':'같은 배치로 재도전'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 7"/><path d="M20 3v6h-6"/></svg><span>{r.won?'한 번 더':'재도전'}</span></button>:null}
-      <button className={`lr-btn ${r.canRetrySame?'lr-btn-sub':'lr-btn-main'}`} onClick={onReset} aria-label="다른 조합으로 새로 배치"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/></svg><span>새 편성</span></button>
+      {lead?[resetBtn(true),r.canRetrySame?retryBtn(false):null]:[retryBtn(true),resetBtn(false)]}
     </nav>
   </Dialog>;
 }
