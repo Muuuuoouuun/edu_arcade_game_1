@@ -1,20 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gameMedal, recentTrend, recordTickets, trophySummary } from './trophyRoom.ts';
+import { gameMedal, nearestMedal, plaqueStep, recentTrend, recordTickets, stepMedal, trophySummary } from './trophyRoom.ts';
 import { starTotal } from './hubLobby.ts';
 import type { RoundRecord } from './storage.ts';
 
 const r = (game: RoundRecord['game'], score: number, correct: number, day: number, combo = 2, total = 9): RoundRecord => ({ game, score, correct, total, combo, date: new Date(Date.UTC(2026, 10, day, 12)).toISOString() });
 
-test('the medal follows the best-scoring round, not the latest', () => {
-  const rounds = [r('math', 900, 9, 1), r('math', 400, 3, 2), r('word', 300, 3, 3), r('quiz', 0, 0, 4), r('defense', 5000, 9, 5)];
-  assert.equal(gameMedal(rounds, 'math'), 'gold');
-  assert.equal(gameMedal(rounds, 'word'), 'bronze');
+test('the medal is the score step of the best round, the same steps the result stage shows', () => {
+  const rounds = [r('math', 1600, 9, 1), r('math', 400, 3, 2), r('word', 300, 3, 3), r('quiz', 0, 0, 4), r('defense', 5000, 9, 5)];
+  assert.equal(gameMedal(rounds, 'math'), 'silver');
+  assert.equal(gameMedal(rounds, 'word'), null);
   assert.equal(gameMedal(rounds, 'quiz'), null);
-  assert.equal(gameMedal(rounds, 'memory'), null);
   assert.equal(gameMedal(rounds, 'defense'), null);
-  // equal best scores: the round with more stars wins
-  assert.equal(gameMedal([r('race', 500, 3, 1), r('race', 500, 6, 2)], 'race'), 'silver');
+  assert.equal(gameMedal([r('race', 9000, 6, 2)], 'race'), null);
+  assert.deepEqual([499, 500, 1500, 3000, 5000].map(n => stepMedal('math', n)), [null, 'bronze', 'silver', 'gold', 'diamond']);
+  assert.equal(stepMedal('memory', 900), 'bronze');
+});
+
+test('plaque: next step, points to go and progress inside the step', () => {
+  assert.deepEqual(plaqueStep('math', 3293), { medal: 'gold', next: 'diamond', nextAt: 5000, toNext: 1707, fill: 293 / 2000 });
+  assert.deepEqual(plaqueStep('quiz', 0), { medal: null, next: 'bronze', nextAt: 400, toNext: 400, fill: 0 });
+  assert.deepEqual(plaqueStep('math', 5210), { medal: 'diamond', next: null, nextAt: 0, toNext: 0, fill: 1 });
+  assert.equal(plaqueStep('race', 900), null);
+});
+
+test('nearest medal: smallest share of its step left, played games first, none when all done', () => {
+  const games = ['math', 'word', 'memory', 'quiz', 'race'] as const;
+  const stats = { math: { best: 3293, plays: 6 }, word: { best: 1620, plays: 4 }, memory: { best: 900, plays: 2 }, quiz: { best: 0, plays: 0 }, race: { best: 9000, plays: 1 } };
+  assert.deepEqual(nearestMedal(stats, [...games]), { game: 'memory', next: 'silver', toNext: 300 });
+  const fresh = { math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 } };
+  assert.deepEqual(nearestMedal(fresh, ['math', 'word']), { game: 'math', next: 'bronze', toNext: 500 });
+  assert.equal(nearestMedal({ math: { best: 6000, plays: 1 } }, ['math', 'race']), null);
 });
 
 test('recentTrend keeps the last five in time order, scaled to their top', () => {
@@ -34,6 +50,8 @@ test('summary matches the hub star total and counts medals per game', () => {
   const rounds = [r('math', 900, 9, 1, 7), r('word', 300, 3, 2), r('memory', 800, 6, 3, 4), r('defense', 10, 9, 4, 30)];
   const s = trophySummary(rounds);
   assert.equal(s.stars, starTotal(rounds));
-  assert.deepEqual(s, { stars: 6, plays: 3, bestCombo: 7, games: 3, medals: { gold: 1, silver: 1, bronze: 1 } });
-  assert.deepEqual(trophySummary([]), { stars: 0, plays: 0, bestCombo: 0, games: 0, medals: { gold: 0, silver: 0, bronze: 0 } });
+  assert.deepEqual(s, { stars: 6, plays: 3, bestCombo: 7, games: 3, medals: { bronze: 2, silver: 0, gold: 0, diamond: 0 } });
+  assert.deepEqual(trophySummary([]), { stars: 0, plays: 0, bestCombo: 0, games: 0, medals: { bronze: 0, silver: 0, gold: 0, diamond: 0 } });
+  // saved bests win over the (capped) round list
+  assert.deepEqual(trophySummary(rounds, { math: { best: 3293 }, word: { best: 1620 }, memory: { best: 900 }, defense: { best: 99999 } }).medals, { bronze: 1, silver: 1, gold: 1, diamond: 0 });
 });

@@ -700,3 +700,45 @@ main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all
   .result-stage .rs-go{max-width:250px;font-size:24px;gap:6px}
   .result-stage .rs-go svg{width:24px;height:24px}
 }
+
+/* Design loop 66 — 내 기록: score-step medals (same as the result stage), next-step plaques, nearest medal */
+.tr-diamond{background:linear-gradient(#b8f3ff,#3fb6e0);color:#0e5470}
+.tr-gold{background:linear-gradient(#ffe27a,#e0a20e);color:#7a4a00}.tr-silver{background:linear-gradient(#f3f6fb,#9aa6b8);color:#4a5568}.tr-bronze{background:linear-gradient(#e7a46a,#b86a2e);color:#fff}
+.tr-none{background:#ffffffaa;border:2px dashed #b7a6f0;color:#8a78d0;box-shadow:none}
+.tr-medals li{margin-right:2px;gap:4px}
+.tr-medals .tr-medal{width:26px;height:26px;font-size:11px}
+.tr-ped-medal{width:32px;height:32px;font-size:13px}
+.tr-ped .tr-ped-art{height:calc(100% - 128px)}
+.tr-plaque.has-step{flex-direction:column;align-items:stretch;gap:3px;height:40px;bottom:46px;padding:3px 7px 5px}
+.tr-plaque-row{display:flex;align-items:center;gap:3px;min-width:0}
+.tr-plaque-row small{margin-left:auto;font:400 10px var(--round);color:#8a5a00;white-space:nowrap}
+.tr-step-bar{display:block;height:6px;border-radius:3px;background:#ffffff8c;overflow:hidden}
+.tr-step-bar>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7c5ce6,#b48cff)}
+.tr-plaque.is-max{background:linear-gradient(#b8f3ff,#3fb6e0);box-shadow:0 3px 0 #1f7fa6;color:#0e4a62}
+.tr-plaque.is-max .tr-plaque-row small{color:#0e4a62}
+.tr-ped .tr-plaque.is-goal{background:#fff;border:2px dashed #c9b9f5;box-shadow:none;color:#6a4fd6;font-size:13px}
+.tr-near{margin-top:auto;display:flex;align-items:center;gap:8px;width:100%;padding:6px 6px 6px 6px;border-radius:16px;background:#2a1a6acc;border:3px solid #ffd96b;box-shadow:0 4px 0 #1a0f4a;color:#fff;text-align:left}
+.tr-near:active{transform:translateY(3px);box-shadow:0 1px 0 #1a0f4a}
+.tr-near .tr-near-art{flex:none;width:40px;height:40px;object-fit:contain}
+.tr-near>span{min-width:0;flex:1}
+.tr-near b{display:block;font:400 15px/1.15 var(--round);white-space:nowrap}
+.tr-near small{display:block;font:400 10px var(--round);color:#d9ccff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-near em{flex:none;padding:0 12px;height:34px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(#ff9a5c,#ff481d 65%,#ec3c12);box-shadow:0 3px 0 #a42a0b,inset 0 2px 0 #ffffff66;font:400 15px var(--round);font-style:normal;text-shadow:0 2px 0 #a42a0b}
+@media (min-width:900px) and (min-height:620px){.tr-plaque.has-step{height:48px;bottom:52px;font-size:18px}.tr-plaque-row small{font-size:12px}.tr-step-bar{height:8px}}
+@media (orientation:portrait){
+  .tr-stage{grid-template-areas:"big tiles" "label medals" "near near"}
+  .tr-near{grid-area:near;margin-top:0}
+}
+.tr-step{display:flex;align-items:center;gap:4px}
+.tr-step .tr-step-bar{flex:1}
+.tr-step .tr-step-next{width:16px;height:16px;border-width:1.5px;font-size:8px;box-shadow:none}
+.tr-plaque-row{justify-content:flex-start}
+.tr-near>span{overflow:hidden}
+.tr-near b{overflow:hidden;text-overflow:ellipsis}
+@media (orientation:landscape) and (max-height:500px){
+  .tr-near{gap:6px;padding:5px}
+  .tr-near .tr-near-art{width:34px;height:34px}
+  .tr-near b{font-size:13px}
+  .tr-near em{padding:0 9px;height:30px;font-size:13px}
+  .tr-plaque-row small{font-size:9px}
+}
