@@ -356,3 +356,32 @@
 @media (min-width:1000px) and (min-height:640px){.fl-card .fl-id b{font-size:24px;height:42px}.fl-obj small{font-size:12px}.fl-card .fl-obj>span{height:32px}}
 @media (orientation:portrait){.fl-pl{display:none}.fl-card .fl-obj{flex-wrap:wrap}.fl-card .fl-stamp{top:auto}.fl-card .fl-shade{background:linear-gradient(90deg,var(--fg) 0%,#0000 25%,#0b1c1be0 52%,#0b1c1b)}.fl-card .fl-fx{right:52%}.fl-card .fl-id b{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.fl-fx i{animation:none!important}}
+
+/* Design loop 76 — command battle v3: commander plate, beacon ring on the rally button, shockwave sweep, east threat arrow, beacon stamp. */
+.frontier-commander{position:absolute;z-index:4;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:8px;height:52px;padding:0 12px 0 4px;border-radius:26px;background:linear-gradient(#1f3d3a,#0f2624);border:2px solid #d6a548;box-shadow:0 4px 0 #0007;color:#fff3d4;pointer-events:none}
+.frontier-commander-face{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#8fc0ff,#2f5fbf 70%);border:3px solid #ffe3a1;flex-shrink:0}
+.frontier-commander-face svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.frontier-commander-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.frontier-commander-hp{display:flex;align-items:center;gap:6px;font:900 13px system-ui}
+.frontier-commander-hp>i{display:block;width:64px;height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}
+.frontier-commander-hp>i>i{display:block;height:100%;background:linear-gradient(90deg,#7be08a,#3fbf6a);transition:width .2s}
+.frontier-commander[data-low] .frontier-commander-hp>i>i{background:linear-gradient(90deg,#ff8a6a,#e8432a)}
+.frontier-commander-row{display:flex;align-items:center;gap:6px}
+.frontier-commander-squad{display:flex;gap:3px}
+.frontier-commander-squad i{width:11px;height:11px;border-radius:3px;background:#ffffff30;border:1.5px solid #fff}
+.frontier-commander-squad i[data-on]{background:#7be08a}
+.frontier-commander-row em{font:800 11px system-ui;font-style:normal;color:#ffe08a;white-space:nowrap}
+.frontier-order[data-order=rally]::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#ffd877 var(--fill,0deg),#0b1716aa 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}
+.frontier-order[data-order=rally][data-done]{box-shadow:0 4px 0 #6b4a12,0 0 14px 3px #ffd877aa}
+.frontier-order[data-order=skill]::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#0b1716c0 var(--sweep,0deg),#0000 0);pointer-events:none}
+.frontier-order[data-order=skill]>b{position:relative;z-index:1;font:900 24px system-ui;color:#fff;text-shadow:0 2px 0 #000}
+.frontier-threat{position:absolute;z-index:4;right:calc(env(safe-area-inset-right) + 8px);top:40%;display:flex;align-items:center;gap:3px;height:32px;padding:0 10px 0 4px;border-radius:16px 5px 5px 16px;background:#c2352a;border:2px solid #ffb3a3;color:#fff;font:900 13px system-ui;box-shadow:0 3px 0 #0007,0 0 14px #ff3a1a88;white-space:nowrap;pointer-events:none;animation:frontier-threat 1s ease-in-out infinite}
+.frontier-threat svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.frontier-threat img{width:24px;height:24px;object-fit:contain}
+@keyframes frontier-threat{50%{translate:-4px 0}}
+.frontier-stamp{position:absolute;z-index:6;left:50%;top:32%;display:flex;flex-direction:column;align-items:center;gap:4px;translate:-50% -50%;pointer-events:none;animation:frontier-stamp .4s cubic-bezier(.2,1.6,.4,1) both}
+.frontier-stamp b{padding:8px 24px;border:5px solid #ffd877;border-radius:16px;background:#7a2a12;font:900 32px system-ui;color:#fff3c0;rotate:-6deg;box-shadow:0 0 0 4px #7a2a12,0 0 40px #ffb02088;text-shadow:0 3px 0 #000;white-space:nowrap}
+.frontier-stamp em{display:flex;align-items:center;gap:5px;font:900 18px system-ui;font-style:normal;color:#ffe08a;text-shadow:0 2px 0 #000}
+@keyframes frontier-stamp{from{opacity:0;scale:1.8}to{opacity:1;scale:1}}
+@media (orientation:landscape) and (max-height:500px){.frontier-commander{height:46px;bottom:calc(env(safe-area-inset-bottom) + 8px)}.frontier-commander-face{width:36px;height:36px}.frontier-stamp b{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.frontier-threat,.frontier-stamp{animation:none}}

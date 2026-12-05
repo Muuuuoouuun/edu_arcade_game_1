@@ -1,4 +1,5 @@
 import { BEACON, CORE, distance, travel, type Frontier, type Point } from './engine.ts';
+import { BEACON_CAPTURE } from './beacon.ts';
 
 /** Where the squad is heading in command mode, for the destination ring and dotted route. */
 export type CommandOrder = { target: Point; kind: 'beacon' | 'gate' | 'ground'; route: Point[]; distance: number };
@@ -43,4 +44,43 @@ export function commandButtons(s: Frontier, available: boolean): CommandButton[]
     { id: 'gate', label: '성문', aria: '성문으로 복귀', active: order?.kind === 'gate', disabled: !available, cooldown: 0 },
     { id: 'skill', label: '충격파', aria: cooldown ? `충격파, ${cooldown}초 후` : '충격파', active: false, disabled: !available || cooldown > 0 || !!s.hero.attack, cooldown },
   ];
+}
+
+/** Shockwave cooldown the engine sets after a cast (engine: h.skill=6). */
+export const SKILL_COOLDOWN = 6;
+
+export type CommanderPlate = { hp: number; fill: number; low: boolean; squad: number; order: string };
+
+/** Bottom-left commander plate: hero health, squad size and what the squad is doing right now. */
+export function commanderPlate(s: Frontier): CommanderPlate {
+  const hp = Math.max(0, Math.ceil(s.hero.hp)), fill = Math.max(0, Math.min(1, s.hero.hp / s.hero.maxHp));
+  const o = commandOrder(s);
+  let order: string;
+  if (o) order = `${o.kind === 'beacon' ? '봉화로 이동' : o.kind === 'gate' ? '성문으로' : '이동'} · ${o.distance}m`;
+  else if (s.enemies.some(e => e.hp > 0 && distance(e, s.hero) < 8)) order = '교전 중';
+  else if (distance(s.hero, BEACON) < BEACON_CAPTURE.radius) order = s.beacon < 1 ? `봉화 확보 중 ${Math.round(s.beacon * 100)}%` : '봉화 지키기';
+  else if (distance(s.hero, CORE) < 8) order = '성문 지키기';
+  else order = '대기';
+  return { hp, fill, low: fill <= .3, squad: s.squad.length, order };
+}
+
+/** Share of the shockwave cooldown still to wait, 0 (ready) to 1 (just cast), for the button's sweep. */
+export function skillSweep(s: Frontier): number {
+  return Math.max(0, Math.min(1, s.hero.skill / SKILL_COOLDOWN));
+}
+
+/**
+ * From wave 2 every even-numbered spawn takes the east road (engine: s.remaining%2===0 before the decrement).
+ * Returns how many east wolves are still to come and the seconds to the next spawn, or null when none are left.
+ */
+export function eastThreat(s: Frontier): { count: number; seconds: number } | null {
+  if (s.mode !== 'command' || s.phase !== 'playing' || s.wave < 2 || s.remaining <= 0) return null;
+  const count = Math.floor(s.remaining / 2);
+  return count > 0 ? { count, seconds: Math.max(0, Math.ceil(s.spawnIn)) } : null;
+}
+
+/** The ‘봉화 확보!’ stamp shows for a short moment after the beacon fills. */
+export const BEACON_STAMP_SECONDS = 2.4;
+export function beaconStamp(capturedAt: number | null, time: number): { reward: number } | null {
+  return capturedAt !== null && time - capturedAt >= 0 && time - capturedAt < BEACON_STAMP_SECONDS ? { reward: BEACON_CAPTURE.reward } : null;
 }
