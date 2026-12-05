@@ -14,7 +14,7 @@ type State = {
   mistakes: string[]; flipped: number[]; matched: number[];
   reviews: { question: QuizQuestion; selected: string; correct: boolean }[];
 };
-type Action = { type: 'count' } | { type: 'tick'; delta: number } | { type: 'pause' } | { type: 'resume' }
+type Action = { type: 'count' } | { type: 'skip' } | { type: 'tick'; delta: number } | { type: 'pause' } | { type: 'resume' }
   | { type: 'answer'; correct: boolean; selected: string; answer: string; explanation: string; elapsed: number; quizQuestion?: QuizQuestion }
   | { type: 'next'; complete: boolean } | { type: 'flip'; id: number }
   | { type: 'resolve'; match: boolean; pair: number };
@@ -28,6 +28,7 @@ function reducer(s: State, a: Action): State {
   if (a.type === 'count' && s.phase === 'countdown') {
     return s.countdown > 1 ? { ...s, countdown: s.countdown - 1 } : { ...s, phase: 'playing' };
   }
+  if (a.type === 'skip' && s.phase === 'countdown') return { ...s, phase: 'playing' };
   if (a.type === 'pause' && (s.phase === 'playing' || s.phase === 'countdown')) return { ...s, resumePhase: s.phase, phase: 'paused' };
   if (a.type === 'resume' && s.phase === 'paused') return { ...s, phase: s.resumePhase ?? 'playing' };
   if (s.phase !== 'playing') return s;
@@ -145,5 +146,5 @@ export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed
   }, [answer, question.choices, state.phase, game]);
 
   return { state, question, quizQuestion, quizCount: quizDeck.length, cards, answer, flip,
-    pause: () => dispatch({ type: 'pause' }), resume: () => dispatch({ type: 'resume' }) };
+    pause: () => dispatch({ type: 'pause' }), resume: () => dispatch({ type: 'resume' }), skip: () => dispatch({ type: 'skip' }) };
 }

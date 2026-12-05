@@ -101,3 +101,33 @@ export function playPauseTip(game: string, score: number, best: number, combo: n
   if (best > 0) return '새 기록 중! 이대로 끝까지';
   return '연속으로 맞히면 콤보 불꽃이 커져요';
 }
+
+/** Countdown length in counts (3 · 2 · 1); `useRound` steps one count per tick. */
+export const COUNT_FROM = 3;
+export type BriefChip = { k: 'time' | 'best' | 'fever' | 'pairs'; icon: string; text: string };
+export type CountdownBrief = { verb: string; rule: string; chips: BriefChip[]; keys: boolean };
+
+/**
+ * What the countdown shows while the player waits: the goal chips, one rule line and the
+ * word stamped at the start. Memory has no fever, so it shows the pairs to find instead.
+ */
+export function countdownBrief(game: string, best: number): CountdownBrief {
+  const time: BriefChip = { k: 'time', icon: '⏱', text: `${ROUND_MS / 1000}초` };
+  const rec: BriefChip = { k: 'best', icon: '★', text: best > 0 ? `최고 ${best.toLocaleString('ko-KR')}` : '첫 기록 도전' };
+  if (game === 'memory') return { verb: '찾아라!', rule: 'EN ↔ 뜻 짝!', chips: [time, rec, { k: 'pairs', icon: '🃏', text: `짝 ${MEMORY_PAIRS}쌍` }], keys: false };
+  const fever: BriefChip = { k: 'fever', icon: '🔥', text: `${FEVER_COMBO}콤보 = 피버` };
+  if (game === 'word') return { verb: '캐치!', rule: '뜻 버블을 캐치!', chips: [time, rec, fever], keys: true };
+  return { verb: '팡팡!', rule: '정답 버블을 팡!', chips: [time, rec, fever], keys: true };
+}
+
+/** The ring around the count fills a third per count; dots light up the same way. */
+export function countRing(count: number, from = COUNT_FROM): { fill: number; lit: number } {
+  const lit = Math.max(0, Math.min(from, from + 1 - count));
+  return { fill: lit / from, lit };
+}
+
+/** Memory shows every card face up while counting down, then flips them all at the start. */
+export const MEMORY_PEEK = true;
+export function memoryPeek(game: string, phase: string): boolean {
+  return MEMORY_PEEK && game === 'memory' && phase === 'countdown';
+}

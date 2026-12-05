@@ -10,13 +10,13 @@ import { QuizQuestion } from './QuizQuestion';
 import { ResultStage } from './ResultStage';
 import { quizModeLabel } from '../games/quizData';
 import type { QuizMode } from '../games/quizData';
-import { CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, memoryCardLook, pairPoints, pairTray, playPauseTip, recordGauge, timeDial } from '../games/playHud';
+import { CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial } from '../games/playHud';
 
 const FIRE = <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 1 3 2 4 3 4-1-4 0-8 1-11z" fill="currentColor"/><path d="M12 14c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 1-3 2-4z" fill="#ffe08a"/></svg>;
 
 export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExit, onFinish, onReplay, onChangeTopic }: { id: GameId; best: number; quizMode?: QuizMode; sound: boolean; onToggleSound: () => void; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: () => void; onChangeTopic: () => void }) {
   const [seed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0]);
-  const { state: s, question, quizQuestion, quizCount, cards, answer, flip, pause, resume } = useRound(id, seed, quizMode);
+  const { state: s, question, quizQuestion, quizCount, cards, answer, flip, pause, resume, skip } = useRound(id, seed, quizMode);
   const saved = useRef(false);
   const bestBefore = useRef(best).current;
   const info = GAME_INFO[id];
@@ -32,6 +32,17 @@ export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExi
     const timer = window.setTimeout(() => setFresh(null), 1100);
     return () => clearTimeout(timer);
   }, [s.matched]);
+  // countdown v2: briefing while counting, then the game's word stamped for a moment at the start
+  const brief = countdownBrief(id, bestBefore), ring = countRing(s.countdown), peek = memoryPeek(id, s.phase);
+  const [go, setGo] = useState(false);
+  const lastPhase = useRef(s.phase);
+  useEffect(() => {
+    const was = lastPhase.current; lastPhase.current = s.phase;
+    if (was !== 'countdown' || s.phase !== 'playing') return;
+    setGo(true);
+    const timer = window.setTimeout(() => setGo(false), 700);
+    return () => clearTimeout(timer);
+  }, [s.phase]);
   const flippedCards = s.flipped.map(fid => cards.find(c => c.id === fid)!).filter(Boolean);
   useEffect(() => {
     if (s.phase !== 'result' || saved.current) return;
@@ -49,10 +60,10 @@ export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExi
       <button className="game-bar-button" onClick={onToggleSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/></button></header>
     <section className={`arena ${fever ? 'fever' : ''} ${s.remaining < 10000 ? 'time-low' : ''}`} aria-label={`${info.title} 게임 화면`}>
       <div className="combo-pips" data-fever={fever || undefined} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} data-on={i < flame.pips || undefined}/>)}<b>{fever ? 'FEVER! 점수 ×2' : `콤보 ${flame.combo}/5`}</b></div>
-      {id === 'memory' ? <div className="memory-board">{cards.map(card => {
+      {id === 'memory' ? <div className="memory-board" data-peek={peek || undefined}>{cards.map(card => {
         const matched = s.matched.includes(card.pair);
-        const visible = matched || s.flipped.includes(card.id);
-        const look = memoryCardLook(card, flippedCards, s.matched, fresh), side = cardSide(card.id);
+        const visible = matched || s.flipped.includes(card.id) || peek;
+        const look = peek ? 'up' : memoryCardLook(card, flippedCards, s.matched, fresh), side = cardSide(card.id);
         return <button className={`memory-card ${visible ? 'flipped' : ''} ${matched ? 'matched' : ''}`} data-side={visible ? side : undefined} data-look={look} key={card.id} onClick={() => flip(card.id)} disabled={matched || s.phase !== 'playing' || s.flipped.includes(card.id) || s.flipped.length === 2} aria-label={visible ? `${side === 'en' ? '영어' : '뜻'} ${card.label}${matched ? ', 맞춤' : ''}` : `카드 ${card.id + 1} 뒤집기`} aria-pressed={visible}>{visible ? <><i className="mc-tag" aria-hidden="true">{side === 'en' ? 'EN' : '뜻'}</i><span data-long={card.label.length > 7 || undefined}>{card.label}</span></> : <Art kind="tiles"/>}{look === 'done' ? <span className="matched-mark" aria-hidden="true">✓</span> : null}{look === 'no' ? <span className="mc-x" aria-hidden="true">✕</span> : null}</button>;
       })}{fresh !== null ? <div className="memory-pop" key={fresh} aria-hidden="true"><em>+{pairPoints(s.combo)}</em><b>짝!</b></div> : null}</div> : <>
         {quizQuestion ? <QuizQuestion question={quizQuestion} index={s.index} count={quizCount}/> : <div className="question-stage"><Art kind={id === 'word' ? 'cat' : 'rocket'} className="arena-art"/><div className={`question-cloud ${question.prompt.length > 7 ? 'long-question' : ''}`}><span className="level-label">{id === 'math' ? `LEVEL ${question.level}` : '이 뜻의 단어는?'}</span><h2 key={s.index}>{question.prompt}{id === 'math' ? <span> = ?</span> : null}</h2></div></div>}
@@ -64,7 +75,19 @@ export function Game({ id, best, quizMode = 'mixed', sound, onToggleSound, onExi
         })}</div>
       </>}
       <div className={`feedback ribbon-feedback ${s.feedback ? 'visible' : ''} ${s.feedback?.correct ? 'good' : 'bad'}`} aria-live="polite">{s.feedback ? <><span aria-hidden="true" key={s.index}>{s.feedback.correct ? `+${s.feedback.points}` : '아깝다!'}</span><span className="sr-only">{s.feedback.correct ? `${s.combo > 1 ? `${s.combo} 콤보` : '정답'} +${s.feedback.points}점` : `아깝다! 정답은 ${s.feedback.answer}`}</span></> : null}</div>
-      {s.phase === 'countdown' ? <div className="countdown-overlay"><div className="countdown-number" key={s.countdown}>{s.countdown}</div><p>{id === 'memory' ? '영어와 뜻을 짝지어 보세요!' : '준비됐나요? 팡팡 시작!'}</p></div> : null}
+      {s.phase === 'countdown' ? <div className={`countdown-overlay cd-v2 ${peek ? 'cd-peek' : ''}`} style={{ '--ring': `${ring.fill * 100}%` } as React.CSSProperties}>
+        <p className="sr-only" role="status">{s.countdown}초 뒤 시작. {peek ? '카드를 외워 두세요.' : brief.rule}</p>
+        {peek ? <div className="cd-pill" aria-hidden="true"><span className="cd-mini"><b key={s.countdown}>{s.countdown}</b></span>👀 외워요! 곧 뒤집혀요</div> : <>
+          <div className="cd-rays" aria-hidden="true"/>
+          <h2 className="cd-ribbon" aria-hidden="true">{info.title}</h2>
+          <ul className="cd-chips" aria-hidden="true">{brief.chips.map(c => <li key={c.k} data-k={c.k}><em>{c.icon}</em>{c.text}</li>)}</ul>
+          <div className="cd-ring" aria-hidden="true"><b key={s.countdown}>{s.countdown}</b></div>
+          <div className="cd-dots" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-on={i < ring.lit || undefined}/>)}</div>
+          <p className="cd-rule" aria-hidden="true"><span className="cd-bubble">{id === 'word' ? 'A' : '8'}</span><span>👆</span>{brief.rule}{brief.keys ? <span className="cd-keys">{[1, 2, 3, 4].map(k => <kbd key={k}>{k}</kbd>)}</span> : null}</p>
+        </>}
+        {bestBefore > 0 ? <button className="cd-skip" onClick={skip} aria-label="카운트다운 건너뛰고 바로 시작"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7zM13 5l9 7-9 7z"/></svg><span>바로!</span></button> : null}
+      </div> : null}
+      {go ? <div className="cd-go" aria-hidden="true"><div className="cd-rays"/><b>{brief.verb}</b></div> : null}
     </section>
     <p className="game-instruction">{id === 'memory' ? '카드 두 장을 뒤집어 영어와 뜻의 짝을 맞춰요' : <>정답을 클릭하거나 <strong>1–4</strong> 키를 누르세요</>}</p>
     {s.phase === 'paused' ? <PlaySheet title="잠시 멈춤" ribbon="잠시 멈춤" go="계속!" onGo={resume}

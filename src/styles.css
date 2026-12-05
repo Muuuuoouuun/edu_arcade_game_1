@@ -614,3 +614,47 @@ main.game-memory .ribbon-flame{display:flex;order:10;margin-right:auto;height:36
 @media(max-height:430px){.dialog.play-sheet{gap:12px}.ps-ribbon{font-size:23px;padding:6px 46px}.ps-go{height:58px;font-size:25px}}
 main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.ribbon-tray>i[data-on],main.game-memory .memory-card[data-look=no],.memory-pop>em,.memory-pop>b{animation:none}}
+/* Design loop 58: countdown v2 — briefing ribbon, goal chips, ring count, rule line, skip square, start stamp, memory peek */
+.countdown-overlay.cd-v2{gap:8px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#5b3dd0eb,#2a1a6af5 72%);backdrop-filter:blur(3px);color:#fff}
+.countdown-overlay.cd-peek{justify-content:flex-end;padding-bottom:14px;background:none;backdrop-filter:none;pointer-events:none}
+.cd-rays{position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;background:repeating-conic-gradient(#ffffff14 0 7deg,#0000 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 12%,#0000 60%);mask:radial-gradient(circle,#000 12%,#0000 60%);animation:cd-spin 24s linear infinite;pointer-events:none}
+@keyframes cd-spin{to{transform:rotate(1turn)}}
+.countdown-overlay .cd-ribbon{position:relative;z-index:1;margin:0;display:flex;align-items:center;height:44px;padding:0 42px;background:linear-gradient(#8f6cff,#6a4fd6);border:3px solid #fff;border-radius:14px;box-shadow:0 5px 0 #3b2690;font-size:23px;letter-spacing:0;color:#fff;white-space:nowrap;animation:cd-drop .35s cubic-bezier(.2,1.4,.4,1) both}
+.cd-ribbon:before,.cd-ribbon:after{content:'';position:absolute;top:10px;width:24px;height:32px;background:#4a2fb8;z-index:-1}
+.cd-ribbon:before{left:-16px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+.cd-ribbon:after{right:-16px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.cd-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0 16px;list-style:none}
+.cd-chips li{display:flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 8px;border-radius:15px;background:#fff;border:3px solid #d9ccff;box-shadow:0 3px 0 #b7a6f0;font:900 14px system-ui,sans-serif;color:#3b2690;white-space:nowrap}
+.cd-chips li em{font-style:normal}
+.cd-chips li[data-k=best]{border-color:#ffd96b;box-shadow:0 3px 0 #e0a20e;color:#8a5a00}
+.cd-chips li[data-k=fever]{border-color:#ffc2a0;box-shadow:0 3px 0 #f0a07a;color:#e8592c}
+.cd-chips li[data-k=pairs]{border-color:#a8e6c6;box-shadow:0 3px 0 #6cc79a;color:#1d6b49}
+.cd-ring{position:relative;z-index:1;width:116px;height:116px;border-radius:50%;padding:9px;background:conic-gradient(#ffd96b 0 var(--ring),#ffffff30 0);box-shadow:0 7px 0 #24166a,0 0 40px #b48cff88;transition:background .3s}
+.cd-ring:before{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#8f6cff,#4a2fb8)}
+.cd-ring b{position:relative;display:grid;place-items:center;width:100%;height:100%;font:900 66px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:5px #3b2690;paint-order:stroke;text-shadow:0 5px 0 #24166a;animation:cd-pop .4s cubic-bezier(.2,1.6,.4,1) both}
+.cd-dots{position:relative;z-index:1;display:flex;gap:8px}
+.cd-dots i{width:13px;height:13px;border-radius:50%;background:#ffffff33;border:2px solid #ffffff66}
+.cd-dots i[data-on]{background:#ffd96b;border-color:#fff;box-shadow:0 0 10px #ffd96b}
+.countdown-overlay .cd-rule{position:relative;z-index:1;display:flex;align-items:center;gap:8px;height:42px;margin:0;padding:0 16px 0 7px;border-radius:21px;background:#fffbe9;border:3px solid #ffd96b;box-shadow:0 4px 0 #e0a20e;font:900 16px system-ui,sans-serif;color:#6b4c00;white-space:nowrap}
+.cd-bubble{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 36% 25%,#e5c8ff 3%,#c192fa 48%,#9c67e6 83%);border:2px solid #f2e3ff;color:#fff;font:900 14px system-ui}
+.game-word .cd-bubble{background:radial-gradient(circle at 36% 25%,#bafce2,#75d8bd 70%,#52bea8);color:#255e4c}
+.cd-keys{display:flex;gap:3px}.cd-keys kbd{display:grid;place-items:center;width:20px;height:22px;border-radius:5px;background:#fff;border:2px solid #d9ccff;font:900 11px system-ui;color:#6a4fd6}
+.cd-skip{position:absolute;z-index:2;right:12px;bottom:12px;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#fff;border:3px solid #d9ccff;box-shadow:0 4px 0 #b7a6f0;color:#6a4fd6;pointer-events:auto}
+.cd-skip svg{width:22px;height:22px;fill:currentColor;margin-bottom:10px}
+.cd-skip span{position:absolute;bottom:4px;font:900 10px system-ui,sans-serif}
+.cd-pill{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 6px;border-radius:24px;background:#2a1a6aee;border:3px solid #ffd96b;box-shadow:0 5px 0 #1a0f4a;color:#fff;font:900 18px system-ui,sans-serif;white-space:nowrap}
+.cd-mini{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;padding:4px;background:conic-gradient(#ffd96b 0 var(--ring),#ffffff33 0)}
+.cd-mini{position:relative}.cd-mini:before{content:'';position:absolute;inset:4px;border-radius:50%;background:#4a2fb8}
+.cd-mini b{position:relative;display:grid;place-items:center;width:100%;height:100%;font-size:17px;animation:cd-pop .4s cubic-bezier(.2,1.6,.4,1) both}
+.memory-board[data-peek] .memory-card{animation:cd-peek .35s ease both}
+.cd-go{position:absolute;inset:0;z-index:11;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:radial-gradient(circle,#ffd96b40,#0000 60%);animation:cd-fade .7s ease both}
+.cd-go .cd-rays{background:repeating-conic-gradient(#ffd96b55 0 7deg,#0000 7deg 20deg)}
+.cd-go b{position:relative;padding:4px 34px 10px;border-radius:28px;background:linear-gradient(#ff9a4c,#ff5e3a);border:5px solid #fff;box-shadow:0 8px 0 #c13d1e,0 0 60px #ffb46baa;font:900 68px/1 system-ui,sans-serif;color:#fff;-webkit-text-stroke:3px #c13d1e;paint-order:stroke;white-space:nowrap;transform:rotate(-6deg);animation:cd-stamp .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes cd-drop{from{transform:translateY(-24px);opacity:0}}
+@keyframes cd-pop{from{transform:scale(1.5);opacity:0}}
+@keyframes cd-peek{from{transform:rotateY(90deg)}}
+@keyframes cd-stamp{from{transform:rotate(-6deg) scale(2.2);opacity:0}}
+@keyframes cd-fade{80%{opacity:1}to{opacity:0}}
+@media(max-height:430px){.countdown-overlay.cd-v2{gap:6px}.countdown-overlay .cd-ribbon{height:38px;font-size:20px}.cd-ring{width:96px;height:96px;padding:7px}.cd-ring:before{inset:7px}.cd-ring b{font-size:54px}.countdown-overlay .cd-rule{height:38px;font-size:15px}.cd-chips li{height:28px;font-size:13px}}
+@media(hover:none){.cd-keys{display:none}}
+@media(prefers-reduced-motion:reduce){.cd-rays{animation:none}.cd-ring b,.cd-mini b,.countdown-overlay .cd-ribbon,.memory-board[data-peek] .memory-card{animation:none}.cd-go{animation-duration:.3s}.cd-go b{animation:none}}

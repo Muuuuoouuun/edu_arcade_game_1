@@ -67,3 +67,24 @@ test('pause tip: pairs left for memory, fever then record for the others', async
   assert.equal(playPauseTip('word', 600, 500, 0), '새 기록 중! 이대로 끝까지');
   assert.equal(playPauseTip('word', 0, 0, 0), '연속으로 맞히면 콤보 불꽃이 커져요');
 });
+
+test('countdown brief: goal chips, rule line and start word per game', async () => {
+  const { countdownBrief, countRing, memoryPeek } = await import('./playHud.ts');
+  const math = countdownBrief('math', 0);
+  assert.equal(math.verb, '팡팡!');
+  assert.equal(math.rule, '정답 버블을 팡!');
+  assert.deepEqual(math.chips.map(c => c.text), ['60초', '첫 기록 도전', '5콤보 = 피버']);
+  assert.equal(math.keys, true);
+  assert.equal(countdownBrief('quiz', 1240).chips[1].text, '최고 1,240');
+  assert.equal(countdownBrief('word', 0).verb, '캐치!');
+  const memory = countdownBrief('memory', 900);
+  assert.equal(memory.verb, '찾아라!');
+  assert.equal(memory.keys, false, 'memory has no number keys');
+  assert.deepEqual(memory.chips.map(c => c.k), ['time', 'best', 'pairs']);
+  assert.equal(memory.chips[2].text, '짝 6쌍');
+  assert.deepEqual([3, 2, 1].map(n => countRing(n)), [{ fill: 1 / 3, lit: 1 }, { fill: 2 / 3, lit: 2 }, { fill: 1, lit: 3 }]);
+  assert.deepEqual(countRing(9), { fill: 0, lit: 0 });
+  assert.equal(memoryPeek('memory', 'countdown'), true);
+  assert.equal(memoryPeek('memory', 'playing'), false);
+  assert.equal(memoryPeek('math', 'countdown'), false);
+});
