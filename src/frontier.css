@@ -305,3 +305,54 @@
 @media(max-height:420px){.fr-center{gap:6px}.fr-plates li{min-width:76px;padding:5px 8px 4px}.fr-plates b{font-size:20px}}
 @media(max-width:560px){.fr-plates{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fr-ribbon{min-width:0;padding:22px 40px 6px}.fr-tip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.fr-rays,.fr-crest,.fr-plates li{animation:none}}
+
+/* Design loop 68 — lobby cards v2: mode-colored frames, zoomed graded scenes with threat marks, emblem + flag ribbon, named chips, short 출격!, map dots + ★ tally. */
+.fl-card[data-mode=defense]{--fc1:#ff9a5a;--fc2:#b8402c;--fc3:#5c1a10;--fg:#ff5a3a55;--ft:#ff7a3a}
+.fl-card[data-mode=command]{--fc1:#8fc0ff;--fc2:#2f5fbf;--fc3:#13285a;--fg:#4a8aff55;--ft:#4a8aff}
+.fl-card[data-mode=solo]{--fc1:#8ff4ff;--fc2:#1b98ad;--fc3:#0b4450;--fg:#3ae0ff55;--ft:#2ad0e0}
+.fl-card{border:4px solid var(--fc2);background:#0c1d1c;box-shadow:inset 0 0 0 2px var(--fc1),0 6px 0 var(--fc3),0 12px 20px #0007}
+.fl-card[data-next]{border-color:#ffd877;box-shadow:inset 0 0 0 2px var(--fc1),0 6px 0 var(--fc3),0 0 0 4px #ffd87766,0 0 26px #ffd877aa}
+.fl-card:not([data-next]){filter:brightness(.9) saturate(.9)}.fl-card:not([data-next]):hover{filter:none}
+.fl-card .fl-scene{transform:scale(1.14);filter:saturate(1.35) contrast(1.12)}
+.fl-card[data-mode=defense] .fl-scene{transform-origin:22% 55%}.fl-card[data-mode=command] .fl-scene{transform-origin:20% 60%}.fl-card[data-mode=solo] .fl-scene{transform-origin:46% 60%}
+.fl-card .fl-shade{background:linear-gradient(180deg,var(--fg) 0%,#0000 34%,#0000 46%,#0b1716e6 78%,#0b1716),radial-gradient(70% 55% at 40% 46%,#0000 35%,#0007)}
+.fl-card .fl-shade::after{content:'';position:absolute;inset:0;background:var(--ft);mix-blend-mode:soft-light;opacity:.5}
+/* threat marks: wolves marching at the gate, a beacon flame, floating crystals */
+.fl-fx{position:absolute;inset:0;pointer-events:none}
+.fl-fx i{position:absolute;display:none}
+.fl-card[data-mode=defense] .fl-fx i:nth-child(-n+3){display:block;width:0;height:0;border:8px solid transparent;border-right:13px solid #ff5a3a;border-left:0;filter:drop-shadow(0 0 5px #ff3a1a);animation:fl-march 1.6s ease-in-out infinite}
+.fl-card[data-mode=defense] .fl-fx i:nth-child(1){left:62%;top:38%}.fl-card[data-mode=defense] .fl-fx i:nth-child(2){left:72%;top:41%;animation-delay:.2s}.fl-card[data-mode=defense] .fl-fx i:nth-child(3){left:82%;top:44%;animation-delay:.4s}
+.fl-card[data-mode=command] .fl-fx i:nth-child(1){display:block;left:80%;top:28%;width:4px;height:22%;border-radius:2px;background:#5a3a20}
+.fl-card[data-mode=command] .fl-fx i:nth-child(2){display:block;left:calc(80% - 11px);top:calc(28% - 30px);width:26px;height:34px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6b0,#ffb020 45%,#ff5a1a 75%,#0000 76%);filter:drop-shadow(0 0 10px #ffb020);animation:fl-flick .5s ease-in-out infinite alternate}
+.fl-card[data-mode=solo] .fl-fx i{display:block;width:16px;height:22px;clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);background:linear-gradient(135deg,#e9ffff,#4ee8ff 50%,#0e8aa8);filter:drop-shadow(0 0 8px #4ee8ff);animation:fl-float 2.4s ease-in-out infinite}
+.fl-card[data-mode=solo] .fl-fx i:nth-child(1){left:18%;top:24%}.fl-card[data-mode=solo] .fl-fx i:nth-child(2){left:44%;top:16%;animation-delay:.6s}.fl-card[data-mode=solo] .fl-fx i:nth-child(3){left:80%;top:28%;animation-delay:1.2s}.fl-card[data-mode=solo] .fl-fx i:nth-child(4){display:none}
+@keyframes fl-march{50%{translate:-6px 0}}@keyframes fl-flick{to{scale:1.08 .94}}@keyframes fl-float{50%{translate:0 -5px}}
+/* corners: map dots (cleared on 녹음 · 서리), NEW sash, 돌파! stamp under the dots */
+.fl-dots{position:absolute;right:8px;top:8px;display:flex;gap:4px;align-items:center;height:24px;padding:0 7px;border-radius:12px;background:#000a}
+.fl-dots i,.fl-mdots i{width:10px;height:10px;border-radius:50%;background:#ffffff33;border:1.5px solid #ffffff66}
+.fl-dots i[data-on],.fl-mdots i[data-on]{background:#ffd877;border-color:#fff3c0;box-shadow:0 0 6px #ffd877}
+.fl-card .fl-new{right:-30px;top:16px;width:110px;padding:0;border-radius:0;transform:rotate(38deg);text-align:center;font:900 11px/18px system-ui;letter-spacing:1px}
+.fl-card .fl-stamp{top:38px;width:auto;height:auto;padding:3px 9px;border-radius:8px;border-color:#ff5a4a;color:#ff6a5a;background:#2a0a06aa;font-size:16px;box-shadow:none;transform:rotate(-12deg);text-shadow:0 0 6px #ff3a2a88}
+/* name: emblem medallion + flag ribbon, ▶ square on cards that are not next */
+.fl-card .fl-emb{position:relative;z-index:1;background:radial-gradient(circle at 40% 30%,var(--fc1),var(--fc2) 70%);border-color:#ffe3a1;box-shadow:0 4px 0 #0009,0 0 14px var(--fc2)}
+.fl-card .fl-emb .fl-fill{fill:#fff;stroke:#0005}.fl-card .fl-emb .fl-line{stroke:#fff}.fl-card .fl-emb .fl-gem{fill:#fff;stroke:#0b4450}
+.fl-card .fl-id{gap:0}
+.fl-card .fl-id b{margin-left:-14px;padding:0 20px 0 22px;height:34px;display:flex;align-items:center;background:linear-gradient(var(--fc2),var(--fc3));border:2px solid #ffe3a1aa;border-left:0;clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%);color:#fff;font-size:19px}
+.fl-pl{margin-left:auto;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(#4c6662,#2a3c3a);border:3px solid #ffffff44;box-shadow:0 4px 0 #0009}
+.fl-pl svg{width:18px;height:18px}.fl-pl .fl-play{fill:#fff}
+/* chips: icon · value · short name */
+.fl-card .fl-obj{gap:4px;flex-wrap:nowrap}
+.fl-card .fl-obj>span{height:28px;padding:0 7px 0 4px;border-radius:9px;background:#0b1716dd;border:2px solid #ffffff22;white-space:nowrap}
+.fl-obj small{margin-left:2px;font:700 10px system-ui;color:#bcd3cf}
+/* short 출격! instead of a card-wide button */
+.fl-card .fl-go{align-self:center;min-width:62%;padding:0 18px;border-radius:16px;border:3px solid #fff8;background:linear-gradient(#ffe27a,#f0b21a 60%,#d08a00);box-shadow:0 5px 0 #8a5a00,inset 0 3px 0 #ffffffaa,0 0 16px #ffd96b88;color:#5a3500}
+/* header: ★ tally + mode dots on the map thumbnails */
+.fl-crest{margin:0}
+.fl-tally{display:flex;align-items:center;gap:6px;height:30px;margin:0 auto 0 0;padding:0 12px 0 4px;border-radius:15px;background:#0008;border:2px solid #ffffff22;font:900 15px system-ui;color:#ffe08a;white-space:nowrap}
+.fl-tally b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f0b21a 60%,#b57800);color:#6a3b00;font-size:12px}
+.fl-mdots{position:absolute;right:3px;top:3px;display:flex;gap:2px;text-decoration:none}
+.fl-mdots i{width:8px;height:8px;border-width:1px}
+@media (max-height:420px) and (orientation:landscape){.fl-card .fl-id b{font-size:17px;height:30px;padding:0 16px 0 20px}.fl-pl{width:36px;height:36px}.fl-card .fl-go{height:44px}}
+@media (min-width:1000px) and (min-height:640px){.fl-card .fl-id b{font-size:24px;height:42px}.fl-obj small{font-size:12px}.fl-card .fl-obj>span{height:32px}}
+@media (orientation:portrait){.fl-pl{display:none}.fl-card .fl-obj{flex-wrap:wrap}.fl-card .fl-stamp{top:auto}.fl-card .fl-shade{background:linear-gradient(90deg,var(--fg) 0%,#0000 25%,#0b1c1be0 52%,#0b1c1b)}.fl-card .fl-fx{right:52%}.fl-card .fl-id b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.fl-fx i{animation:none!important}}

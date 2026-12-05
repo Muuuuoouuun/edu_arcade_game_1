@@ -42,16 +42,26 @@ export function lobbyCards(p:FrontierProgress,theme:FrontierTheme):LobbyCard[]{
  return LOBBY_MODES.map(mode=>({mode,cleared:entry(mode).clears>0,isNew:!playedAnywhere(mode),next:mode===next}));
 }
 
+/** Lobby tally (design-loop 68): cleared map × mode pairs out of all of them, for the header ‘★ 돌파 n/6’. */
+export function frontierTally(p:FrontierProgress){
+ let cleared=0;for(const t of THEMES)for(const m of LOBBY_MODES)if((p[t]?.[m]?.clears??0)>0)cleared++;
+ return {cleared,total:THEMES.length*LOBBY_MODES.length};
+}
+/** Which maps a mode has been cleared on, in map order — the dots on a lobby card. */
+export function modeMapClears(p:FrontierProgress,mode:Mode){return THEMES.map(t=>({theme:t,cleared:(p[t]?.[mode]?.clears??0)>0}));}
+/** Which modes are cleared on one map, in lobby order — the dots on a map thumbnail. */
+export function mapModeClears(p:FrontierProgress,theme:FrontierTheme){return LOBBY_MODES.map(m=>(p[theme]?.[m]?.clears??0)>0);}
+
 /** True when nothing has been started yet — the lobby shows its first-visit bubble. */
 export function firstVisit(p:FrontierProgress){return THEMES.every(t=>LOBBY_MODES.every(m=>(p[t]?.[m]?.plays??0)===0));}
 
-export type ObjectiveChip={icon:'wave'|'gate'|'beacon'|'crystal'|'foe'|'exit';value:string;label:string};
+export type ObjectiveChip={icon:'wave'|'gate'|'beacon'|'crystal'|'foe'|'exit';value:string;label:string;short:string};
 /** The lobby card's picture chips, read from the engine's own start state and rules. */
 export function modeObjectives(mode:Mode):ObjectiveChip[]{
- const waves={icon:'wave',value:'×3',label:'웨이브 3개'} as const;
- if(mode==='solo')return [{icon:'crystal',value:`×${SOLO_EXIT.crystals}`,label:`수정 ${SOLO_EXIT.crystals}개`},{icon:'foe',value:`×${SOLO_EXIT.kills}`,label:`적 ${SOLO_EXIT.kills}마리`},{icon:'exit',value:'',label:'동쪽 출구'}];
- if(mode==='command')return [{icon:'beacon',value:'',label:'동쪽 봉화 점령'},waves];
- return [waves,{icon:'gate',value:String(createFrontier(mode).coreHp),label:`성문 체력 ${createFrontier(mode).coreHp}`}];
+ const waves={icon:'wave',value:'×3',label:'웨이브 3개',short:'웨이브'} as const;
+ if(mode==='solo')return [{icon:'crystal',value:`×${SOLO_EXIT.crystals}`,label:`수정 ${SOLO_EXIT.crystals}개`,short:'수정'},{icon:'foe',value:`×${SOLO_EXIT.kills}`,label:`적 ${SOLO_EXIT.kills}마리`,short:'적'},{icon:'exit',value:'',label:'동쪽 출구',short:''}];
+ if(mode==='command')return [{icon:'beacon',value:'',label:'동쪽 봉화 점령',short:'봉화'},waves];
+ return [waves,{icon:'gate',value:String(createFrontier(mode).coreHp),label:`성문 체력 ${createFrontier(mode).coreHp}`,short:'성문'}];
 }
 
 export type BriefingView={kind:'ready'|'paused'|'won'|'lost';title:string;action:string;message:string;hint:string;blocked:boolean;objectives:ObjectiveChip[]};

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {briefingView,firstVisit,lobbyCards,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
+import {briefingView,firstVisit,frontierTally,lobbyCards,mapModeClears,modeMapClears,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
 
 test('parseProgress keeps valid counts and drops junk',()=>{
  assert.deepEqual(parseProgress(null),{});
@@ -42,6 +42,23 @@ test('objective chips come from the engine',()=>{
  assert.deepEqual(modeObjectives('defense').map(c=>c.icon+c.value),['wave×3','gate180']);
  assert.deepEqual(modeObjectives('command').map(c=>c.icon),['beacon','wave']);
  assert.deepEqual(modeObjectives('solo').map(c=>c.icon+c.value),['crystal×3','foe×6','exit']);
+});
+
+test('objective chips carry a short name for the card (exit is icon only)',()=>{
+ assert.deepEqual(modeObjectives('defense').map(c=>c.short),['웨이브','성문']);
+ assert.deepEqual(modeObjectives('command').map(c=>c.short),['봉화','웨이브']);
+ assert.deepEqual(modeObjectives('solo').map(c=>c.short),['수정','적','']);
+});
+
+test('lobby tally and map dots count cleared map × mode pairs only',()=>{
+ assert.deepEqual(frontierTally({}),{cleared:0,total:6});
+ const p={forest:{defense:{plays:2,clears:1},command:{plays:3,clears:0}},frost:{defense:{plays:1,clears:2},solo:{plays:1,clears:0}}};
+ assert.deepEqual(frontierTally(p),{cleared:2,total:6});
+ assert.deepEqual(modeMapClears(p,'defense'),[{theme:'forest',cleared:true},{theme:'frost',cleared:true}]);
+ assert.deepEqual(modeMapClears(p,'command').map(x=>x.cleared),[false,false]);
+ assert.deepEqual(mapModeClears(p,'forest'),[true,false,false]);
+ assert.deepEqual(mapModeClears(p,'frost'),[true,false,false]);
+ assert.deepEqual(mapModeClears({},'frost'),[false,false,false]);
 });
 
 test('briefing shows objectives before the battle and one action per state',()=>{
