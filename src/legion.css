@@ -257,3 +257,20 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
   .legion-game .legion-start{min-width:150px}
 }
 @media(orientation:landscape) and (max-height:600px){.legion-game .legion-suggest{width:48px;height:48px}.legion-game .legion-suggest small{display:none}}
+
+/* Design loop 80 — battle v4: reinforcement cues during a raid, squad health on each pad, the pad facing the busiest lane. */
+.legion-game .legion-pad[data-filled][data-wave],.legion-game .legion-pad[data-danger]{opacity:1}
+.legion-pad[data-filled][data-wave]{border-width:2px;border-color:#ffd87766;background:radial-gradient(#ffd87722,#0000 70%);box-shadow:none}
+.legion-squad{position:absolute;left:50%;top:-4px;translate:-50% -100%;display:flex;align-items:center;gap:3px;padding:1px 5px;border-radius:7px;background:#0b1716d0;pointer-events:none;white-space:nowrap}
+.legion-squad>i{display:block;width:28px;height:5px;border-radius:3px;background:#ffffff30;overflow:hidden}
+.legion-squad>i>i{display:block;height:100%;background:#7be08a;transition:width .25s}
+.legion-squad[data-low]>i>i{background:#ff7a5a}
+.legion-squad>b{font:800 10px/1.2 system-ui;color:#fff}
+.legion-pad[data-danger],.legion-pad[data-danger][data-filled][data-wave]{border:3px solid #ff6a4a;background:radial-gradient(#ff6a4a40,#ff6a4a10 70%);box-shadow:0 0 18px #ff5a3a;animation:legion-danger 1.1s ease-in-out infinite}
+.legion-pad[data-danger]::after{content:'위험 길 · 증원';position:absolute;left:50%;top:50%;translate:-50% -50%;padding:1px 7px;border-radius:8px;background:#b8332a;color:#fff;font:800 10px/1.4 system-ui;white-space:nowrap;pointer-events:none}
+@keyframes legion-danger{50%{box-shadow:0 0 4px #ff5a3a}}
+.legion-game .legion-card[data-afford]{border:2px solid #ffd877;box-shadow:0 0 12px 2px #ffd877aa,0 4px 0 #0008}
+.legion-cards[data-reinforce]{position:relative}
+.legion-cards[data-reinforce]::before{content:'증원 가능! 카드를 눌러 자리에 놓아요';position:absolute;left:4px;bottom:calc(100% + 4px);padding:1px 9px;border-radius:9px;background:linear-gradient(#ffe39a,#e6b450);color:#4a2c00;font:900 11px/1.5 system-ui;box-shadow:0 2px 0 #6b4a12;white-space:nowrap;pointer-events:none}
+.legion-reinforce{font:900 10px system-ui;font-style:normal;color:#ffe08a;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.legion-pad[data-danger],.legion-pad[data-danger][data-filled][data-wave]{animation:none}}

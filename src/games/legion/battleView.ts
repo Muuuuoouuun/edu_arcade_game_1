@@ -128,3 +128,37 @@ export function suggestPlacement(s: LegionState, pads: { point: Point; row: 'fro
   }
   return { squads, cost: s.coins - state.coins, troops: state.units.length - s.units.length };
 }
+
+/**
+ * How many more times the cheapest card can be bought right now (gold and army room both count).
+ * Only during a raid, where the game does not otherwise say that reinforcing is possible (cycle 80).
+ */
+export function reinforceBudget(s: LegionState, cap: number): number {
+  if (s.phase !== 'wave') return 0;
+  const cheapest = Object.values(UNIT_DEFS).reduce((a, b) => (b.cost < a.cost ? b : a));
+  const room = Math.max(0, cap - s.units.length);
+  return Math.max(0, Math.min(Math.floor(s.coins / cheapest.cost), Math.floor(room / cheapest.count)));
+}
+
+export type SquadHealth = { alive: number; total: number; fill: number; low: boolean };
+
+/** Per pad: the soldiers whose home is that pad, their summed health and how many of the formation are left. */
+export function squadHealth(units: Soldier[], pads: { point: Point }[]): (SquadHealth | null)[] {
+  return pads.map(pad => {
+    const squad = units.filter(u => Math.hypot(u.home.x - pad.point.x, u.home.y - pad.point.y) < 70);
+    if (!squad.length) return null;
+    const per = UNIT_DEFS[squad[0].kind].count, total = Math.ceil(squad.length / per) * per;
+    const hp = squad.reduce((n, u) => n + Math.max(0, u.hp), 0), max = squad.reduce((n, u) => n + u.maxHp, 0);
+    const fill = max > 0 ? Math.max(0, Math.min(1, hp / max)) : 0;
+    return { alive: squad.length, total, fill, low: fill <= .3 };
+  });
+}
+
+/** The front pad facing the busiest lane during a raid (lanes run top to bottom like the front pads), or null. */
+export function dangerPad(s: LegionState, pads: { point: Point; row: 'front' | 'back' }[]): number | null {
+  if (s.phase !== 'wave') return null;
+  const hot = legionStatus(s).hotLane;
+  if (hot === null) return null;
+  const front = pads.map((p, i) => ({ i, p })).filter(x => x.p.row === 'front').sort((a, b) => a.p.point.y - b.p.point.y);
+  return front[hot]?.i ?? null;
+}

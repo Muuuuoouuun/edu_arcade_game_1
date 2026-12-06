@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { clearedBanner, laneLeft, legionWaveNodes, padFilled, reinforceHint, suggestPlacement } from './battleView.ts';
+import { clearedBanner, dangerPad, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -110,4 +110,33 @@ test('suggested army skips filled pads, stops at the gold left, and is empty dur
   assert.ok(plan.cost <= s.coins);
   assert.deepEqual(plan.squads.map(q => q.kind), ['shield', 'shield', 'archer', 'archer']);
   assert.equal(suggestPlacement(actLegion(s, { type: 'start' }), SIX).squads.length, 0);
+});
+
+test('reinforceBudget counts cheapest-card buys during a raid, limited by gold and army room', () => {
+  const s = started();
+  assert.equal(reinforceBudget(createLegion(), 24), 0, 'only during a raid');
+  assert.equal(reinforceBudget({ ...s, coins: 300 }, 24), 3, '300 gold / 90 per archer trio');
+  assert.equal(reinforceBudget({ ...s, coins: 89 }, 24), 0);
+  assert.equal(reinforceBudget({ ...s, coins: 900 }, s.units.length + 4), 1, 'room for one trio only');
+});
+
+test('squadHealth groups soldiers by home pad and flags a hurt squad', () => {
+  const s = started();
+  const pads = [{ point: { x: 970, y: 300 } }, { point: { x: 970, y: 450 } }];
+  let h = squadHealth(s.units, pads);
+  assert.deepEqual(h[0], { alive: 3, total: 3, fill: 1, low: false });
+  assert.equal(h[1], null);
+  const hurt = s.units.slice(1).map(u => ({ ...u, hp: u.maxHp * .2 }));
+  h = squadHealth(hurt, pads);
+  assert.equal(h[0]!.alive, 2);
+  assert.equal(h[0]!.total, 3);
+  assert.equal(h[0]!.low, true);
+});
+
+test('dangerPad points at the front pad facing the busiest lane', () => {
+  const s = started();
+  const raid = { ...s, spawned: 1e6, enemies: [0, 0, 0, 2].map((lane, i) => ({ ...({} as LegionState['enemies'][number]), id: i, kind: 'wolf' as never, x: 0, y: 0, hp: 10, maxHp: 10, lane, progress: 0, cooldown: 0, hit: 0, slow: 0, facing: -1 as const })) };
+  assert.equal(dangerPad(raid, PADS), 0, 'top lane → top front pad');
+  assert.equal(dangerPad({ ...raid, enemies: raid.enemies.map(e => ({ ...e, lane: 1 })) }, PADS), 1);
+  assert.equal(dangerPad(createLegion(), PADS), null);
 });
