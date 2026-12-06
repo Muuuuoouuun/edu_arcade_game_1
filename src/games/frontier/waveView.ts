@@ -59,7 +59,7 @@ export function pathCover(pad: Point, range = TOWER_RANGE): number {
 }
 
 /** The empty, visible 성문 방어 pad that covers the most path: where the next tower helps most. */
-function widestPad(s: Pick<Frontier, 'mode' | 'towers'>): number | null {
+export function widestPad(s: Pick<Frontier, 'mode' | 'towers'>): number | null {
   let best: number | null = null, bestCover = -1;
   PADS.forEach((p, i) => {
     if (!padVisible(s.mode, i) || s.towers.some(t => t.pad === i)) return;

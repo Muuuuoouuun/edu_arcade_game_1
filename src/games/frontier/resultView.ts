@@ -1,5 +1,5 @@
 import {EXIT,MODES,SOLO_EXIT,TOWER_COST,createFrontier,type Frontier,type Mode} from './engine.ts';
-import {WAVES} from './waveView.ts';
+import {WAVES,widestPad} from './waveView.ts';
 
 export type ResultNode='ok'|'x'|'ahead'|'gold';
 export type ResultPlate={k:'kills'|'towers'|'gold'|'time'|'gate'|'beacon'|'crystals'|'level'|'stars';icon:string;value:string;label:string;hot:boolean};
@@ -49,7 +49,7 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
   plates=[kills,won?third:towers,won?towers:third,won?starPlate:time];
   subtitle=won?MODES[s.mode].name:cause==='gate'?`웨이브 ${wave}에서 무너졌어요`:`웨이브 ${wave}에서 영웅이 쓰러졌어요`;
   tip=won?(stars<3?{chip:'★3',text:`성문 ${Math.ceil(GATE_MAX*.88)} 이상 지키면 별 3개`}:{chip:'★3',text:'성문이 거의 그대로! 완벽한 방어'})
-   :s.towers.length===0?{chip:`+ ${TOWER_COST.build}`,text:spare?`빈 칸을 눌러 노포부터! 금화 ${s.gold}이 남았어요`:'빈 칸을 눌러 노포부터!'}
+   :s.towers.length===0?{chip:`+ ${TOWER_COST.build}`,text:s.mode==='defense'&&cause==='gate'?(spare?`금색 고리 자리에 노포부터! 금화 ${s.gold}이 남았어요`:'금색 고리 자리에 노포부터!'):spare?`빈 칸을 눌러 노포부터! 금화 ${s.gold}이 남았어요`:'빈 칸을 눌러 노포부터!'}
    :s.mode==='command'&&s.beacon<1?{chip:'🔥',text:`땅을 눌러 분대를 봉화로 · ${Math.round(s.beacon*100)}%`}
    :spare?{chip:`+ ${TOWER_COST.build}`,text:`금화 ${s.gold}이 남았어요 · 노포를 더!`}
    :cause==='hero'?{chip:'♥',text:'영웅이 앞에 서면 위험해요 · 노포 뒤에서 싸워요'}
@@ -58,4 +58,22 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
  const title=won?'임무 완료!':cause==='gate'?'성문 함락':'영웅 쓰러짐';
  const primary=won&&next&&next!==s.mode?{label:`다음: ${MODES[next].name}`,next}:{label:won?'한 번 더':'다시!',next:null};
  return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary};
+}
+
+export type DefeatMap={pad:number|null;timeline:{t:number;label:string;bad:boolean}[];plan:string[]};
+
+/**
+ * The 작전 지도 under a gate loss (design-loop 91): the pad to build first next time
+ * (the widest path cover on an empty field — what the retry pre-selects), a three-stop timeline and two plan lines.
+ * Null for wins, solo and hero losses.
+ */
+export function defeatMap(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'time'|'firstBreachAt'|'towers'|'gold'>):DefeatMap|null{
+ if(s.phase!=='lost'||s.mode==='solo'||s.coreHp>0)return null;
+ const pad=s.mode==='defense'?widestPad({mode:'defense',towers:[]}):null;
+ const first=s.firstBreachAt??s.time;
+ const timeline=[{t:0,label:'출발',bad:false},{t:first,label:'첫 늑대 도착',bad:true},{t:s.time,label:'성문 함락',bad:true}];
+ const plan=s.mode==='command'
+  ?['분대를 성문 앞 길목에 세워요','봉화는 첫 웨이브를 막은 뒤에']
+  :[`금색 고리 자리에 노포 먼저 (금화 ${TOWER_COST.build})`,s.towers.length?`노포를 강화해요 (금화 ${TOWER_COST.upgrade})`:`금화 ${TOWER_COST.build*2}이면 두 번째 노포도 바로`];
+ return {pad,timeline,plan};
 }

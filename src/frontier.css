@@ -464,3 +464,30 @@
 @media(prefers-reduced-motion:reduce){.frontier-chain-hint{animation:none}.frontier-chain-node{transition:none}}
 .frontier-chain-node b{color:inherit;font-weight:900;font-size:14px}
 .frontier-chain-node>img,.frontier-chain-node[data-state]>img{background:#2b3436}
+
+/* Design loop 92 — 패배 작전 지도: the result card steps right, the map stays readable with the breach, the wolf path, the next pad and a timeline */
+.frontier-overlay.fr-result[data-map]{background:linear-gradient(90deg,#0b101222 0%,#0b101233 46%,#0b1012d9 58%,#0b1012f0 100%)}
+.fr-result[data-map] .fr-center{left:auto;right:0;width:min(440px,50%);padding-right:max(12px,env(safe-area-inset-right))}
+.fr-map{position:absolute;inset:0;pointer-events:none;z-index:0}
+.fr-map svg.fr-map-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fr-map-path polyline{fill:none;stroke:#ff5a4a;stroke-width:5;stroke-dasharray:3 11;stroke-linecap:round;filter:drop-shadow(0 1px 1px #000a)}
+.fr-map-burst{position:absolute;width:110px;height:70px;margin:-35px 0 0 -55px;border-radius:50%;border:4px solid #ff5a4a;background:#ff5a4a26;box-shadow:0 0 0 6px #ff5a4a40,0 0 24px #ff5a4a}
+.fr-map-tag{position:absolute;transform:translate(-50%,-50%);padding:3px 11px;border-radius:12px;border:3px solid #fff;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;box-shadow:0 3px 0 #0006}
+.fr-map-breach{background:#e8384f;color:#fff;margin-top:58px}
+.fr-map-next{background:linear-gradient(#ffe39a,#e6b450);color:#3d2700;box-shadow:0 3px 0 #a8741c;margin-top:-6px}
+.frontier-range.fr-map-ring{border-color:#ffd23f;background:#ffd23f22;box-shadow:0 0 16px #ffd23f88}
+.fr-map-timeline{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:0;margin:0;padding:7px 12px;list-style:none;border-radius:16px;background:#141822ee;border:2px solid #d6a548;color:#fff;font-size:12px;font-weight:800;line-height:1.2}
+.fr-map-timeline li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px}
+.fr-map-timeline li+li:before{content:"";position:absolute;right:50%;top:7px;width:100%;height:3px;margin-right:8px;background:#d6a548}
+.fr-map-timeline b{position:relative;width:16px;height:16px;border-radius:50%;background:#d6a548;border:2px solid #fff}
+.fr-map-timeline li[data-bad] b{background:#e8384f}
+.fr-map-timeline em{font-style:normal;font-size:10px;color:#ffd96a}
+.fr-plan{width:min(400px,100%);border-radius:14px;background:#fffaf0;border:3px solid #e6b450;box-shadow:0 4px 0 #a8741c;color:#4a2a00;padding:6px 10px;font-size:13px;font-weight:800;line-height:1.35}
+.fr-plan>b{display:block;font-size:11px;font-weight:900;color:#a8741c}
+.fr-plan ol{margin:2px 0 0;padding:0;list-style:none;counter-reset:plan}
+.fr-plan li{display:flex;align-items:center;gap:6px;margin-top:3px;counter-increment:plan}
+.fr-plan li:before{content:counter(plan);width:20px;height:20px;flex-shrink:0;border-radius:50%;background:#e6b450;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.fr-go:has(.fr-go-sub){flex-wrap:wrap;align-content:center;row-gap:0;white-space:nowrap;line-height:1.05}
+.fr-go .fr-go-sub{display:block;flex-basis:100%;text-align:center;font-size:11.5px;font-weight:900;color:#5a3a0e;opacity:1;margin-top:2px;letter-spacing:.02em}
+@media(max-height:420px){.fr-map-timeline{padding:5px 10px;font-size:11px}.fr-map-timeline li{min-width:64px}.fr-plan{font-size:12px;padding:5px 9px}}
+@media(prefers-reduced-motion:reduce){.fr-map-path polyline{animation:none}}

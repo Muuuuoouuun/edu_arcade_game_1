@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFrontier,type Frontier} from './engine.ts';
-import {clock,frontierResult,frontierStars} from './resultView.ts';
+import {clock,defeatMap,frontierResult,frontierStars} from './resultView.ts';
+import {widestPad} from './waveView.ts';
 
 const end=(mode:Frontier['mode'],patch:Partial<Frontier>):Frontier=>({...createFrontier(mode),phase:'lost',...patch});
 
@@ -12,7 +13,7 @@ test('frontierResult: defense loss names the cause, the wave and the fix', () =>
  assert.equal(r.subtitle,'웨이브 2에서 무너졌어요');
  assert.deepEqual(r.nodes,['ok','x','ahead']);
  assert.deepEqual(r.plates.map(p=>[p.k,p.value,p.hot]),[['kills','14',false],['towers','0',true],['gold','240',true],['time','1:42',false]]);
- assert.equal(r.tip.text,'빈 칸을 눌러 노포부터! 금화 240이 남았어요');
+ assert.equal(r.tip.text,'금색 고리 자리에 노포부터! 금화 240이 남았어요');
  assert.deepEqual(r.primary,{label:'다시!',next:null});
  assert.equal(r.stars,0);
  const built=frontierResult(end('defense',{wave:3,coreHp:0,gold:20,towers:[{pad:0,level:1}] as Frontier['towers']}));
@@ -44,4 +45,17 @@ test('frontierResult: a win shows stars and offers the next mode', () => {
  const s=createFrontier('solo');
  assert.deepEqual([frontierStars({...s,phase:'won',hero:{...s.hero,hp:100}}),frontierStars({...s,phase:'won',hero:{...s.hero,hp:50}}),frontierStars({...s,phase:'won',hero:{...s.hero,hp:10}}),frontierStars({...s,phase:'lost'})],[3,2,1,0]);
  assert.equal(clock(125.7),'2:05');
+});
+
+test('defeatMap: gate losses get the next pad, a three-stop timeline and two plan lines', () => {
+ const m=defeatMap(end('defense',{coreHp:0,time:27.4,firstBreachAt:12.2,towers:[],gold:194}))!;
+ assert.equal(m.pad,widestPad({mode:'defense',towers:[]}));
+ assert.ok(m.pad!==null);
+ assert.deepEqual(m.timeline.map(e=>[Math.floor(e.t),e.label,e.bad]),[[0,'출발',false],[12,'첫 늑대 도착',true],[27,'성문 함락',true]]);
+ assert.equal(m.plan.length,2);
+ assert.match(m.plan[0],/금색 고리/);
+ assert.equal(defeatMap(end('command',{coreHp:0,time:40}))?.pad,null);
+ assert.equal(defeatMap(end('defense',{coreHp:20,time:40})),null);
+ assert.equal(defeatMap({...end('defense',{coreHp:0}),phase:'won'}),null);
+ assert.equal(defeatMap(end('solo',{coreHp:0})),null);
 });
