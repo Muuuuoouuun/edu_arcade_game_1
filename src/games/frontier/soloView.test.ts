@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, type Frontier } from './engine.ts';
 import { frontierObjectives } from './marker.ts';
-import { crystalPop, exitBanner, markerText, pinWidth, soloRibbon } from './soloView.ts';
+import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, trailPoints, wolfPacks } from './soloView.ts';
 
 const solo = (patch: Partial<Frontier> = {}): Frontier => ({ ...actFrontier(createFrontier('solo'), { type: 'start' }), ...patch });
 
@@ -44,4 +44,32 @@ test('exit banner shows for three seconds from the unlock', () => {
   assert.equal(exitBanner(5, 7.9), true);
   assert.equal(exitBanner(5, 8), false);
   assert.equal(exitBanner(5, 4), false);
+});
+
+test('goal chain: wolves now, then crystals, then the exit', () => {
+  assert.deepEqual(soloChain(solo()).map(c => c.state), ['now', 'next', 'next']);
+  assert.deepEqual(soloChain(solo({ kills: 6, crystals: [0] })).map(c => [c.state, c.value]), [['done', '6/6'], ['now', '1/3'], ['next', '출구']]);
+  assert.deepEqual(soloChain(solo({ kills: 9, crystals: [0, 1, 2] })).map(c => c.state), ['done', 'done', 'now']);
+});
+
+test('target: nearest wolf first, a crystal in reach wins, then crystals, then the open exit', () => {
+  const s = solo();
+  const t = soloTarget(s)!;
+  assert.equal(t.kind, 'wolf');
+  const nearest = Math.min(...s.enemies.map(e => Math.hypot(e.x - s.hero.x, e.z - s.hero.z)));
+  assert.equal(t.metres, Math.round(nearest));
+  assert.equal(soloTarget(solo({ hero: { ...s.hero, x: -19, z: -12 } }))!.id, 'crystal-0');
+  assert.equal(soloTarget(solo({ kills: 6, crystals: [0, 2] }))!.id, 'crystal-1');
+  assert.equal(soloTarget(solo({ kills: 6, crystals: [0, 1, 2] }))!.kind, 'exit');
+  assert.equal(soloTarget(solo({ enemies: [], kills: 3, crystals: [0, 1, 2] })), null);
+});
+
+test('trail dots stop short of both ends; packs group neighbours and sort by distance', () => {
+  const dots = trailPoints({ x: 0, z: 0 }, { x: 10, z: 0 });
+  assert.ok(dots.length >= 5 && dots[0].x >= 1.2 && dots.at(-1)!.x <= 8.8);
+  assert.deepEqual(trailPoints({ x: 0, z: 0 }, { x: 2, z: 0 }), []);
+  const wolf = (id: number, x: number, z: number, hp = 60) => ({ id, x, z, hp, maxHp: 60, cooldown: 0, path: 0 });
+  const packs = wolfPacks(solo({ hero: { ...solo().hero, x: 0, z: 0 }, enemies: [wolf(1, 20, 0), wolf(2, 23, 0), wolf(3, 26, 0), wolf(4, -6, 0), wolf(5, 0, 30, 0)] }), 5);
+  assert.deepEqual(packs.map(p => [p.count, p.metres]), [[1, 6], [3, 23]]);
+  assert.equal(wolfPacks(solo(), 5, 1).length, 1);
 });

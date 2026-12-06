@@ -1,4 +1,4 @@
-import { SOLO_EXIT, soloExitReady, type Frontier } from './engine.ts';
+import { CRYSTALS, EXIT, SOLO_EXIT, distance, soloExitReady, type Frontier, type Point } from './engine.ts';
 import type { Objective } from './marker.ts';
 
 export type SoloRibbon = { kills: number; killsDone: boolean; gems: boolean[]; open: boolean; hp: number; hpFill: number; low: boolean; level: number };
@@ -39,3 +39,61 @@ export function crystalPop(s: Pick<Frontier, 'crystals' | 'crystalClaimedAt' | '
 /** Seconds the ‘출구 열림!’ ribbon stays after the exit unlocks. */
 export const EXIT_BANNER = 3;
 export const exitBanner = (openedAt: number | null, time: number) => openedAt !== null && time >= openedAt && time - openedAt < EXIT_BANNER;
+
+export type ChainStep = { id: 'wolf' | 'gem' | 'exit'; value: string; state: 'done' | 'now' | 'next' };
+
+/** The goal chain the ribbon reads left to right: wolves, then crystals, then the exit. The first unfinished step is ‘now’. */
+export function soloChain(s: Pick<Frontier, 'kills' | 'crystals'>): ChainStep[] {
+  const kills = Math.min(SOLO_EXIT.kills, Math.max(0, s.kills)), gems = Math.min(SOLO_EXIT.crystals, s.crystals.length);
+  const done = [kills >= SOLO_EXIT.kills, gems >= SOLO_EXIT.crystals, false];
+  const now = done.indexOf(false);
+  const values = [`${kills}/${SOLO_EXIT.kills}`, `${gems}/${SOLO_EXIT.crystals}`, '출구'];
+  return (['wolf', 'gem', 'exit'] as const).map((id, i) => ({ id, value: values[i], state: done[i] ? 'done' : i === now ? 'now' : 'next' }));
+}
+
+export type SoloTarget = { kind: 'wolf' | 'crystal' | 'exit'; point: Point; metres: number; id: string };
+
+/**
+ * Where the current chain step points: the nearest living wolf while wolves are owed, else the nearest crystal left,
+ * else the exit. Crystals can be picked up early, so a crystal within reach beats a far wolf.
+ */
+export function soloTarget(s: Pick<Frontier, 'kills' | 'crystals' | 'hero' | 'enemies'>): SoloTarget | null {
+  const near = <T extends { point: Point }>(list: T[]) => list.reduce<T | null>((best, o) => !best || distance(s.hero, o.point) < distance(s.hero, best.point) ? o : best, null);
+  const gems = CRYSTALS.flatMap((point, i) => s.crystals.includes(i) ? [] : [{ kind: 'crystal' as const, point, id: `crystal-${i}` }]);
+  const gem = near(gems);
+  const pick = (o: { kind: SoloTarget['kind']; point: Point; id: string } | null): SoloTarget | null => o ? { ...o, metres: Math.round(distance(s.hero, o.point)) } : null;
+  if (s.kills < SOLO_EXIT.kills) {
+    const wolf = near(s.enemies.filter(e => e.hp > 0).map(e => ({ kind: 'wolf' as const, point: { x: e.x, z: e.z }, id: `wolf-${e.id}` })));
+    if (gem && distance(s.hero, gem.point) < SOLO_REACH) return pick(gem);
+    return pick(wolf ?? gem);
+  }
+  if (gem) return pick(gem);
+  return soloExitReady(s) ? pick({ kind: 'exit', point: EXIT, id: 'exit' }) : null;
+}
+
+/** A crystal this close is worth the detour even while wolves are still owed. */
+export const SOLO_REACH = 8;
+
+/** Points along the straight trail from the hero to the target, so the projected dots follow the ground. */
+export function trailPoints(from: Point, to: Point, step = 1.6, skip = 1.2): Point[] {
+  const d = distance(from, to);
+  if (d <= skip * 2) return [];
+  const out: Point[] = [];
+  for (let t = skip; t < d - skip; t += step) out.push({ x: from.x + (to.x - from.x) * t / d, z: from.z + (to.z - from.z) * t / d });
+  return out;
+}
+
+export type WolfPack = { id: string; point: Point; count: number; metres: number };
+
+/** Living wolves grouped by chains of neighbours within `radius` (8 m keeps a spawn line as one pack), nearest pack first, at most `limit` packs. */
+export function wolfPacks(s: Pick<Frontier, 'enemies' | 'hero'>, radius = 8, limit = 3): WolfPack[] {
+  const alive = s.enemies.filter(e => e.hp > 0), seen = new Set<number>(), packs: WolfPack[] = [];
+  for (const e of alive) {
+    if (seen.has(e.id)) continue;
+    const group = [e]; seen.add(e.id);
+    for (let i = 0; i < group.length; i++) for (const o of alive) if (!seen.has(o.id) && distance(group[i], o) <= radius) { seen.add(o.id); group.push(o); }
+    const point = { x: group.reduce((a, g) => a + g.x, 0) / group.length, z: group.reduce((a, g) => a + g.z, 0) / group.length };
+    packs.push({ id: `pack-${Math.min(...group.map(g => g.id))}`, point, count: group.length, metres: Math.round(distance(s.hero, point)) });
+  }
+  return packs.sort((a, b) => a.metres - b.metres).slice(0, limit);
+}
