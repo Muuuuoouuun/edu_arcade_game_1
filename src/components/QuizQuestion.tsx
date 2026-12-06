@@ -1,13 +1,23 @@
 import { QUIZ_TOPICS } from '../games/quizData';
 import type { QuizQuestion as Question } from '../games/quizData';
+import { QUIZ_GLYPH } from '../games/playHud';
+import type { WheelSlot } from '../games/playHud';
 
-export function QuizQuestion({ question, index, count }: { question: Question; index: number; count: number }) {
-  return <div className={`quiz-question ${question.flag ? 'with-flag' : ''}`}>
-    <div className="quiz-question-meta"><span>{QUIZ_TOPICS[question.topic].label}</span><span>{index + 1} / {count}</span></div>
+export function QuizQuestion({ question, index, wheel, aha, onNext }: { question: Question; index: number; wheel: WheelSlot[] | null; aha: boolean; onNext: () => void }) {
+  const label = QUIZ_TOPICS[question.topic].label;
+  return <div className={`quiz-question ${question.flag ? 'with-flag' : ''}`} data-topic={question.topic}>
+    <div className="quiz-question-meta">
+      <b className="quiz-medal" data-topic={question.topic} aria-hidden="true">{QUIZ_GLYPH[question.topic]}</b>
+      <span className="quiz-q">{label} · Q{index + 1}</span>
+      {wheel ? <span className="quiz-wheel" role="img" aria-label={`주제 순서 ${wheel.map(s => QUIZ_TOPICS[s.topic as keyof typeof QUIZ_TOPICS].label).join(', ')}`}>{wheel.map((slot, i) => <i key={i} data-topic={slot.topic} data-state={slot.state}>{slot.glyph}</i>)}</span> : null}
+    </div>
     <div className="quiz-prompt" key={question.id}>
-      {question.flag ? <img className="quiz-flag" src={`/flags/${question.flag}.svg`} alt={question.flagDescription} draggable={false}/> : <span className="quiz-question-number" aria-hidden="true">Q.</span>}
+      {question.flag ? <img className="quiz-flag" src={`/flags/${question.flag}.svg`} alt={question.flagDescription} draggable={false}/> : null}
       <h2>{question.prompt}</h2>
     </div>
+    {aha ? <button className="quiz-aha" onClick={onNext} aria-label={`아하! 정답은 ${question.answer}. ${question.explanation} 눌러서 다음 문제`}>
+      <b>아하! 정답은 {question.answer}</b><span>{question.explanation}</span><i className="quiz-aha-bar" aria-hidden="true"/>
+    </button> : null}
   </div>;
 }
 

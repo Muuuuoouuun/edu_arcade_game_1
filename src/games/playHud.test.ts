@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS } from './playHud.ts';
+import { makeQuizDeck } from './quiz.ts';
 
 test('time dial: whole seconds left, ring fill, red under ten seconds, clamped', () => {
   assert.deepEqual(timeDial(60_000), { sec: 60, fill: 1, low: false });
@@ -113,4 +114,25 @@ test('mathSlot shows ? until the right answer is caught', () => {
   assert.deepEqual(mathSlot('11', null), { text: '?', solved: false });
   assert.deepEqual(mathSlot('11', { correct: false }), { text: '?', solved: false });
   assert.deepEqual(mathSlot('11', { correct: true }), { text: '11', solved: true });
+});
+
+test('quiz feedback: quick on a hit, aha pause on a quiz miss, clock holds only then', () => {
+  assert.equal(feedbackDelay('quiz', true), 280);
+  assert.equal(feedbackDelay('quiz', false), QUIZ_AHA_MS);
+  assert.equal(feedbackDelay('math', false), 850);
+  assert.equal(holdsClock(true, false), true);
+  assert.equal(holdsClock(true, true), false);
+  assert.equal(holdsClock(false, false), false);
+});
+
+test('quiz wheel: mixed deck shows its block of four topics, single topic shows none', () => {
+  const mixed = makeQuizDeck('mixed', 7).map(q => q.topic);
+  const wheel = quizWheel(mixed, 5)!;
+  assert.equal(wheel.length, 4);
+  assert.deepEqual(wheel.map(s => s.state), ['done', 'on', 'next', 'next']);
+  assert.equal(new Set(wheel.map(s => s.glyph)).size, 4);
+  assert.equal(wheel[1].topic, mixed[5]);
+  assert.equal(quizWheel(makeQuizDeck('flags', 7).map(q => q.topic), 2), null);
+  assert.equal(quizWheel(mixed, mixed.length), null);
+  assert.equal(quizWheel(['flags', 'idioms'], 1), null);
 });

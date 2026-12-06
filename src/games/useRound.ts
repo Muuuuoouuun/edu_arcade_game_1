@@ -4,9 +4,10 @@ import type { GameId } from './engine';
 import { NATIVE_BACKGROUND } from '../lib/nativeEvents';
 import { playSound } from '../lib/sound';
 import { makeQuizDeck } from './quiz';
+import { feedbackDelay, holdsClock } from './playHud';
 import type { QuizMode, QuizQuestion } from './quizData';
 
-type Feedback = { correct: boolean; selected: string; answer: string; points: number };
+type Feedback = { correct: boolean; selected: string; answer: string; points: number; hold?: boolean };
 type State = {
   phase: 'countdown' | 'playing' | 'paused' | 'result'; countdown: number; resumePhase?: 'countdown' | 'playing';
   remaining: number; score: number; combo: number; maxCombo: number;
@@ -33,6 +34,7 @@ function reducer(s: State, a: Action): State {
   if (a.type === 'resume' && s.phase === 'paused') return { ...s, phase: s.resumePhase ?? 'playing' };
   if (s.phase !== 'playing') return s;
   if (a.type === 'tick') {
+    if (s.feedback?.hold) return s;
     const remaining = Math.max(0, s.remaining - a.delta);
     return { ...s, remaining, phase: remaining === 0 ? 'result' : s.phase };
   }
@@ -43,7 +45,7 @@ function reducer(s: State, a: Action): State {
       correct: s.correct + Number(a.correct), total: s.total + 1,
       mistakes: a.correct ? s.mistakes : [...s.mistakes, a.explanation],
       reviews: a.quizQuestion ? [...s.reviews, { question: a.quizQuestion, selected: a.selected, correct: a.correct }] : s.reviews,
-      feedback: { correct: a.correct, selected: a.selected, answer: a.answer, points } };
+      feedback: { correct: a.correct, selected: a.selected, answer: a.answer, points, ...(holdsClock(Boolean(a.quizQuestion), a.correct) ? { hold: true } : {}) } };
   }
   if (a.type === 'next') return a.complete ? { ...s, feedback: null, phase: 'result' } : { ...s, feedback: null, index: s.index + 1 };
   if (a.type === 'flip' && s.flipped.length < 2 && !s.flipped.includes(a.id)) {
@@ -100,7 +102,7 @@ export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed
   useEffect(() => {
     if (!state.feedback || state.phase !== 'playing') return;
     const complete = game === 'quiz' && state.index + 1 === quizDeck.length;
-    const timer = window.setTimeout(() => dispatch({ type: 'next', complete }), state.feedback.correct ? 280 : 850);
+    const timer = window.setTimeout(() => dispatch({ type: 'next', complete }), feedbackDelay(game, state.feedback.correct));
     return () => clearTimeout(timer);
   }, [state.feedback, state.phase, state.index, game, quizDeck.length]);
   useEffect(() => {
@@ -145,6 +147,12 @@ export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed
     return () => window.removeEventListener('keydown', keydown);
   }, [answer, question.choices, state.phase, game]);
 
-  return { state, question, quizQuestion, quizCount: quizDeck.length, cards, answer, flip,
+  const quizTopics = useMemo(() => quizDeck.map(q => q.topic), [quizDeck]);
+  /** Skip the rest of the feedback pause (tapping the aha card). */
+  const advance = useCallback(() => {
+    if (state.phase !== 'playing' || !state.feedback) return;
+    dispatch({ type: 'next', complete: game === 'quiz' && state.index + 1 === quizDeck.length });
+  }, [state.phase, state.feedback, state.index, game, quizDeck.length]);
+  return { state, question, quizQuestion, quizCount: quizDeck.length, quizTopics, advance, cards, answer, flip,
     pause: () => dispatch({ type: 'pause' }), resume: () => dispatch({ type: 'resume' }), skip: () => dispatch({ type: 'skip' }) };
 }

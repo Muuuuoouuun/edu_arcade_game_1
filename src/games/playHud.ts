@@ -156,3 +156,37 @@ export function mathChip(prompt: string, level: number): string {
 export function mathSlot(answer: string, feedback: { correct: boolean } | null | undefined): { text: string; solved: boolean } {
   return feedback?.correct ? { text: answer, solved: true } : { text: '?', solved: false };
 }
+
+/* Design loop 82: quiz-show stage — topic medal and wheel, "aha" card after a miss. */
+
+/** How long a missed quiz question stays up with its one-line explanation (the clock holds meanwhile). */
+export const QUIZ_AHA_MS = 1600;
+
+/** Feedback pause before the next question: quick on a hit, longer on a quiz miss so the aha card can be read. */
+export function feedbackDelay(game: string, correct: boolean): number {
+  if (correct) return 280;
+  return game === 'quiz' ? QUIZ_AHA_MS : 850;
+}
+
+/** Whether the round clock holds during this feedback (only while a quiz miss shows its explanation). */
+export function holdsClock(isQuiz: boolean, correct: boolean): boolean {
+  return isQuiz && !correct;
+}
+
+/** One-letter medal per quiz topic: 국기 · 한국사 · 세계사 · 사자성어. */
+export const QUIZ_GLYPH: Record<string, string> = { flags: '국', 'korean-history': '한', 'world-history': '세', idioms: '사' };
+
+export type WheelSlot = { topic: string; glyph: string; state: 'done' | 'on' | 'next' };
+
+/**
+ * The four-topic wheel for a mixed deck: makeQuizDeck visits every topic once per block of four, so the
+ * block holding `index` shows what was asked, what is up and what comes next. Null when the block is not
+ * four different topics (a single-topic deck, or an uneven tail).
+ */
+export function quizWheel(topics: string[], index: number): WheelSlot[] | null {
+  if (index < 0 || index >= topics.length) return null;
+  const start = index - (index % 4);
+  const block = topics.slice(start, start + 4);
+  if (block.length < 4 || new Set(block).size < 4) return null;
+  return block.map((topic, i) => ({ topic, glyph: QUIZ_GLYPH[topic] ?? '?', state: start + i < index ? 'done' : start + i === index ? 'on' : 'next' }));
+}
