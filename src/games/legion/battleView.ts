@@ -162,3 +162,32 @@ export function dangerPad(s: LegionState, pads: { point: Point; row: 'front' | '
   const front = pads.map((p, i) => ({ i, p })).filter(x => x.p.row === 'front').sort((a, b) => a.p.point.y - b.p.point.y);
   return front[hot]?.i ?? null;
 }
+
+export type PausePlan = {
+  lane: { index: number; name: string; count: number; hot: boolean } | null;
+  kind: UnitKind | null;
+  squads: number;
+  coins: number;
+};
+
+const LANE_NAMES = ['위쪽 길', '가운데 길', '아래쪽 길'];
+
+/**
+ * The pause card during a raid (design loop 99 · 100, 작전 타임): the lane with the most enemies left
+ * and what the gold can still buy, as squads of one kind that fit the gold, the army cap and the
+ * empty pads of that kind's row. The kind follows `reinforceHint` (selected card first). Null outside a raid.
+ */
+export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Point; row: 'front' | 'back' }[], cap: number): PausePlan | null {
+  if (s.phase !== 'wave') return null;
+  const status = legionStatus(s), most = Math.max(0, ...status.lanes);
+  const index = status.hotLane ?? (most > 0 ? status.lanes.indexOf(most) : -1);
+  const lane = index >= 0 ? { index, name: LANE_NAMES[index] ?? `${index + 1}번 길`, count: status.lanes[index], hot: status.hotLane !== null } : null;
+  const kind = reinforceHint(s, selected, pads, cap)?.kind ?? null;
+  let squads = 0;
+  if (kind) {
+    const d = UNIT_DEFS[kind], row = unitRow(kind);
+    const empty = pads.filter(p => p.row === row && !padFilled(s.units, p.point)).length;
+    squads = Math.max(0, Math.min(Math.floor(s.coins / d.cost), Math.floor(Math.max(0, cap - s.units.length) / d.count), empty));
+  }
+  return { lane, kind: squads > 0 ? kind : null, squads, coins: s.coins };
+}

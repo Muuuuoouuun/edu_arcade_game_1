@@ -6,7 +6,7 @@ import type { NextMove } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, unitRow } from '../games/legion/status';
-import { clearedBanner, dangerPad, legionGate, legionWaveNodes, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
+import { clearedBanner, dangerPad, legionGate, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
 import type { GateInfo } from './gateView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
@@ -64,6 +64,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   },[publish]);
   const place=(point:Point)=>{setSuggest(false);setFixPad(null);dispatch({type:'deploy',kind:selected,point});};
   const resume=()=>{if(blockedRef.current||document.hidden)return;pauseRef.current=null;setPauseReason(null);setResetArmed(false);resetClock.current=true;};
+  const reinforceFromPause=(kind:UnitKind)=>{resume();setSelected(kind);setInspected(null);setMessage(`${UNIT_DEFS[kind].name}: 빛나는 빈 칸을 눌러 증원`);};
   const closeHelp=()=>{helpRef.current=false;setHelp(false);resetClock.current=true;};
   /** From the pause screen: swap the pause for the picture help, which also keeps the battle stopped. */
   const helpFromPause=()=>{helpRef.current=true;setHelp(true);pauseRef.current=null;setPauseReason(null);setResetArmed(false);};
@@ -124,7 +125,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const status=legionStatus(state);
   const nodes=legionWaveNodes(state),cleared=clearedBanner(state);
   const hint=disabled?null:reinforceHint(state,selected,PADS,POPULATION_CAP);
-  const budget=reinforceBudget(state,POPULATION_CAP),squads=state.phase==='wave'?squadHealth(state.units,PADS):undefined,danger=disabled||budget===0?null:dangerPad(state,PADS);
+  const budget=reinforceBudget(state,POPULATION_CAP),squads=state.phase==='wave'?squadHealth(state.units,PADS):undefined,danger=blocked||help||terminal||budget===0?null:dangerPad(state,PADS);
   // design loop 64: one-tap suggested army shown as see-through squads, applied right before the start
   const plan=!disabled&&(state.phase==='prep'||state.phase==='intermission')?suggestPlacement(state,PADS):null;
   const showPlan=suggest&&!!plan&&plan.squads.length>0;
@@ -179,8 +180,17 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
     <p className="legion-live-status" role="status">{message}</p>
     {!blocked&&pauseReason&&!terminal?<Dialog title="군단 방어 일시정지" className="legion-sheet legion-pause-sheet" onClose={resume}>
       <h2 className="ls-ribbon">{pauseReason==='system'?'잠시 멈췄어요':'잠시 멈춤'}</h2>
-      <p className="ls-tip">{pauseTip(state,selected,PADS,POPULATION_CAP)}</p>
-      <button className="ls-go" onClick={resume}>계속!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+      {(()=>{const plan=pausePlan(state,selected,PADS,POPULATION_CAP),tip=pauseTip(state,selected,PADS,POPULATION_CAP),go=<button className="ls-go" onClick={resume}>계속!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>;
+        if(!plan)return <><p className="ls-tip">{tip}</p>{go}</>;
+        const d=plan.kind?UNIT_DEFS[plan.kind]:null;
+        return <><div className="ls-plan" role="group" aria-label="지금 작전">
+          <div className="ls-plan-rows">
+            {plan.lane?<p className="ls-plan-row"><span className="ls-lane"><i aria-hidden="true">▲</i>{plan.lane.name} ×{plan.lane.count}</span><span>{plan.lane.hot?<><b>가장 위험!</b>{plan.kind?' 지도에 빨간 고리':''}</>:'적이 가장 많아요'}</span></p>:null}
+            <p className="ls-plan-row">{plan.kind&&d?<><span className="ls-tok" aria-hidden="true"><LegionPortrait kind={plan.kind} index={d.sprite}/></span><span>금화 <b>{plan.coins}G</b> → {d.name} <b>{plan.squads}부대</b> 더 세울 수 있어요</span></>:<span>금화 <b>{plan.coins}G</b> · 다음 보급까지 버텨요</span>}</p>
+            {tip.startsWith('마지막')?<p className="ls-plan-row ls-plan-boss"><span>{tip}</span></p>:null}
+          </div>
+          <div className="ls-plan-btns">{plan.kind&&d?<button className="ls-sq ls-add" onClick={()=>reinforceFromPause(plan.kind!)} aria-label={`${d.name} 증원하러 가기`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>증원하러</span></button>:null}{go}</div>
+        </div></>;})()}
       <nav className="ls-corner ls-left" aria-label="다른 행동">
         <button className="ls-sq" onClick={onExit} aria-label={exitLabel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>나가기</span></button>
         <button className="ls-sq" data-warn data-armed={resetArmed||undefined} onClick={()=>{if(resetArmed||!resetNeedsConfirm(state)){setResetArmed(false);reset();}else setResetArmed(true);}} aria-label={resetArmed?'한 번 더 누르면 처음부터 다시 배치':'처음부터 다시 배치'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg><span>새로 배치</span></button>

@@ -290,3 +290,25 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .dialog.legion-result .lr-btn-fix span{display:grid;justify-items:center;line-height:1.05}
 .dialog.legion-result .lr-btn-fix small{font:800 10.5px system-ui,sans-serif;color:#6a4310}
 @media(prefers-reduced-motion:reduce){.lr-ghost,.lr-foe{animation:none}}
+
+/* Design loop 100: pause = 작전 타임 — battlefield dimmed not blurred, live plan card, reinforce square */
+.dialog-backdrop:has(>.legion-pause-sheet){backdrop-filter:none;background:rgba(6,18,20,.5)}
+.legion-sheet .ls-plan{display:flex;flex-direction:column;align-items:stretch;gap:12px;max-width:min(470px,92vw);padding:12px 14px;border-radius:18px;background:linear-gradient(#1c3b3ef2,#10292bf2);border:2px solid #d6a548;box-shadow:0 10px 30px #000a,inset 0 1px 0 #ffffff22}
+.legion-sheet .ls-plan-rows{display:flex;flex-direction:column;gap:8px;min-width:0}
+.legion-sheet .ls-plan-row{display:flex;align-items:center;gap:10px;margin:0;font-size:14px;font-weight:800;line-height:1.35;color:#e9f3f1}
+.legion-sheet .ls-plan-row b{color:#ffd23f}
+.legion-sheet .ls-plan-boss{font-size:13px;color:#ffc2b5}
+.legion-sheet .ls-lane{flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 9px;border-radius:15px;background:linear-gradient(#e0484f,#b8303a);box-shadow:0 3px 0 #7a1c24;color:#fff;font-weight:900;white-space:nowrap}
+.legion-sheet .ls-lane i{font-style:normal;font-size:11px}
+.legion-sheet .ls-tok{flex:none;width:46px;height:40px;border-radius:10px;border:2px solid #d6a548;background:#243034;overflow:hidden;display:grid;place-items:center;box-shadow:0 3px 0 #0006}
+.legion-sheet .ls-tok>*{width:100%;height:100%}
+.legion-sheet .ls-plan-btns{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.legion-sheet button.ls-add svg{background:linear-gradient(#5fd889,#2fa35a);border-color:#c9f5d6;box-shadow:0 4px 0 #1d6b3b;stroke:#fff;stroke-width:3}
+.legion-sheet button.ls-add:active svg{transform:translateY(3px);box-shadow:0 1px 0 #1d6b3b}
+@media (max-height:460px) and (orientation:landscape){
+  .legion-sheet .ls-plan{flex-direction:row;align-items:center;max-width:min(640px,94vw);gap:16px}
+  .legion-sheet .ls-plan-btns{flex:none}
+  .legion-sheet .ls-plan button.ls-go{min-height:50px;padding:0 22px;font-size:21px}
+  .dialog.legion-pause-sheet:has(.ls-plan){justify-content:flex-end;padding-bottom:82px}
+}
+@media (min-width:1000px) and (min-height:620px){.legion-sheet .ls-plan{min-width:440px}.legion-sheet .ls-plan-row{font-size:15px}}

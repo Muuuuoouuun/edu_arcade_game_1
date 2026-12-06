@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
-import { WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
+import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
 import { clearedBanner, dangerPad, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
@@ -139,4 +139,22 @@ test('dangerPad points at the front pad facing the busiest lane', () => {
   assert.equal(dangerPad(raid, PADS), 0, 'top lane → top front pad');
   assert.equal(dangerPad({ ...raid, enemies: raid.enemies.map(e => ({ ...e, lane: 1 })) }, PADS), 1);
   assert.equal(dangerPad(createLegion(), PADS), null);
+});
+
+test('pause plan (작전 타임): busiest lane and squads the gold can still buy', async () => {
+  const { pausePlan } = await import('./battleView.ts');
+  assert.equal(pausePlan(createLegion(), 'shield', PADS, 24), null);
+  const s = started();
+  const plan = pausePlan(s, 'archer', PADS, 24)!;
+  assert.ok(plan.lane && plan.lane.count > 0, 'a lane with enemies');
+  assert.equal(plan.lane!.name, ['위쪽 길', '가운데 길', '아래쪽 길'][plan.lane!.index]);
+  assert.equal(plan.kind, 'archer');
+  const backEmpty = PADS.filter(p => p.row === 'back' && !s.units.some(u => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70)).length;
+  assert.equal(plan.squads, Math.min(Math.floor(s.coins / UNIT_DEFS.archer.cost), Math.floor((24 - s.units.length) / UNIT_DEFS.archer.count), backEmpty));
+  assert.equal(plan.coins, s.coins);
+  const broke = pausePlan({ ...s, coins: 0 }, 'archer', PADS, 24)!;
+  assert.equal(broke.kind, null);
+  assert.equal(broke.squads, 0);
+  const full = pausePlan(s, 'archer', PADS, s.units.length)!;
+  assert.equal(full.kind, null);
 });
