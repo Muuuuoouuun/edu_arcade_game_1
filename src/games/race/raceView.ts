@@ -1,4 +1,4 @@
-import { LAPS, LAP_LENGTH, RACE_LENGTH, raceLap, type RaceState } from './engine.ts';
+import { LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, raceLap, type RaceState } from './engine.ts';
 
 export type CourseDot = { id: string; name: string; at: number; me: boolean };
 
@@ -70,4 +70,31 @@ export function racePauseTip(inGate: boolean, metersToBox: number | null): strin
   if (inGate) return '문제를 읽고 정답 차선으로!';
   if (metersToBox !== null && Number.isFinite(metersToBox)) return `다음 상자까지 ${Math.max(0, Math.ceil(metersToBox))} m · 정답 차선으로!`;
   return '마지막 스퍼트! 결승선까지 달려요';
+}
+
+/** Answer buttons wear the colour of the box in their lane (the renderer tints lane 2 red and lane 3 blue). */
+export const LANE_TONES = ['violet', 'red', 'blue'] as const;
+
+/** The road sign's distance ring: metres to the box and how much of the preview stretch is left (1 → 0). */
+export function gateRing(s: Pick<RaceState, 'gates' | 'gateIndex' | 'distance'>): { metres: number; fill: number } | null {
+  const gate = activeGate(s as RaceState);
+  if (!gate) return null;
+  const left = Math.max(0, gate.at - s.distance);
+  return { metres: Math.ceil(left * METERS_PER_UNIT), fill: Math.min(1, left / PREVIEW_DISTANCE) };
+}
+
+export type StreakCell = 'ok' | 'bad' | 'now' | 'next';
+
+/** One cell per box in the race: answered boxes show right or wrong, the box on screen is ‘now’. */
+export function answerStreak(s: Pick<RaceState, 'gates' | 'gateIndex' | 'distance' | 'reviews'>): StreakCell[] {
+  const on = activeGate(s as RaceState) ? s.gateIndex : -1;
+  return s.gates.map((_, i) => i < s.reviews.length ? (s.reviews[i].correct ? 'ok' : 'bad') : i === on ? 'now' : 'next');
+}
+
+/** The aha card for the box just missed: which lane held the answer, the answer and its one-line explanation. */
+export function missCard(s: Pick<RaceState, 'notice' | 'reviews'>): { lane: number; answer: string; explanation: string } | null {
+  if (s.notice?.kind !== 'wrong') return null;
+  const review = s.reviews.at(-1);
+  if (!review || review.correct) return null;
+  return { lane: review.question.choices.indexOf(review.question.answer), answer: review.question.answer, explanation: review.question.explanation };
 }

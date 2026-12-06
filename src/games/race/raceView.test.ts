@@ -58,3 +58,23 @@ test('race clock and pit-stop tip', async () => {
   assert.equal(racePauseTip(false, 189.2), '다음 상자까지 190 m · 정답 차선으로!');
   assert.equal(racePauseTip(false, null), '마지막 스퍼트! 결승선까지 달려요');
 });
+
+test('kart v2: distance ring, answer streak and the aha card after a miss', async () => {
+  const { gateRing, answerStreak, missCard } = await import('./raceView.ts');
+  const { PREVIEW_DISTANCE, METERS_PER_UNIT } = await import('./engine.ts');
+  const s = createRace(7);
+  assert.equal(gateRing(s), null);
+  const near = { ...s, distance: s.gates[0].at - PREVIEW_DISTANCE / 2 };
+  const ring = gateRing(near)!;
+  assert.equal(ring.fill, .5);
+  assert.equal(ring.metres, Math.ceil(PREVIEW_DISTANCE / 2 * METERS_PER_UNIT));
+  assert.deepEqual(answerStreak(near).slice(0, 2), ['now', 'next']);
+  assert.equal(answerStreak(near).length, s.gates.length);
+  const q = s.gates[0].question, wrong = q.choices.find(c => c !== q.answer)!;
+  const after = { ...near, gateIndex: 1, reviews: [{ question: q, selected: wrong, correct: false, outcome: 'slow' as const }], notice: { id: 1, kind: 'wrong' as const, title: '', body: '', ttl: 4 } };
+  assert.equal(answerStreak(after)[0], 'bad');
+  const card = missCard(after)!;
+  assert.equal(q.choices[card.lane], q.answer);
+  assert.equal(card.explanation, q.explanation);
+  assert.equal(missCard({ ...after, notice: { ...after.notice, kind: 'correct' } }), null);
+});
