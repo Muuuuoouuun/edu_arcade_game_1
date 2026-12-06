@@ -15,6 +15,8 @@ export type Enemy=Point&{id:number;hp:number;cooldown:number;path:number;maxHp?:
 export type FallenWood={enemy:Enemy;at:number};
 export type Frontier={mode:Mode;phase:'ready'|'playing'|'won'|'lost';paused:boolean;speed:1|2;time:number;wave:number;remaining:number;spawnIn:number;gold:number;coreHp:number;coreHitAt?:number;hero:Point&{hp:number;maxHp:number;target:Point;heading:number;moving:boolean;strike:number;cooldown:number;skill:number;dash:number;dashTrace?:DashTrace;dashMotion?:DashMotion;walkDistance:number;walkStartDistance?:number;settle?:{time:number;walkTime:number;walkWeight?:number};attack?:HeroAttack};squad:SquadMember[];enemies:Enemy[];towers:Tower[];bolts:Bolt[];beacon:number;crystals:number[];crystalClaimedAt?:Record<number,number>;fallen?:FallenWood[];kills:number;xp:number;level:number;serial:number;effects:{id:number;from:Point;to:Point;kind:'shot'|'skill'|'hit'|'impact'|'club'|'hammer'|'shockwave';life:number}[];message:string};
 export const MODES={defense:{name:'성문 방어',tag:'타워 디펜스',goal:'3개 웨이브를 막고 성문을 지키세요.',control:'빛나는 건설 지점을 눌러 포탑을 배치·강화하세요.',size:40},command:{name:'변경 지휘',tag:'디펜스 + 분대 지휘',goal:'분대로 동쪽 봉화를 점령하고 3개 웨이브를 막으세요.',control:'땅을 눌러 분대 이동 · 가까운 건설 지점에 전초 포탑 배치',size:64},solo:{name:'수정 원정',tag:'영웅 직접 조작',goal:'적 6마리·수정 3개를 확보한 뒤 동쪽 출구로 이동하세요.',control:'WASD / 방향 패드 이동 · 근접 강타 Q · 충격파 E · 돌진 Space (준비 취소)',size:64}} as const;
+/** 성문 방어 gives a build window before wave 1; calling a waiting wave early pays CALL_BONUS gold per second left. */
+export const DEFENSE_PREP=8,CALL_BONUS=2;
 export const TOWER_RANGE=12,TOWER_COST={build:60,upgrade:90,maxLevel:3} as const;
 export const PADS:Point[]=[{x:-21,z:12},{x:-9,z:8},{x:-24,z:-7},{x:-7,z:-16},{x:15,z:5},{x:19,z:-12}];
 export const CORE={x:-14,z:21},BEACON={x:19,z:-17},EXIT={x:23,z:-23};
@@ -58,15 +60,16 @@ function strike(s:Frontier){
  beginHeroAttack(s,'basic',e.id,Math.atan2(e.x-s.hero.x,e.z-s.hero.z));
 }
 function cancelHeroAttack(s:Frontier){const a=s.hero.attack;if(a&&!a.hit){if(a.kind==='basic')s.hero.cooldown=0;else s.hero.skill=0;}s.hero.attack=undefined;s.hero.strike=0;}
-export type Command={type:'start'|'pause'|'speed'|'attack'|'skill'|'dash'|'interact'}|{type:'move';point:Point}|{type:'build';pad:number};
+export type Command={type:'start'|'pause'|'speed'|'attack'|'skill'|'dash'|'interact'|'call'}|{type:'move';point:Point}|{type:'build';pad:number};
 export function actFrontier(previous:Frontier,a:Command):Frontier{
  if(a.type==='pause')return previous.phase==='playing'?{...previous,paused:!previous.paused}:previous;
  if(a.type==='speed')return previous.phase==='playing'?{...previous,speed:previous.speed===1?2:1}:previous;
  if(previous.paused||previous.phase==='won'||previous.phase==='lost')return previous;
  if(a.type==='build'&&previous.mode==='solo'||a.type==='move'&&previous.mode==='defense'||a.type==='attack'&&previous.mode!=='solo'||a.type==='skill'&&previous.mode==='defense'||a.type==='dash'&&previous.mode!=='solo'||a.type==='interact'&&previous.mode!=='solo')return previous;
+ if(a.type==='call'){if(previous.mode==='solo'||previous.phase!=='playing'||previous.paused||previous.enemies.length||previous.remaining!==6+previous.wave*2||!(previous.spawnIn>0))return previous;const bonus=Math.ceil(previous.spawnIn)*CALL_BONUS;return {...previous,gold:previous.gold+bonus,spawnIn:0,message:`일찍 출발 · 금화 +${bonus}`};}
  const s=clone(previous);
  if(a.type==='start'&&s.phase==='ready'){
-  s.phase='playing';s.wave=1;s.remaining=s.mode==='solo'?0:8;s.spawnIn=.5;
+  s.phase='playing';s.wave=1;s.remaining=s.mode==='solo'?0:8;s.spawnIn=s.mode==='defense'?DEFENSE_PREP:.5;
   if(s.mode==='solo')s.enemies=Array.from({length:10},(_,i)=>({id:s.serial++,x:i<5?-22+i*3:13+(i-5)*2,z:i<5?-20+(i%2)*7:-17+(i%3)*10,hp:60,maxHp:60,cooldown:0,path:0}));
   s.message=MODES[s.mode].control;return s;
  }

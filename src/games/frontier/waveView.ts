@@ -1,4 +1,4 @@
-import { CORE, PADS, PATH, distance, type Frontier } from './engine.ts';
+import { CALL_BONUS, CORE, DEFENSE_PREP, PADS, PATH, TOWER_COST, TOWER_RANGE, distance, type Frontier, type Point } from './engine.ts';
 import { padVisible } from './gate.ts';
 
 /** Gate health at the start of every defense or command battle (`createFrontier`). */
@@ -26,25 +26,77 @@ export function gateFill(s: Pick<Frontier, 'coreHp'>): number {
 /** Wolves still to beat this wave: those on the field plus those not yet out of the den. */
 export const foesLeft = (s: Pick<Frontier, 'remaining' | 'enemies'>) => Math.max(0, s.remaining) + s.enemies.length;
 
+/** Rest before waves 2 and 3 (mirrors `stepFrontier`). */
+export const WAVE_REST = 4;
+
 /**
- * The 4-second rest before waves 2 and 3: nothing on the field, the whole next wave still waiting
- * and the timer running. Gives the banner its wave number, countdown and the supply just paid.
+ * A wave waiting to leave the den: nothing on the field, the whole wave still waiting and the timer
+ * running. That is the 4-second rest before waves 2 and 3, and in 성문 방어 also the build window
+ * before wave 1. Gives the banner its wave number, countdown, ring size, the supply just paid and the
+ * gold for calling the wave now.
  */
-export function waveBreak(s: Pick<Frontier, 'phase' | 'paused' | 'wave' | 'remaining' | 'enemies' | 'spawnIn'>): { wave: number; count: number; supply: number } | null {
-  if (s.phase !== 'playing' || s.wave < 2 || s.enemies.length || s.remaining !== waveSize(s.wave) || !(s.spawnIn > 0)) return null;
-  return { wave: s.wave, count: Math.ceil(s.spawnIn), supply: WAVE_SUPPLY };
+export function waveBreak(s: Pick<Frontier, 'phase' | 'paused' | 'wave' | 'remaining' | 'enemies' | 'spawnIn'> & { mode?: Frontier['mode'] }): { wave: number; count: number; total: number; supply: number; bonus: number } | null {
+  const prep = s.wave === 1 && s.mode === 'defense';
+  if (s.phase !== 'playing' || (s.wave < 2 && !prep) || s.enemies.length || s.remaining !== waveSize(s.wave) || !(s.spawnIn > 0)) return null;
+  const count = Math.ceil(s.spawnIn);
+  return { wave: s.wave, count, total: prep ? DEFENSE_PREP : WAVE_REST, supply: prep ? 0 : WAVE_SUPPLY, bonus: count * CALL_BONUS };
 }
 
 /** Where the wolves come out, for the incoming-count sign. */
 export const DEN = PATH[0];
 
+/** Length of the wolf path (PATH) that a tower on this pad can reach, sampled every 0.25. */
+export function pathCover(pad: Point, range = TOWER_RANGE): number {
+  let covered = 0;
+  for (let i = 1; i < PATH.length; i++) {
+    const a = PATH[i - 1], b = PATH[i], len = distance(a, b), steps = Math.max(1, Math.ceil(len / .25));
+    for (let k = 0; k < steps; k++) {
+      const t = (k + .5) / steps;
+      if (distance({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, pad) <= range) covered += len / steps;
+    }
+  }
+  return covered;
+}
+
+/** The empty, visible 성문 방어 pad that covers the most path: where the next tower helps most. */
+function widestPad(s: Pick<Frontier, 'mode' | 'towers'>): number | null {
+  let best: number | null = null, bestCover = -1;
+  PADS.forEach((p, i) => {
+    if (!padVisible(s.mode, i) || s.towers.some(t => t.pad === i)) return;
+    const c = pathCover(p);
+    if (c > bestCover + 1e-6 || (Math.abs(c - bestCover) <= 1e-6 && best !== null && distance(p, CORE) < distance(PADS[best], CORE))) { best = i; bestCover = c; }
+  });
+  return best;
+}
+
 /**
- * First-visit coach for 성문 방어: until the first tower stands, point at the visible pad
- * closest to the gate. Gone once anything is built or a pad is already selected.
+ * First-visit coach for 성문 방어: until the first tower stands, point at the pad that covers the most
+ * path (ties go to the one nearer the gate). Gone once anything is built or a pad is already selected.
  */
 export function coachPad(s: Pick<Frontier, 'mode' | 'phase' | 'paused' | 'towers'>, armed: number | null): number | null {
   if (s.mode !== 'defense' || s.phase !== 'playing' || s.paused || s.towers.length || armed !== null) return null;
-  let best: number | null = null;
-  PADS.forEach((p, i) => { if (padVisible(s.mode, i) && (best === null || distance(p, CORE) < distance(PADS[best], CORE))) best = i; });
-  return best;
+  return widestPad(s);
+}
+
+/** After the coach: keep a small 추천 badge on the best empty pad while a new tower is affordable. */
+export function bestPad(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>): number | null {
+  if (s.mode !== 'defense' || s.phase !== 'playing' || s.gold < TOWER_COST.build) return null;
+  return widestPad(s);
+}
+
+/** Gate health a biting wolf takes per hit (mirrors `stepFrontier`). */
+export const GATE_BITE = 10;
+
+/** How long the gate keeps its hit ring after a bite (seconds). */
+export const GATE_ALARM_SECONDS = .6;
+
+/**
+ * Gate alarm for 성문 방어 and 지휘: `hit` right after the gate lost health, how many wolves are
+ * biting it, and `low` once a third or less is left (red screen edge + 성문 위험!).
+ */
+export function gateAlarm(s: Pick<Frontier, 'phase' | 'mode' | 'time' | 'coreHp' | 'coreHitAt' | 'enemies'>): { hit: boolean; biting: number; low: boolean } | null {
+  if (s.phase !== 'playing' || s.mode === 'solo') return null;
+  const age = s.coreHitAt === undefined ? Infinity : s.time - s.coreHitAt;
+  const biting = s.enemies.filter(e => e.hp > 0 && e.attack && e.attack.target !== 'hero').length;
+  return { hit: age >= 0 && age < GATE_ALARM_SECONDS, biting, low: s.coreHp > 0 && s.coreHp <= GATE_MAX_HP / 3 };
 }
