@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion, retryOpening, stepLegion } from './engine.ts';
-import { legionResult, legionStars } from './result.ts';
+import { legionResult, legionStars, nextMove, raidFoe } from './result.ts';
 import type { LegionState, UnitKind } from './types.ts';
 
 const deploy = (s: LegionState, kind: UnitKind, x = 1050, y = 450) => actLegion(s, { type: 'deploy', kind, point: { x, y } });
@@ -90,4 +90,36 @@ test('legionResult v2: record defeat, primary button, squad strip, lane callout 
   assert.equal(perfect.laneCall, null);
   assert.equal(perfect.say, '한 마리도 안 놓쳤어요!');
   assert.deepEqual([legionStars(true, 18), legionStars(true, 17), legionStars(true, 10), legionStars(true, 9), legionStars(false, 20)], [3, 2, 2, 1, 0]);
+});
+
+test('result v3: next move on the map and the raid foe chip', () => {
+  const pads = [
+    { point: { x: 970, y: 300 }, row: 'front' as const }, { point: { x: 970, y: 450 }, row: 'front' as const }, { point: { x: 970, y: 610 }, row: 'front' as const },
+    { point: { x: 1210, y: 300 }, row: 'back' as const }, { point: { x: 1210, y: 450 }, row: 'back' as const }, { point: { x: 1210, y: 610 }, row: 'back' as const },
+  ];
+  const squad = (kind: UnitKind, x: number, y: number) => [0, 1, 2].map(k => ({ kind, x: x + k * 8, y: y + k * 8 }));
+  // shields only, bottom lane broke: an archer behind, on the back pad nearest the bottom lane's line
+  const shields = { phase: 'lost' as const, breaches: [0, 0, 13] as [number, number, number], opening: { coins: 100, units: squad('shield', 970, 450) } };
+  const a = nextMove(shields, 'archer', pads)!;
+  assert.equal(a.kind, 'archer');
+  assert.equal(pads[a.pad].row, 'back');
+  assert.equal(a.pad, 4);
+  assert.deepEqual(a.plan, ['가운데 뒤 칸에 궁수 90G', '남은 10G는 습격 사이 증원']);
+  // shields + archers with gold left, middle lane broke: next archer on an empty back pad, not the taken one
+  const mixed = { phase: 'lost' as const, breaches: [7, 12, 2] as [number, number, number], opening: { coins: 230, units: [...squad('shield', 970, 450), ...squad('archer', 1210, 450)] } };
+  const b = nextMove(mixed, null, pads)!;
+  assert.equal(b.kind, 'archer');
+  assert.ok([3, 5].includes(b.pad));
+  assert.match(b.plan[0], /^(위|아래) 뒤 칸에 궁수 90G$/);
+  assert.equal(b.plan[1], '남은 140G로 한 부대 더');
+  // only the bottom back pad is free: the plan names it, whatever lane broke
+  const full = { ...mixed, opening: { ...mixed.opening, units: [...mixed.opening.units, ...squad('archer', 1210, 300)] } };
+  assert.equal(nextMove(full, null, pads)!.plan[0], '아래 뒤 칸에 궁수 90G');
+  assert.equal(nextMove({ ...mixed, opening: { ...mixed.opening, coins: 50 } }, null, pads), null, 'no gold for a squad');
+  assert.equal(nextMove({ ...mixed, phase: 'won' as const }, null, pads), null);
+  assert.equal(nextMove({ ...mixed, opening: { coins: 200, units: [] } }, null, pads), null);
+  assert.deepEqual(raidFoe(4), { kind: 'boss', n: 1, text: '4습격 보스 등장!' });
+  assert.equal(raidFoe(2)!.text, '2습격 돌거인 ×6');
+  assert.equal(raidFoe(1)!.text, '1습격 나무 정령 ×12');
+  assert.equal(raidFoe(0), null);
 });

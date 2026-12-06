@@ -1,5 +1,6 @@
-import { POPULATION_CAP, UNIT_DEFS, WAVE_COUNT } from './data.ts';
-import type { LegionState, UnitKind } from './types.ts';
+import { LANES, MONSTER_DEFS, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS } from './data.ts';
+import { kindFor } from './engine.ts';
+import type { LegionState, MonsterKind, Point, UnitKind } from './types.ts';
 
 export const LANE_NAMES = ['위', '가운데', '아래'] as const;
 export type WaveMark = 'cleared' | 'fell' | 'ahead';
@@ -61,4 +62,50 @@ export function legionResult(s: Pick<LegionState, 'phase' | 'wave' | 'kills' | '
     hintKind, need, squad: [...counts].map(([kind, n]) => ({ kind, n: Math.ceil(n / UNIT_DEFS[kind].count) })), say, laneCall, stars,
     primary: !won && (hintKind === 'squad' || opening.length === 0) ? 'reset' : 'retry',
   };
+}
+
+/* Design loop 96: result v3 — the next move on the map, the raid's big foe, and ‘fix this formation’. */
+
+export const FOE_NAMES: Record<MonsterKind, string> = { sprout: '새싹', wood: '나무 정령', frostwolf: '서리늑대', stone: '돌거인', metal: '강철 병정', boss: '보스' };
+
+/** The toughest kind of foe in a raid and how many came: the chip next to the ✕ of the raid that broke the village. */
+export function raidFoe(wave: number): { kind: MonsterKind; n: number; text: string } | null {
+  if (!(wave >= 1 && wave <= WAVE_COUNT)) return null;
+  const counts = new Map<MonsterKind, number>();
+  for (let i = 0; i < WAVE_TOTALS[wave - 1]; i++) { const k = kindFor(wave, i); counts.set(k, (counts.get(k) ?? 0) + 1); }
+  const [kind, n] = [...counts].sort((a, b) => MONSTER_DEFS[b[0]].hp - MONSTER_DEFS[a[0]].hp)[0];
+  return { kind, n, text: n > 1 ? `${wave}습격 ${FOE_NAMES[kind]} ×${n}` : `${wave}습격 ${FOE_NAMES[kind]} 등장!` };
+}
+
+/** Lane height at a given x (the lane polyline, clamped to its ends). */
+function laneY(lane: number, x: number): number {
+  const pts = LANES[lane];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i].x) { const a = pts[i - 1], b = pts[i], t = (x - a.x) / Math.max(1, b.x - a.x); return a.y + (b.y - a.y) * Math.max(0, t); }
+  return pts[pts.length - 1].y;
+}
+
+export type NextMove = { kind: UnitKind; pad: number; cost: number; left: number; lane: number | null; plan: [string, string] };
+
+/**
+ * After a loss with an opening line-up: one squad to add to that line-up and where.
+ * Kind: the missing row first, then an archer while the gold allows, else a shield.
+ * Pad: an empty pad of that row (no opening soldier within 90), closest to the most-breached lane;
+ * the plan names that pad by where it is on the board (위 · 가운데 · 아래, 앞 · 뒤 칸).
+ */
+export function nextMove(s: Pick<LegionState, 'phase' | 'breaches' | 'opening'>, need: UnitKind | null, pads: { point: Point; row: 'front' | 'back' }[]): NextMove | null {
+  if (s.phase !== 'lost' || !s.opening?.units.length) return null;
+  const coins = s.opening.coins, units = s.opening.units;
+  if (units.length >= POPULATION_CAP) return null;
+  const kind: UnitKind = need ?? (coins >= UNIT_DEFS.archer.cost ? 'archer' : 'shield');
+  const cost = UNIT_DEFS[kind].cost;
+  if (cost > coins) return null;
+  const row = BACK.has(kind) ? 'back' : 'front';
+  const breaches = s.breaches ?? [0, 0, 0], top = Math.max(...breaches), lane = top > 0 ? breaches.indexOf(top) : null;
+  const empty = pads.map((p, i) => ({ p, i })).filter(({ p }) => !units.some(u => Math.hypot(u.x - p.point.x, u.y - p.point.y) < 90));
+  const pool = empty.filter(({ p }) => p.row === row).length ? empty.filter(({ p }) => p.row === row) : empty;
+  if (!pool.length) return null;
+  const pick = lane === null ? pool[0] : pool.reduce((a, b) => Math.abs(laneY(lane, b.p.point.x) - b.p.point.y) < Math.abs(laneY(lane, a.p.point.x) - a.p.point.y) ? b : a);
+  const left = coins - cost, name = UNIT_DEFS[kind].name;
+  const y = pads[pick.i].point.y, where = `${y < 375 ? '위' : y < 530 ? '가운데' : '아래'} ${pads[pick.i].row === 'back' ? '뒤' : '앞'} 칸에`;
+  return { kind, pad: pick.i, cost, left, lane, plan: [`${where} ${name} ${cost}G`, left >= cheapest ? `남은 ${left}G로 한 부대 더` : `남은 ${left}G는 습격 사이 증원`] };
 }
