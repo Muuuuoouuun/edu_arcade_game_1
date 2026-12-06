@@ -217,4 +217,5 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 .kr-go-boost{position:absolute;right:-8px;top:-14px;padding:2px 8px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#ffb35c,#f06a1c);border:3px solid #fff;color:#fff;font:900 12px system-ui;text-shadow:none;box-shadow:0 3px 0 #a8460c;white-space:nowrap}
 @media(orientation:landscape) and (max-height:540px){.kr-gap{bottom:calc(100% + 58px);font-size:12px}.kr-box{width:26px;height:26px}.kr-track{gap:5px}}
 @media(max-width:420px){.kr-track{gap:3px;padding:5px 6px}.kr-lap{gap:2px;padding:2px 3px}.kr-box{width:24px;height:24px;font-size:12px}.kr-lap em{width:9px}.kr-run{align-items:center}}
+.rs-main:has(.kr-aha)>:not(.kr-run){opacity:.12;filter:blur(1px);transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.kr-aha,.kr-aha-stamp{animation:none}}
