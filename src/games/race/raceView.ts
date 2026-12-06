@@ -1,4 +1,4 @@
-import { LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, raceLap, type RaceState } from './engine.ts';
+import { LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, raceLap, type Item, type RaceState } from './engine.ts';
 
 export type CourseDot = { id: string; name: string; at: number; me: boolean };
 
@@ -97,4 +97,53 @@ export function missCard(s: Pick<RaceState, 'notice' | 'reviews'>): { lane: numb
   const review = s.reviews.at(-1);
   if (!review || review.correct) return null;
   return { lane: review.question.choices.indexOf(review.question.answer), answer: review.question.answer, explanation: review.question.explanation };
+}
+
+/* Design loop 94: the race result — lap box track, aha card per box, podium gap tag, start booster. */
+
+export type TrackCell = { i: number; lap: number; slot: number; state: 'ok' | 'bad' | 'miss' | 'none'; item: Item | null };
+
+/** Every box of the race by lap: right (with the item it gave), wrong, missed, or never reached. */
+export function resultTrack(s: Pick<RaceState, 'gates' | 'reviews'>): TrackCell[] {
+  const perLap = new Map<number, number>();
+  return s.gates.map((g, i) => {
+    const lap = Math.min(LAPS, Math.floor(g.at / LAP_LENGTH) + 1), slot = (perLap.get(lap) ?? 0) + 1;
+    perLap.set(lap, slot);
+    const r = s.reviews[i];
+    const state = !r ? 'none' : r.correct ? 'ok' : r.outcome === 'miss' ? 'miss' : 'bad';
+    return { i, lap, slot, state, item: r?.correct ? g.reward : null };
+  });
+}
+
+const ORDINAL = ['첫', '두', '세', '네', '다섯'];
+
+/** The aha card for one box of the result track: where it was, what I picked, the answer lane and why. */
+export function trackCard(s: Pick<RaceState, 'gates' | 'reviews'>, i: number): { where: string; mine: string; lane: number; answer: string; explanation: string; prompt: string; choices: string[] } | null {
+  const cell = resultTrack(s)[i], r = s.reviews[i];
+  if (!cell || !r) return null;
+  const q = r.question;
+  return { where: `${cell.lap}바퀴 · ${ORDINAL[cell.slot - 1] ?? cell.slot} 번째 상자`, mine: r.selected ?? '상자를 놓침', lane: q.choices.indexOf(q.answer), answer: q.answer, explanation: q.explanation, prompt: q.prompt, choices: q.choices };
+}
+
+/** ‘n위까지 n초!’ when the kart just above finished within three seconds; the winner gets the gap to 2nd. */
+export function podiumGap(podium: Pick<PodiumEntry, 'me' | 'time'>[], within = 3): { text: string; rank: number } | null {
+  const k = podium.findIndex(e => e.me), me = podium[k];
+  if (!me || me.time === null) return null;
+  const other = k === 0 ? podium[1] : podium[k - 1];
+  if (!other || other.time === null) return null;
+  const gap = Math.abs(me.time - other.time);
+  if (gap > within) return null;
+  const secs = Math.max(1, Math.ceil(gap));
+  return { text: k === 0 ? `2위와 ${secs}초 차!` : `${k}위까지 ${secs}초!`, rank: k + 1 };
+}
+
+/** The re-quiz booster: the first wrong (or missed) box of the race, if any. */
+export function boosterBox(s: Pick<RaceState, 'reviews'>): number | null {
+  const i = s.reviews.findIndex(r => !r.correct);
+  return i < 0 ? null : i;
+}
+
+/** A fresh race that starts with one rocket booster in hand (earned on the result screen). */
+export function withStartBoost<T extends Pick<RaceState, 'inventory'>>(s: T): T {
+  return { ...s, inventory: ['boost', ...s.inventory] };
 }

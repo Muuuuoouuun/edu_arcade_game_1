@@ -39,10 +39,12 @@ export type ResultSheet = { title: string; label: string; count: number; body: R
  * Optional slots let another game reuse the stage: `hero` replaces the character on the pedestal,
  * `banner` the ribbon words and tone, `chips` the record chips, `sheet` the review sheet.
  */
-export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips, sheet: customSheet, pairs }: {
+export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips, sheet: customSheet, pairs, goBadge }: {
   id: GameId; art: ComponentProps<typeof Art>['kind']; score: number; correct: number; total: number; maxCombo: number; bestBefore: number;
   mistakes: string[]; reviews: Review[]; onReplay: () => void; onExit: () => void; onChangeTopic?: () => void;
   hero?: ReactNode; banner?: { text: string; tone: 'record' | 'good' | 'try' }; chips?: ReactNode; sheet?: ResultSheet;
+  /** A small badge on the replay button (race: the booster earned on the result screen). */
+  goBadge?: ReactNode;
   /** Memory: the pairs found this round, shown as cards on a tray instead of a count. */
   pairs?: { en: string; ko: string }[];
 }) {
@@ -85,7 +87,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
           {track.nodes.map((m, i) => <span key={m.name} className={`rs-medal m${i}${m.on ? ' on' : ''}${i === track.tier ? ' now' : ''}`} style={{ left: `${m.pos * 100}%` }} aria-hidden="true">{i === 3 ? '◆' : m.name}<small>{n(m.at)}</small></span>)}
         </div> : <div className="rs-bar" role="img" aria-label={[gauge.left, gauge.right].filter(Boolean).join(', ')}><i style={{ width: `${gauge.fill * 100}%` }}/>{gauge.mark !== null ? <b style={{ left: `calc(${gauge.mark * 100}% - 2px)` }}/> : null}</div>}
         <div className="rs-gauge-label" aria-hidden={!track || undefined}><span>{gauge.left}</span><em>{gauge.right}</em></div>
-        {track?.fresh ? <span className="rs-stamp rs-medal-stamp" aria-hidden="true">{track.fresh} 달성!</span> : gauge.isNew ? <span className="rs-stamp" aria-hidden="true">NEW!</span> : null}
+        {track?.fresh ? <span className="rs-stamp rs-medal-stamp" aria-hidden="true">{track.fresh} 달성!</span> : gauge.isNew ? <span className="rs-stamp" data-first={bestBefore <= 0 || undefined} aria-hidden="true">{bestBefore <= 0 ? '첫 기록!' : 'NEW!'}</span> : null}
       </div>}
       {chips ?? (pairs ? <div className="rs-pair-row"><PairTray pairs={pairs}/><span className="rs-combo"><span className="rs-chip-icon combo" aria-hidden="true">✦</span>{maxCombo}<small> 콤보</small></span></div> : <ul className="rs-chips" aria-label="이번 판 기록">
         <li><span className="rs-chip-icon ok" aria-hidden="true">✔</span>{correct}<small>/{total} {correctLabel}</small></li>
@@ -95,7 +97,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
       {plan?.goal ? <p className="rs-goal"><span className="rs-goal-target" aria-hidden="true"/><span>{plan.goal.title}{plan.goal.sub ? <small>{plan.goal.sub}</small> : null}</span></p> : null}
     </div>
     <div className="rs-actions" inert={sheet || undefined}>
-      <button className="rs-go" onClick={onReplay}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>{plan?.primary ?? '다시!'}</button>
+      <button className="rs-go" onClick={onReplay}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>{plan?.primary ?? '다시!'}{goBadge}</button>
       {hasReview ? <button ref={reviewButton} className="rs-square rs-review" onClick={() => setSheet(true)} aria-label={`${customSheet ? customSheet.title : isQuiz ? '정답과 해설' : '틀린 문제'} 보기${wrong ? `, ${wrong}개` : ''}`}><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>{wrong ? <em aria-hidden="true">{wrong}</em> : null}</span><span aria-hidden="true">{customSheet ? customSheet.label : isQuiz ? '해설' : '오답'}</span></button> : null}
       {isQuiz && onChangeTopic ? <button className="rs-square rs-topic" onClick={onChangeTopic} aria-label="다른 주제 고르기"><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17M3.5 12h17"/></svg></span><span aria-hidden="true">주제</span></button> : null}
       <button className="rs-square rs-list" onClick={onExit} aria-label="게임 목록으로"><span className="rs-sq-face"><svg viewBox="0 0 24 24" className="rs-grid" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></span><span aria-hidden="true">목록</span></button>

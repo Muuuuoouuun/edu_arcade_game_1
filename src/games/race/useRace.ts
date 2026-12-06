@@ -4,6 +4,7 @@ import type { RefObject } from 'react';
 import { createRace, pauseRace, resumeRace, selectLane, startRace, stepRace, useRaceItem } from './engine';
 import type { RaceInput, RaceState } from './engine';
 import { drawRace, loadRaceAssets } from './render';
+import { withStartBoost } from './raceView';
 import type { RaceAssets } from './render';
 import { playSound, unlockAudio } from '../../lib/sound';
 
@@ -32,7 +33,7 @@ export function useRace(canvas: RefObject<HTMLCanvasElement | null>, blocked: bo
   const hold = useCallback((key: string, down: boolean) => { if (down) held.current.add(key); else held.current.delete(key); syncInput(); }, [syncInput]);
   const nudge = useCallback((direction: number) => update(s => s.phase === 'racing' ? { ...s, targetLane: null, x: Math.max(-1.45, Math.min(1.45, s.x + direction * 0.32)) } : s), [update]);
   const start = () => { if (!assets) return; unlockAudio(); playSound('start'); release(); update(startRace); };
-  const restart = () => { unlockAudio(); playSound('start'); release(); update(() => startRace(createRace(newSeed()))); };
+  const restart = (boost = false) => { unlockAudio(); playSound('start'); release(); update(() => { const fresh = createRace(newSeed()); return startRace(boost ? withStartBoost(fresh) : fresh); }); };
 
   useEffect(() => {
     let cancelled = false;

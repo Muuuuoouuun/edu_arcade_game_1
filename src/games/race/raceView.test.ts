@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRace, LAP_LENGTH, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse } from './raceView.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -77,4 +77,33 @@ test('kart v2: distance ring, answer streak and the aha card after a miss', asyn
   assert.equal(q.choices[card.lane], q.answer);
   assert.equal(card.explanation, q.explanation);
   assert.equal(missCard({ ...after, notice: { ...after.notice, kind: 'correct' } }), null);
+});
+
+test('result: lap box track, aha card per box, podium gap and the start booster', () => {
+  const s = createRace(11), g = s.gates;
+  const reviews = [
+    { question: g[0].question, selected: g[0].question.answer, correct: true, outcome: g[0].reward },
+    { question: g[1].question, selected: g[1].question.choices.find(c => c !== g[1].question.answer)!, correct: false, outcome: 'empty' as const },
+    { question: g[2].question, selected: null, correct: false, outcome: 'miss' as const },
+    { question: g[3].question, selected: g[3].question.answer, correct: true, outcome: g[3].reward },
+  ];
+  const track = resultTrack({ gates: g, reviews });
+  assert.equal(track.length, 9);
+  assert.deepEqual(track.map(c => c.state), ['ok', 'bad', 'miss', 'ok', 'none', 'none', 'none', 'none', 'none']);
+  assert.deepEqual(track.map(c => `${c.lap}.${c.slot}`), ['1.1', '1.2', '1.3', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3']);
+  assert.equal(track[0].item, g[0].reward);
+  assert.equal(track[1].item, null);
+  const card = trackCard({ gates: g, reviews }, 1)!;
+  assert.equal(card.where, '1바퀴 · 두 번째 상자');
+  assert.equal(card.mine, reviews[1].selected);
+  assert.equal(card.choices[card.lane], g[1].question.answer);
+  assert.equal(trackCard({ gates: g, reviews }, 2)!.mine, '상자를 놓침');
+  assert.equal(trackCard({ gates: g, reviews }, 6), null);
+  assert.deepEqual(podiumGap([{ me: false, time: 88 }, { me: false, time: 91 }, { me: false, time: 94.2 }, { me: true, time: 95.1 }]), { text: '3위까지 1초!', rank: 4 });
+  assert.equal(podiumGap([{ me: false, time: 88 }, { me: true, time: 95 }]), null, 'more than three seconds behind');
+  assert.deepEqual(podiumGap([{ me: true, time: 80 }, { me: false, time: 82.5 }]), { text: '2위와 3초 차!', rank: 1 });
+  assert.equal(podiumGap([{ me: false, time: 88 }, { me: true, time: null }]), null, 'no tag when not finished');
+  assert.equal(boosterBox({ reviews }), 1);
+  assert.equal(boosterBox({ reviews: reviews.filter(r => r.correct) }), null);
+  assert.deepEqual(withStartBoost(createRace(3)).inventory, ['boost']);
 });

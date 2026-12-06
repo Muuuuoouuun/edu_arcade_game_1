@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard } from '../games/race/raceView';
+import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -24,6 +24,9 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
   const game = useRace(canvas, blocked);
   const s = game.state;
   const recorded = useRef(false), bestBefore = useRef(best);
+  // result screen: the open box card, the one re-quiz try (booster) and its answer
+  const [pick, setPick] = useState<number | null>(null), [guess, setGuess] = useState<number | null>(null);
+  const [tried, setTried] = useState(false), [boost, setBoost] = useState(false);
   const gate = activeGate(s), showChoices = choicesVisible(s);
   const nextGate = s.gates[s.gateIndex];
   const correct = s.reviews.filter(review => review.correct).length;
@@ -35,7 +38,7 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
   const clock = raceClock(s.elapsed, RACE_LIMIT);
 
   useEffect(() => {
-    if (s.phase !== 'finished') { recorded.current = false; bestBefore.current = best; return; }
+    if (s.phase !== 'finished') { recorded.current = false; bestBefore.current = best; setPick(null); setGuess(null); setTried(false); setBoost(false); return; }
     if (recorded.current) return;
     recorded.current = true;
     onFinish({ game: 'race', score, correct, total: s.reviews.length, combo: s.maxCombo, date: new Date().toISOString(), racePlace: racePlace(s), raceTime: s.elapsed, raceFinished: s.finishReason === 'finish' });
@@ -80,11 +83,26 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       tip={racePauseTip(Boolean(gate), gate ? null : nextGate ? (nextGate.at - s.distance) * METERS_PER_UNIT : null)}
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }]}/> : null}
     {s.phase === 'finished' ? (() => {
-      const place = racePlace(s), finished = s.finishReason === 'finish', podium = racePodium(s);
-      const hero = <div className="kr-podium" role="img" aria-label={`최종 순위: ${podium.map((e, n) => `${n + 1}위 ${e.name}${e.time === null ? ' 미완주' : ` ${time(e.time)}`}`).join(', ')}`}>{[2, 1, 3, 4].map(rank => { const e = podium[rank - 1]; return e ? <div key={rank} className={`kr-step kr-p${rank}`} data-me={e.me || undefined}><span className="kr-face" data-rival={e.rival ?? undefined}>{e.me ? <Art kind="race" className="kr-face-art"/> : e.name.slice(0, 1)}</span><b>{rank}</b><small>{e.time === null ? '—' : time(e.time)}</small></div> : null; })}</div>;
-      const chips = <ul className="rs-chips" aria-label="이번 레이스 기록"><li><span className="rs-chip-icon kr-chip-time" aria-hidden="true">⏱</span>{finished ? time(s.elapsed) : '미완주'}<small>{finished ? ' 완주' : ''}</small></li><li><span className="rs-chip-icon ok" aria-hidden="true">?</span>{correct}<small>/{s.reviews.length} 상자</small></li><li><span className="rs-chip-icon combo" aria-hidden="true">✦</span>{s.maxCombo}<small> 콤보</small></li></ul>;
+      const place = racePlace(s), finished = s.finishReason === 'finish', podium = racePodium(s), gap = podiumGap(podium);
+      const hero = <div className="kr-podium" role="img" aria-label={`최종 순위: ${podium.map((e, n) => `${n + 1}위 ${e.name}${e.time === null ? ' 미완주' : ` ${time(e.time)}`}`).join(', ')}`}>{[2, 1, 3, 4].map(rank => { const e = podium[rank - 1]; return e ? <div key={rank} className={`kr-step kr-p${rank}`} data-me={e.me || undefined}>{e.me && gap ? <em className="kr-gap">{gap.text}</em> : null}<span className="kr-face" data-rival={e.rival ?? undefined}>{e.me ? <Art kind="race" className="kr-face-art"/> : e.name.slice(0, 1)}</span><b>{rank}</b><small>{e.time === null ? '—' : time(e.time)}</small></div> : null; })}</div>;
+      const track = resultTrack(s), card = pick !== null ? trackCard(s, pick) : null, quiz = card !== null && !tried && guess === null && pick === boosterBox(s);
+      const answer = (lane: number) => { if (!card) return; setGuess(lane); setTried(true); if (lane === card.lane) setBoost(true); };
+      const open = (i: number) => { setPick(pick === i ? null : i); setGuess(null); };
+      const chips = <div className="kr-run">
+        <ol className="kr-track" aria-label={`정답 상자 ${correct}개 / ${track.length}개`}>{[1, 2, 3].map(lap => <li key={lap} className="kr-lap"><em aria-hidden="true">{lap}</em>{track.filter(c => c.lap === lap).map(c => c.state === 'bad' || c.state === 'miss'
+          ? <button key={c.i} className="kr-box" data-state={c.state} aria-pressed={pick === c.i} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'miss' ? '놓침' : '오답'}, 정답 보기`} onClick={() => open(c.i)}>{c.state === 'miss' ? '·' : '✕'}</button>
+          : <span key={c.i} className="kr-box" data-state={c.state} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'ok' ? '정답' : '못 감'}`}>{c.state === 'ok' ? '✓' : ''}{c.item ? <small aria-hidden="true">{{ boost: '🚀', shield: '🛡', lightning: '⚡' }[c.item]}</small> : null}</span>)}</li>)}</ol>
+        {mistakes.length ? <p className="kr-hint">{tried ? '✕ 상자를 누르면 정답이 보여요' : boosterBox(s) !== null ? '✕ 상자 다시 맞히면 🚀 들고 출발!' : ''}</p> : null}
+        {card ? <div className="kr-aha" role="dialog" aria-label={card.where} data-quiz={quiz || undefined}>
+          <button className="kr-aha-x" onClick={() => setPick(null)} aria-label="닫기">✕</button>
+          {quiz ? <><span className="kr-aha-k">복습 부스터 · {card.where} 다시!</span><b className="kr-aha-q">{card.prompt}</b>
+            <div className="kr-aha-ans">{card.choices.map((c, lane) => <button key={c} data-lane={LANE_TONES[lane]} onClick={() => answer(lane)}><i>{lane + 1}</i>{c}</button>)}</div></>
+          : <><span className="kr-aha-k">{card.where} · 내 답 {guess !== null ? card.choices[guess] : card.mine}</span><b><i data-lane={LANE_TONES[card.lane]}>{card.lane + 1}</i>{card.answer}</b><p>{card.explanation}</p>
+            {guess !== null ? <span className="kr-aha-stamp" data-ok={guess === card.lane || undefined} role="status">{guess === card.lane ? '복습 성공!' : '아깝다!'}</span> : null}</>}
+        </div> : null}
+      </div>;
       const sheet = { title: '아까 그 과학', label: '오답', count: mistakes.length, body: <ol className="race-review-list">{mistakes.map(({ question, selected }) => <li key={question.id}><strong>{question.prompt}</strong><p>내 답: {selected ?? '상자를 놓침'}</p><b>정답: {question.answer}</b><p>{question.explanation}</p></li>)}</ol> };
-      return <ResultStage id="race" art="race" score={score} correct={correct} total={s.reviews.length} maxCombo={s.maxCombo} bestBefore={bestBefore.current} mistakes={[]} reviews={[]} onReplay={game.restart} onExit={onExit} hero={hero} banner={raceBanner(place, finished, score, bestBefore.current)} chips={chips} sheet={sheet}/>;
+      return <ResultStage id="race" art="race" score={score} correct={correct} total={s.reviews.length} maxCombo={s.maxCombo} bestBefore={bestBefore.current} mistakes={[]} reviews={[]} onReplay={() => game.restart(boost)} goBadge={boost ? <span className="kr-go-boost">🚀 들고 출발</span> : null} onExit={onExit} hero={hero} banner={raceBanner(place, finished, score, bestBefore.current)} chips={chips} sheet={sheet}/>;
     })() : null}
   </main>;
 }

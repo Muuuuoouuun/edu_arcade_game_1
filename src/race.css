@@ -179,3 +179,42 @@
 }
 @media(max-width:600px){.race-page .race-hud>.race-streak>b{display:none}.race-streak>i{width:12px;height:12px;border-radius:4px;font-size:0;border-width:1.5px}.race-page .race-hud>.race-streak{gap:2px;padding:4px 6px;flex-wrap:wrap;max-width:76px;justify-content:center}.race-ring{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.race-page .race-answers>button[data-lane]{transition:none}}
+/* Design loop 94: race result — lap box track, aha card per box, podium gap tag, first-record stamp, re-quiz booster */
+.kr-run{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.kr-track{display:flex;align-items:center;gap:6px;margin:0;padding:5px 8px;list-style:none;border-radius:16px;background:linear-gradient(#2c2468,#1d1748);border:3px solid #ffd23f;box-shadow:0 4px 0 #8a6a10,0 8px 14px #0005}
+.kr-lap{display:flex;align-items:center;gap:3px;padding:2px 4px 2px 3px;border-radius:10px;background:#ffffff14}
+.kr-lap em{font-style:normal;color:#ffd96a;font:900 10px var(--round,system-ui);width:12px;text-align:center}
+.kr-box{position:relative;display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:8px;border:2px solid #fff;box-shadow:0 3px 0 #0004;color:#fff;font:900 14px/1 system-ui;background:#ffffff22}
+.kr-box[data-state=ok]{background:linear-gradient(#5fd889,#2fae5c)}
+.kr-box[data-state=bad]{background:linear-gradient(#ff8a8a,#e8384f);cursor:pointer}
+.kr-box[data-state=miss]{background:#ffffff22;border-style:dashed;color:#fff;cursor:pointer}
+.kr-box[data-state=none]{border-color:#ffffff44;box-shadow:none}
+.kr-box small{position:absolute;right:-6px;bottom:-6px;font-size:11px;line-height:1}
+button.kr-box:hover{transform:translateY(-2px)}
+button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;transform:translateY(-3px)}
+.kr-hint{margin:0;padding-left:4px;font:800 11px var(--round,system-ui);color:#ffe9a6;text-shadow:0 1px 0 #0005;white-space:nowrap}
+.kr-aha{position:absolute;left:-14px;right:-14px;bottom:calc(100% + 10px);z-index:6;padding:8px 36px 10px 50px;border-radius:16px;background:linear-gradient(#fff6c8,#ffe48a);border:3px solid #fff;box-shadow:0 5px 0 #d9a520,0 10px 22px #0006;color:#4a3700;font:700 12.5px/1.4 system-ui;text-align:left;animation:kr-aha .22s cubic-bezier(.3,1.5,.5,1) both}
+.kr-aha:before{content:'💡';position:absolute;left:12px;top:10px;font-size:24px}
+.kr-aha[data-quiz]:before{content:'🚀'}
+.kr-aha p{margin:0}
+.kr-aha-k{display:block;font:800 11px system-ui;color:#9a6a00}
+.kr-aha>b{display:flex;align-items:center;gap:5px;font:900 17px system-ui;color:#2a2440}
+.kr-aha i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-style:normal;color:#fff;font-size:13px;background:#7b4dff}
+.kr-aha i[data-lane=red]{background:#f0505b}.kr-aha i[data-lane=blue]{background:#2f8cf0}
+.kr-aha-q{display:block;font:900 14px/1.3 system-ui;color:#2a2440}
+.kr-aha-x{position:absolute;right:8px;top:6px;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:#d9a52055;color:#7a5200;font:900 13px system-ui}
+.kr-aha-ans{display:flex;gap:6px;margin-top:6px}
+.kr-aha-ans button{flex:1;display:flex;align-items:center;gap:5px;min-width:0;padding:5px 8px;border-radius:12px;border:2px solid #fff;color:#fff;font:900 13px system-ui;--d:#5b2fc8;background:linear-gradient(#a986ff,#7b4dff);box-shadow:0 4px 0 var(--d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kr-aha-ans button[data-lane=red]{--d:#b8323e;background:linear-gradient(#ff8a8a,#f0505b)}.kr-aha-ans button[data-lane=blue]{--d:#1d6fc0;background:linear-gradient(#69b8ff,#2f8cf0)}
+.kr-aha-ans button i{flex:none;width:20px;height:20px;background:#fff;color:var(--d);font-size:12px}
+.kr-aha-ans button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.kr-aha-stamp{position:absolute;right:30px;bottom:-14px;padding:3px 12px;border:3px solid #fff;border-radius:12px;color:#fff;font:900 16px var(--round,system-ui);rotate:-6deg;background:linear-gradient(#ff8a8a,#e8384f);box-shadow:0 4px 0 #9c1d30;animation:kr-aha .3s cubic-bezier(.3,1.6,.5,1) both}
+.kr-aha-stamp[data-ok]{background:linear-gradient(#5fd889,#2fae5c);box-shadow:0 4px 0 #1d7a3e}
+@keyframes kr-aha{from{opacity:0;transform:translateY(8px) scale(.9)}}
+.kr-gap{position:absolute;left:50%;bottom:calc(100% + 72px);z-index:2;translate:-50% 0;padding:2px 9px;border-radius:10px;background:linear-gradient(#ff8a8a,#e8384f);border:3px solid #fff;color:#fff;font:900 13px var(--round,system-ui);font-style:normal;white-space:nowrap;rotate:-4deg;box-shadow:0 4px 0 #9c1d30}
+.kr-gap:after{content:'';position:absolute;left:50%;bottom:-9px;translate:-50% 0;border:6px solid transparent;border-top-color:#fff}
+.result-stage .rs-stamp[data-first]{border-color:#7b4dff;background:#fff;color:#5b3fc8}
+.kr-go-boost{position:absolute;right:-8px;top:-14px;padding:2px 8px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#ffb35c,#f06a1c);border:3px solid #fff;color:#fff;font:900 12px system-ui;text-shadow:none;box-shadow:0 3px 0 #a8460c;white-space:nowrap}
+@media(orientation:landscape) and (max-height:540px){.kr-gap{bottom:calc(100% + 58px);font-size:12px}.kr-box{width:26px;height:26px}.kr-track{gap:5px}}
+@media(max-width:420px){.kr-track{gap:3px;padding:5px 6px}.kr-lap{gap:2px;padding:2px 3px}.kr-box{width:24px;height:24px;font-size:12px}.kr-lap em{width:9px}.kr-run{align-items:center}}
+@media(prefers-reduced-motion:reduce){.kr-aha,.kr-aha-stamp{animation:none}}
