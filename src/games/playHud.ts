@@ -138,3 +138,21 @@ export type WordTone = typeof WORD_TONES[number];
 export function wordTone(index: number): WordTone { return WORD_TONES[((index % 4) + 4) % 4]; }
 /** The question card's chip: what to do and which question this is (1-based). */
 export function wordChip(index: number): string { return `뜻 → 영어 · ${Math.max(0, Math.floor(index)) + 1}번째`; }
+
+/** Operation chip for 숫자 팡팡: one operator names it (＋ 덧셈), mixed operators read 혼합 계산. */
+const MATH_OPS: Record<string, { sign: string; name: string }> = { '+': { sign: '＋', name: '덧셈' }, '-': { sign: '－', name: '뺄셈' }, '×': { sign: '×', name: '곱셈' }, '÷': { sign: '÷', name: '나눗셈' } };
+export function mathOp(prompt: string): { sign: string; name: string } {
+  const ops = [...new Set(prompt.match(/[+\-×÷]/g) ?? [])];
+  if (ops.length === 1) return MATH_OPS[ops[0]];
+  if (ops.length === 0) return { sign: '＝', name: '계산' };
+  return { sign: ops.map(o => MATH_OPS[o].sign).join(''), name: '혼합 계산' };
+}
+export function mathChip(prompt: string, level: number): string {
+  const op = mathOp(prompt);
+  return `${op.sign} ${op.name} · 레벨 ${Math.max(1, Math.floor(level))}`;
+}
+
+/** The equation's answer slot: ? while asking, the answer once it was caught. */
+export function mathSlot(answer: string, feedback: { correct: boolean } | null | undefined): { text: string; solved: boolean } {
+  return feedback?.correct ? { text: answer, solved: true } : { text: '?', solved: false };
+}

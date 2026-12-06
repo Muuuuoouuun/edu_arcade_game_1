@@ -773,20 +773,46 @@ main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all
 .game-word .question-cloud:before,.app-shell[data-chrome=game] .game-word .question-cloud:before{display:none}
 .game-word .question-cloud:after,.app-shell[data-chrome=game] .game-word .question-cloud:after{width:0;height:0;left:44%;right:auto;top:auto;bottom:-13px;border-radius:0;background:none;border:13px solid transparent;border-top-color:#fff;border-bottom:0;z-index:1}
 .game-word .level-label{display:inline-block;padding:3px 12px;border-radius:12px;background:#efeaff;color:#6a4ae0;letter-spacing:0;font-size:13px}
-.game-word .answer-bubble{color:#fff;border-color:#ffffffcc;box-shadow:inset -8px -10px 0 #0000001a,inset 8px 8px 0 #ffffff55,0 8px 0 #0000001f,0 12px 18px #0002}
-.game-word .answer-bubble span{text-shadow:0 2px 0 #0003}
-.game-word .answer-bubble[data-tone=pink]{background:radial-gradient(circle at 35% 30%,#ffb3c7,#ff5a86 70%)}
-.game-word .answer-bubble[data-tone=gold]{background:radial-gradient(circle at 35% 30%,#ffe08f,#ffad1f 70%)}
-.game-word .answer-bubble[data-tone=sky]{background:radial-gradient(circle at 35% 30%,#b3e0ff,#3a9cf0 70%)}
-.game-word .answer-bubble[data-tone=leaf]{background:radial-gradient(circle at 35% 30%,#c6f5ab,#3fc26a 70%)}
-.game-word .answers .answer-bubble.wrong{background:radial-gradient(circle at 36% 25%,#ffc5bc,#ee6e8c 70%,#d5577b)}
-.game-word .answer-bubble.long-answer span{font-size:.82em}
-.game-word .answers .answer-bubble.correct{position:relative;overflow:visible;box-shadow:0 0 0 5px #ffd23f,0 0 26px 6px #ffd23faa,inset 8px 8px 0 #ffffff55}
-.game-word .answers:has(.correct) .answer-bubble:not(.correct):not(.wrong){opacity:.45;filter:grayscale(.35)}
-.game-word .answer-bubble .answer-pop{position:absolute;left:50%;top:-34px;transform:translateX(-50%);z-index:4;padding:2px 12px;border-radius:14px;background:linear-gradient(#ffcf4a,#ff9a1f);border:3px solid #fff;font:400 24px/1.2 var(--round);font-style:normal;color:#fff;opacity:1;filter:none;-webkit-text-stroke:0;text-shadow:0 2px 0 #b86a00;box-shadow:0 4px 0 #c87400,0 8px 14px #0003;white-space:nowrap;pointer-events:none;animation:answer-pop .22s ease-out both}
-.game-word .ribbon-feedback.good>span[aria-hidden]{visibility:hidden}
+:is(.game-word,.game-math) .answer-bubble{color:#fff;border-color:#ffffffcc;box-shadow:inset -8px -10px 0 #0000001a,inset 8px 8px 0 #ffffff55,0 8px 0 #0000001f,0 12px 18px #0002}
+:is(.game-word,.game-math) .answer-bubble span{text-shadow:0 2px 0 #0003}
+:is(.game-word,.game-math) .answer-bubble[data-tone=pink]{background:radial-gradient(circle at 35% 30%,#ffb3c7,#ff5a86 70%)}
+:is(.game-word,.game-math) .answer-bubble[data-tone=gold]{background:radial-gradient(circle at 35% 30%,#ffe08f,#ffad1f 70%)}
+:is(.game-word,.game-math) .answer-bubble[data-tone=sky]{background:radial-gradient(circle at 35% 30%,#b3e0ff,#3a9cf0 70%)}
+:is(.game-word,.game-math) .answer-bubble[data-tone=leaf]{background:radial-gradient(circle at 35% 30%,#c6f5ab,#3fc26a 70%)}
+:is(.game-word,.game-math) .answers .answer-bubble.wrong{background:radial-gradient(circle at 36% 25%,#ffc5bc,#ee6e8c 70%,#d5577b)}
+:is(.game-word,.game-math) .answer-bubble.long-answer span{font-size:.82em}
+:is(.game-word,.game-math) .answers .answer-bubble.correct{position:relative;overflow:visible;box-shadow:0 0 0 5px #ffd23f,0 0 26px 6px #ffd23faa,inset 8px 8px 0 #ffffff55}
+:is(.game-word,.game-math) .answers:has(.correct) .answer-bubble:not(.correct):not(.wrong){opacity:.45;filter:grayscale(.35)}
+:is(.game-word,.game-math) .answer-bubble .answer-pop{position:absolute;left:50%;top:-34px;transform:translateX(-50%);z-index:4;padding:2px 12px;border-radius:14px;background:linear-gradient(#ffcf4a,#ff9a1f);border:3px solid #fff;font:400 24px/1.2 var(--round);font-style:normal;color:#fff;opacity:1;filter:none;-webkit-text-stroke:0;text-shadow:0 2px 0 #b86a00;box-shadow:0 4px 0 #c87400,0 8px 14px #0003;white-space:nowrap;pointer-events:none;animation:answer-pop .22s ease-out both}
+:is(.game-word,.game-math) .ribbon-feedback.good>span[aria-hidden]{visibility:hidden}
 @keyframes answer-pop{from{opacity:0;translate:0 12px;scale:.6}60%{opacity:1;scale:1.12}to{opacity:1;translate:0 0;scale:1}}
 .app-shell[data-chrome=game] .game-word .question-stage{display:flex;align-items:center;justify-content:flex-end;position:relative}
 .app-shell[data-chrome=game] .game-word .question-cloud{width:74%;border-radius:22px;padding:14px 14px 16px}
 .app-shell[data-chrome=game] .game-word .arena-art{display:block;position:absolute;left:-14px;right:auto;top:auto;bottom:-10px;width:30%;height:62%;z-index:1;opacity:1}
-@media (prefers-reduced-motion:reduce){.game-word .answer-bubble .answer-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(.game-word,.game-math) .answer-bubble .answer-pop{animation:none}}
+
+/* Design loop 78 — math pop v2: night stage, equation card with an answer slot, tone bubbles (shared with word catch), combo rocket track in landscape. */
+.game-math .arena{background:radial-gradient(1.5px 1.5px at 12% 22%,#fff 99%,#0000),radial-gradient(2px 2px at 28% 70%,#fffc 99%,#0000),radial-gradient(1.5px 1.5px at 41% 12%,#fff 99%,#0000),radial-gradient(2px 2px at 57% 84%,#fffa 99%,#0000),radial-gradient(1.5px 1.5px at 66% 30%,#fff 99%,#0000),radial-gradient(2px 2px at 78% 62%,#fffc 99%,#0000),radial-gradient(1.5px 1.5px at 90% 18%,#fff 99%,#0000),radial-gradient(1.5px 1.5px at 8% 88%,#fff9 99%,#0000),radial-gradient(60px 60px at 46% -18px,#ff9a6aa0 98%,#0000),radial-gradient(circle at 50% 120%,#5b3fd8,#2a1d6e 60%,#1a1245);box-shadow:inset 0 -6px 0 #120c33}
+.game-math .arena.fever{background:radial-gradient(1.5px 1.5px at 12% 22%,#fff 99%,#0000),radial-gradient(2px 2px at 57% 84%,#fffa 99%,#0000),radial-gradient(circle at 50% 120%,#ff7a3a,#8a2a6e 60%,#3a1245)}
+.game-math .question-cloud{background:linear-gradient(#fff,#efe9ff);border-radius:22px;box-shadow:0 6px 0 #9f8cf0,0 14px 24px #0006}
+.game-math .question-cloud:before,.game-math .question-cloud:after,.app-shell[data-chrome=game] .game-math .question-cloud:before,.app-shell[data-chrome=game] .game-math .question-cloud:after{display:none}
+.game-math .level-label{display:inline-block;padding:3px 12px;border-radius:12px;background:#efeaff;color:#6a4ae0;letter-spacing:0;font-size:13px}
+.game-math .question-cloud h2{color:#2a2440}
+.eq-slot{display:inline-grid;place-items:center;min-width:1.4em;padding:0 .15em;margin-left:.1em;border:3px dashed #8a6cff;border-radius:.28em;background:#f4f0ff;color:#8a6cff;line-height:1.15;font-weight:inherit;vertical-align:middle}
+.eq-slot[data-solved]{border:3px solid #2fbf6a;background:#dcf8e8;color:#1e8a4a;animation:pop .28s ease}
+.game-math .answer-bubble{font-size:clamp(34px,5vw,56px)}
+.game-math .combo-pips>b{color:#ffd23f}.game-math .combo-pips>i{background:#ffffff30;border-color:#ffffff66}
+@media (orientation:portrait){.game-math .arena-art{top:33%;right:auto;left:50%;translate:-50% 0}}
+.math-track{display:none}
+.math-track i{width:14px;height:14px;border-radius:50%;background:#ffffff30;border:2px solid #ffffff66}
+.math-track i[data-on]{background:radial-gradient(circle at 35% 30%,#fff3b0,#ff9a1f);border-color:#fff3c0;box-shadow:0 0 8px #ffb020}
+.math-track b{position:absolute;top:3px;left:50%;translate:-50% 0;font:900 10px system-ui;color:#ffd23f;white-space:nowrap}
+.math-track[data-fever] b{color:#fff;text-shadow:0 0 6px #ffb020}
+@media (prefers-reduced-motion:reduce){.app-shell[data-chrome=game] .game-math .arena-art{transition:none}.eq-slot[data-solved]{animation:none}}
+@media (orientation:landscape){
+.app-shell[data-chrome=game] .game-math .question-stage{position:relative;display:flex;align-items:center;justify-content:flex-end}
+.app-shell[data-chrome=game] .game-math .question-cloud{width:72%;border-radius:22px}
+.app-shell[data-chrome=game] .game-math .math-track{display:flex;flex-direction:column-reverse;align-items:center;justify-content:space-between;position:absolute;left:4px;top:0;bottom:0;width:28px;padding:20px 0 8px;border-radius:14px;background:#ffffff1a;border:2px solid #ffffff40;z-index:1}
+.app-shell[data-chrome=game] .game-math .arena-art{display:block;position:absolute;left:26px;right:auto;top:auto;bottom:calc(var(--climb,0) * 46% - 6px);width:min(26%,110px);height:auto;aspect-ratio:1;z-index:2;opacity:1;transition:bottom .35s cubic-bezier(.2,1.4,.4,1)}
+}
+.game-math .answer-slot kbd{color:#fff;border-color:#ffffff88}

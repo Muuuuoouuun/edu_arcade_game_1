@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot } from './playHud.ts';
 
 test('time dial: whole seconds left, ring fill, red under ten seconds, clamped', () => {
   assert.deepEqual(timeDial(60_000), { sec: 60, fill: 1, low: false });
@@ -96,4 +96,21 @@ test('word catch: four choices get four different bubble tones, and the chip cou
   assert.equal(wordChip(0), '뜻 → 영어 · 1번째');
   assert.equal(wordChip(2), '뜻 → 영어 · 3번째');
   assert.equal(wordChip(-3), '뜻 → 영어 · 1번째');
+});
+
+test('mathOp names the operation and mathChip builds the equation chip', () => {
+  assert.deepEqual(mathOp('9 + 2'), { sign: '＋', name: '덧셈' });
+  assert.deepEqual(mathOp('12 - 5'), { sign: '－', name: '뺄셈' });
+  assert.equal(mathOp('6 × 7').name, '곱셈');
+  assert.equal(mathOp('42 ÷ 6').name, '나눗셈');
+  assert.deepEqual(mathOp('(3 × 4) - (2 × 5)'), { sign: '×－', name: '혼합 계산' });
+  assert.equal(mathOp('8 + 3 - 2').name, '혼합 계산');
+  assert.equal(mathChip('9 + 2', 1), '＋ 덧셈 · 레벨 1');
+  assert.equal(mathChip('6 × 7', 4.6), '× 곱셈 · 레벨 4');
+});
+
+test('mathSlot shows ? until the right answer is caught', () => {
+  assert.deepEqual(mathSlot('11', null), { text: '?', solved: false });
+  assert.deepEqual(mathSlot('11', { correct: false }), { text: '?', solved: false });
+  assert.deepEqual(mathSlot('11', { correct: true }), { text: '11', solved: true });
 });
