@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, cardTilt, pairWords, stampCard } from './playHud.ts';
+import { makeMemoryCards } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
 test('time dial: whole seconds left, ring fill, red under ten seconds, clamped', () => {
@@ -135,4 +136,22 @@ test('quiz wheel: mixed deck shows its block of four topics, single topic shows 
   assert.equal(quizWheel(makeQuizDeck('flags', 7).map(q => q.topic), 2), null);
   assert.equal(quizWheel(mixed, mixed.length), null);
   assert.equal(quizWheel(['flags', 'idioms'], 1), null);
+});
+
+test('memory table: fixed tilts, both words for a matched pair, stamp on the later card', () => {
+  const cards = makeMemoryCards(11);
+  const tilts = cards.map(c => cardTilt(c.id));
+  assert.deepEqual(tilts, cards.map(c => cardTilt(c.id)), 'same tilt every render');
+  assert.ok(tilts.every(t => Math.abs(t) >= 0.8 && Math.abs(t) <= 2.5));
+  assert.ok(new Set(tilts).size > 2, 'neighbours differ');
+  assert.equal(typeof cardTilt(NaN), 'number');
+  const pair = cards[0].pair;
+  const words = pairWords(cards, pair)!;
+  const two = cards.filter(c => c.pair === pair);
+  assert.deepEqual(new Set([words.en, words.ko]), new Set(two.map(c => c.label)));
+  assert.equal(words.en, two.find(c => c.id % 2 === 0)!.label);
+  assert.equal(pairWords(cards, 99), null);
+  const later = cards.filter(c => c.pair === pair).at(-1)!.id;
+  assert.equal(stampCard(cards, pair), later);
+  assert.equal(stampCard(cards, null), null);
 });

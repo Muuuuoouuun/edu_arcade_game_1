@@ -856,3 +856,34 @@ main.game-quiz .answer-bubble .answer-tag{position:absolute;left:50%;top:-14px;t
 .app-shell main.game-quiz .arena .answers .answer-bubble>span{grid-area:1/1;width:100%;justify-self:center;text-align:center;font:inherit;color:inherit;text-shadow:0 2px 0 #0003;word-break:keep-all}
 .app-shell main.game-quiz .quiz-question:has(.quiz-aha) .quiz-prompt{min-height:0;padding:4px 0}
 @media (min-width:1000px) and (min-height:640px){.app-shell main.game-quiz .arena .answers{max-width:720px;margin:0 auto;gap:16px 18px}.app-shell main.game-quiz .arena .answers .answer-bubble{min-height:124px;font-size:30px}.app-shell main.game-quiz .arena .answers .answer-bubble.long-answer{font-size:24px}}
+
+/* Design loop 86 — memory card table: felt table with a wooden rim, plain medal backs, EN / 뜻 bands, matched marks with both words, a 짝! stamp on the pair. */
+.app-shell main.game-memory .arena{background:repeating-linear-gradient(45deg,#ffffff07 0 2px,#0000 2px 6px),radial-gradient(ellipse at 50% 40%,#3fae6a,#1f7a48 75%,#155c36);box-shadow:inset 0 0 0 7px #a8692e,inset 0 0 0 10px #7a4518,inset 0 0 0 12px #e9b46a,inset 0 0 40px 14px #0006}
+main.game-memory .combo-pips>b{color:#ffe27a}main.game-memory .combo-pips>i{background:#ffffff30;border-color:#ffffff66}
+main.game-memory .memory-card{rotate:var(--tilt,0deg)}
+main.game-memory .memory-card[data-look=back]{background:linear-gradient(145deg,#8a6cff,#5b3fd8);border:3px solid #fff;box-shadow:0 5px 0 #0003,0 8px 14px #0005}
+main.game-memory .memory-card[data-look=back]::before{content:'';position:absolute;inset:6px;border-radius:inherit;border:2px solid #ffd23f88;background:radial-gradient(circle,#ffffff22 1.5px,#0000 2px) 0 0/12px 12px;pointer-events:none}
+.mc-back{position:relative;display:grid;place-items:center;width:min(46%,64px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffe78a,#f5a416 70%);border:3px solid #fff;font:900 clamp(18px,3.4vw,30px)/1 system-ui;color:#fff;text-shadow:0 2px 0 #b06e00;box-shadow:0 3px 0 #0003}
+main.game-memory .memory-card[data-side]{padding-top:22px}
+main.game-memory .memory-card[data-side] .mc-tag{top:0;left:0;right:0;padding:0;border-radius:0;height:22px;font:900 12px/22px system-ui;letter-spacing:1px;text-align:center}
+main.game-memory .memory-card[data-side=en]{background:#fff;border:3px solid #fff;box-shadow:0 5px 0 #0003,0 8px 14px #0005;color:#2a2440;overflow:hidden}
+main.game-memory .memory-card[data-side=en] .mc-tag{background:#3a9cf0}
+main.game-memory .memory-card[data-side=ko]{background:#fff8e6;border:3px solid #fff;box-shadow:0 5px 0 #0003,0 8px 14px #0005;color:#2a2440;overflow:hidden}
+main.game-memory .memory-card[data-side=ko] .mc-tag{background:#33b862}
+main.game-memory .memory-card[data-side]>span{font:900 clamp(17px,2.6vw,26px)/1.15 system-ui}
+main.game-memory .memory-card[data-look=hit]{overflow:visible;border-color:#fff;box-shadow:0 0 0 5px #ffd23f,0 0 26px 8px #ffd23faa,0 5px 0 #0003}
+main.game-memory .memory-card[data-look=hit] .mc-tag{border-radius:10px 10px 0 0}
+main.game-memory .memory-card[data-look=no]{border-color:#fff;box-shadow:0 0 0 4px #ff5a6b,0 5px 0 #0003;overflow:visible}
+main.game-memory .memory-card[data-look=no] .mc-x{right:-8px;top:-10px;width:28px;height:28px;background:#e8384f;border:3px solid #fff}
+main.game-memory .memory-card[data-look=done]{background:#ffffff14;border:3px dashed #ffd23faa;box-shadow:none;transform:none;color:#fff;padding:4px}
+main.game-memory .memory-card[data-look=done]::after{display:none}
+.mc-done{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;text-align:center;word-break:keep-all}
+.mc-done>b{display:grid;place-items:center;width:28px;height:28px;margin-bottom:4px;border-radius:50%;background:#ffd23f;color:#4a2a00;font:900 15px/1 system-ui}
+.mc-done>span{font:800 clamp(12px,1.6vw,16px)/1.2 system-ui;color:#fff}
+.mc-done>small{font:700 clamp(11px,1.4vw,14px)/1.2 system-ui;color:#ffffffcc}
+.mc-stamp{position:absolute;z-index:5;left:50%;top:-18px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;white-space:nowrap}
+.mc-stamp>b{padding:2px 12px;border:4px solid #fff;border-radius:12px;background:#e8384f;color:#fff;font:900 22px/1.2 system-ui;rotate:-8deg;box-shadow:0 4px 0 #9c1d30,0 0 0 3px #e8384f;animation:ribbon-stamp .3s ease-out both}
+.mc-stamp>em{padding:0 10px;border-radius:12px;background:linear-gradient(#ffcf4a,#ff9a1f);border:3px solid #fff;font:900 16px/1.3 system-ui;font-style:normal;color:#fff;text-shadow:0 2px 0 #b86a00;box-shadow:0 3px 0 #c87400}
+main.game-memory .ribbon-tray>i{width:16px;height:22px;border-radius:5px}
+main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe78a,#f5a416);border:2px solid #fff;box-shadow:0 0 0 2px #f5a416}
+@media(prefers-reduced-motion:reduce){.mc-stamp>b{animation:none}}

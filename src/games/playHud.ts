@@ -190,3 +190,28 @@ export function quizWheel(topics: string[], index: number): WheelSlot[] | null {
   if (block.length < 4 || new Set(block).size < 4) return null;
   return block.map((topic, i) => ({ topic, glyph: QUIZ_GLYPH[topic] ?? '?', state: start + i < index ? 'done' : start + i === index ? 'on' : 'next' }));
 }
+
+/* Design loop 86: memory card table — fixed card tilts, matched marks with both words, pair stamp. */
+
+const CARD_TILTS = [-2.5, -1.5, -0.8, 0.8, 1.5, 2.5] as const;
+
+/** A small fixed tilt per card (degrees), from its id, so cards look dealt by hand and never jump between renders. */
+export function cardTilt(id: number): number {
+  const n = Math.trunc(id) || 0;
+  return CARD_TILTS[(((n * 7 + 3) % 6) + 6) % 6];
+}
+
+/** The English word and its meaning for a pair (even id English, odd id meaning), for the matched mark. */
+export function pairWords(cards: { id: number; pair: number; label: string }[], pair: number): { en: string; ko: string } | null {
+  const two = cards.filter(c => c.pair === pair);
+  const en = two.find(c => cardSide(c.id) === 'en'), ko = two.find(c => cardSide(c.id) === 'ko');
+  return en && ko ? { en: en.label, ko: ko.label } : null;
+}
+
+/** Which card of the fresh pair carries the 짝! stamp: the one dealt later, so it sits on the second card found. */
+export function stampCard(cards: { id: number; pair: number }[], fresh: number | null): number | null {
+  if (fresh === null) return null;
+  let last: number | null = null;
+  for (const c of cards) if (c.pair === fresh) last = c.id;
+  return last;
+}
