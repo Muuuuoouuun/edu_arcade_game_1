@@ -6,6 +6,7 @@ import { playSound } from '../lib/sound';
 import { makeQuizDeck } from './quiz';
 import { feedbackDelay, holdsClock } from './playHud';
 import type { QuizMode, QuizQuestion } from './quizData';
+import type { TrailItem } from './answerTrail';
 
 type Feedback = { correct: boolean; selected: string; answer: string; points: number; hold?: boolean };
 type State = {
@@ -14,15 +15,16 @@ type State = {
   correct: number; total: number; index: number; feedback: Feedback | null;
   mistakes: string[]; flipped: number[]; matched: number[];
   reviews: { question: QuizQuestion; selected: string; correct: boolean }[];
+  trail: TrailItem[];
 };
 type Action = { type: 'count' } | { type: 'skip' } | { type: 'tick'; delta: number } | { type: 'pause' } | { type: 'resume' }
-  | { type: 'answer'; correct: boolean; selected: string; answer: string; explanation: string; elapsed: number; quizQuestion?: QuizQuestion }
+  | { type: 'answer'; correct: boolean; selected: string; answer: string; explanation: string; prompt: string; choices: string[]; elapsed: number; quizQuestion?: QuizQuestion }
   | { type: 'next'; complete: boolean } | { type: 'flip'; id: number }
   | { type: 'resolve'; match: boolean; pair: number };
 
-function initial(): State {
-  return { phase: 'countdown', countdown: 3, remaining: 60000, score: 0, combo: 0, maxCombo: 0,
-    correct: 0, total: 0, index: 0, feedback: null, mistakes: [], flipped: [], matched: [], reviews: [] };
+function initial(combo = 0): State {
+  return { phase: 'countdown', countdown: 3, remaining: 60000, score: 0, combo, maxCombo: 0,
+    correct: 0, total: 0, index: 0, feedback: null, mistakes: [], flipped: [], matched: [], reviews: [], trail: [] };
 }
 
 function reducer(s: State, a: Action): State {
@@ -45,6 +47,7 @@ function reducer(s: State, a: Action): State {
       correct: s.correct + Number(a.correct), total: s.total + 1,
       mistakes: a.correct ? s.mistakes : [...s.mistakes, a.explanation],
       reviews: a.quizQuestion ? [...s.reviews, { question: a.quizQuestion, selected: a.selected, correct: a.correct }] : s.reviews,
+      trail: [...s.trail, { ok: a.correct, prompt: a.prompt, choices: a.choices, answer: a.answer, selected: a.selected, explanation: a.explanation, ...(a.quizQuestion?.flag ? { flag: a.quizQuestion.flag, flagDescription: a.quizQuestion.flagDescription } : {}) }],
       feedback: { correct: a.correct, selected: a.selected, answer: a.answer, points, ...(holdsClock(Boolean(a.quizQuestion), a.correct) ? { hold: true } : {}) } };
   }
   if (a.type === 'next') return a.complete ? { ...s, feedback: null, phase: 'result' } : { ...s, feedback: null, index: s.index + 1 };
@@ -63,8 +66,8 @@ function reducer(s: State, a: Action): State {
   return s;
 }
 
-export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed') {
-  const [state, dispatch] = useReducer(reducer, undefined, initial);
+export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed', startCombo = 0) {
+  const [state, dispatch] = useReducer(reducer, startCombo, initial);
   const quizDeck = useMemo(() => game === 'quiz' ? makeQuizDeck(quizMode, seed) : [], [game, quizMode, seed]);
   const quizQuestion = quizDeck[state.index];
   const question = useMemo(() => quizQuestion ?? makeQuestion(game === 'word' ? 'word' : 'math', seed, state.index), [game, seed, state.index, quizQuestion]);
@@ -122,9 +125,9 @@ export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed
     if (state.phase !== 'playing' || state.feedback) return;
     const correct = selected === question.answer;
     playSound(correct ? 'correct' : 'wrong');
-    dispatch({ type: 'answer', correct, selected, answer: question.answer, explanation: question.explanation, quizQuestion,
+    dispatch({ type: 'answer', correct, selected, answer: question.answer, explanation: question.explanation, prompt: question.prompt, choices: question.choices, quizQuestion,
       elapsed: questionElapsed.current + performance.now() - questionStart.current });
-  }, [state.phase, state.feedback, question.answer, question.explanation, quizQuestion]);
+  }, [state.phase, state.feedback, question.answer, question.explanation, question.prompt, question.choices, quizQuestion]);
 
   const flip = (id: number) => {
     const card = cards.find(c => c.id === id)!;
