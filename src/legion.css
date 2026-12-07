@@ -312,3 +312,13 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
   .dialog.legion-pause-sheet:has(.ls-plan){justify-content:flex-end;padding-bottom:82px}
 }
 @media (min-width:1000px) and (min-height:620px){.legion-sheet .ls-plan{min-width:440px}.legion-sheet .ls-plan-row{font-size:15px}}
+
+/* Design loop 120 — legion battle v5 (LegionBattleV5): once the busy lane's pads are full, a gold dashed 증원 spot between its front and back pads, the recommended card tagged 추천, the card-row tip names the lane. */
+.legion-game .legion-board-wrap .legion-spot{position:absolute;min-width:0;min-height:0;appearance:none;z-index:4;width:var(--pad);height:var(--pad);transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border-radius:50%;border:3px dashed #ffd36a;background:radial-gradient(#ffd36a44,#ffd36a11 70%);box-shadow:0 0 18px #ffd36a88;cursor:pointer;animation:legion-spot 1s ease-in-out infinite}
+.legion-game .legion-board-wrap .legion-spot b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(#fff0b8,#d6a548);color:#3a2505;font:900 20px/1 system-ui;box-shadow:0 2px 0 #6e4a12}
+.legion-game .legion-board-wrap .legion-spot:active:not(:disabled){transform:translate(-50%,-50%) scale(.94)}
+@keyframes legion-spot{50%{box-shadow:0 0 26px 6px #ffd36acc}}
+.legion-cards[data-tip]::before{content:attr(data-tip);display:flex;align-items:center;height:24px;padding:0 11px;border-radius:12px;background:linear-gradient(#2f5f4f,#1b3a30);border:2px solid #ffd36a;color:#fff4cf;font:800 12px/1 system-ui}
+.legion-card[data-rec]{box-shadow:0 0 0 3px #ffe9a8,0 0 18px 4px #ffd36acc}
+.legion-card[data-rec]::after{content:'추천';position:absolute;z-index:5;left:50%;top:-12px;transform:translateX(-50%);padding:1px 9px;border-radius:8px;background:linear-gradient(#ff9a6b,#e8452a);color:#fff;font:900 11px/1.5 system-ui;box-shadow:0 2px 0 #8a2a14;white-space:nowrap;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.legion-spot{animation:none}}

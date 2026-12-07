@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { clearedBanner, dangerPad, laneDuel, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, squadHealth, suggestPlacement } from './battleView.ts';
+import { clearedBanner, dangerPad, laneDuel, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -189,4 +189,31 @@ test('lane duel (길 대결): open lanes first, heavy lane leads, a shield alone
   assert.equal(vf.next, null);
 
   assert.deepEqual(laneDuel({ ...s, phase: 'wave' }, SIX), { lanes: [], heavy: null, next: null });
+});
+
+test('reinforceSpot: with the danger pad taken, a free spot between its front and back pads that the engine accepts', () => {
+  const SIX = [
+    { point: { x: 970, y: 300 }, row: 'front' as const }, { point: { x: 970, y: 450 }, row: 'front' as const }, { point: { x: 970, y: 610 }, row: 'front' as const },
+    { point: { x: 1210, y: 300 }, row: 'back' as const }, { point: { x: 1210, y: 450 }, row: 'back' as const }, { point: { x: 1210, y: 610 }, row: 'back' as const },
+  ];
+  let s: LegionState = { ...createLegion(), coins: 5000 };
+  SIX.forEach((p, i) => { s = actLegion(s, { type: 'deploy', kind: i < 3 ? 'shield' : 'archer', point: p.point }); });
+  assert.equal(s.units.length, 18);
+  s = actLegion(s, { type: 'start' });
+  const raid = (lane: number, coins: number): LegionState => ({ ...s, coins, spawned: 1e6, enemies: [lane, lane, (lane + 1) % 3].map((l, i) => ({ ...({} as LegionState['enemies'][number]), id: 900 + i, kind: 'wolf' as never, x: 0, y: 0, hp: 10, maxHp: 10, lane: l, progress: 0, cooldown: 0, hit: 0, slow: 0, facing: -1 as const })) });
+  const spot = reinforceSpot(raid(0, 300), 'shield', SIX, 24)!;
+  assert.equal(spot.lane, 0);
+  assert.equal(spot.kind, 'shield', 'the selected card when it can be bought');
+  assert.equal(spot.point.x, 1090, 'halfway between the front and back pads');
+  assert.ok(Math.abs(spot.point.y - 300) <= 64, 'stays in the lane band');
+  assert.match(spot.text, /^위쪽 길이 밀려요 · /);
+  const placed = actLegion(raid(0, 300), { type: 'deploy', kind: spot.kind, point: spot.point });
+  assert.equal(placed.units.length, 21, 'the engine takes the squad there');
+  assert.equal(reinforceSpot(raid(2, 300), 'shield', SIX, 24)?.lane, 2);
+  assert.equal(reinforceSpot(raid(0, 95), 'shield', SIX, 24)?.kind, 'archer', 'falls back to the cheapest card that can be bought');
+  assert.equal(reinforceSpot(raid(0, 80), 'shield', SIX, 24), null, 'no card can be bought');
+  assert.equal(reinforceSpot(raid(0, 300), 'shield', SIX, 18), null, 'no army room');
+  assert.equal(reinforceSpot(createLegion(), 'shield', SIX, 24), null, 'only during a raid');
+  const open = started();
+  assert.equal(reinforceSpot({ ...open, coins: 300, spawned: 1e6, enemies: raid(1, 300).enemies }, 'shield', SIX, 24), null, 'the danger pad is still empty: the pad itself is the place');
 });

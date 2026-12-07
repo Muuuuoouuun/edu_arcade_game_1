@@ -1,5 +1,5 @@
 import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY } from './data.ts';
-import { actLegion } from './engine.ts';
+import { actLegion, deploymentIssue } from './engine.ts';
 import { cardBlock, laneForecast, legionStatus, unitRow } from './status.ts';
 import type { LegionState, MonsterKind, Point, Soldier, UnitKind } from './types.ts';
 import { share, type GateInfo } from '../../components/gateView.ts';
@@ -234,4 +234,31 @@ export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'b
     if (pick) { next = { lane: i, name: LANE_NAMES[i] ?? `${i + 1}번 길`, pad: pick.k, first: s.units.length === 0 }; break; }
   }
   return { lanes, heavy: heavy >= 0 ? heavy : null, next };
+}
+
+export type ReinforceSpot = { point: Point; kind: UnitKind; lane: number; text: string };
+
+/**
+ * 증원 빈자리 (design loop 119 · 120): during a raid, when the front pad facing the busiest lane is already taken,
+ * a free spot between that row's front and back pads where a squad can still be summoned — the engine accepts any
+ * clear point in the deployment zone, the board just never showed one. The selected card if it can be bought,
+ * otherwise the cheapest one that can. Null outside a raid, when that pad is still empty, or when nothing fits.
+ */
+export function reinforceSpot(s: LegionState, selected: UnitKind, pads: { point: Point; row: 'front' | 'back' }[], cap: number): ReinforceSpot | null {
+  const danger = dangerPad(s, pads);
+  if (danger === null || !padFilled(s.units, pads[danger].point)) return null;
+  const buyable = (k: UnitKind) => !cardBlock(s.coins, s.units.length, cap, UNIT_DEFS[k]);
+  const kind = buyable(selected) ? selected : [...ORDER].filter(buyable).sort((a, b) => UNIT_DEFS[a].cost - UNIT_DEFS[b].cost)[0];
+  if (!kind) return null;
+  const byY = (row: 'front' | 'back') => pads.filter(p => p.row === row).sort((a, b) => a.point.y - b.point.y);
+  const front = byY('front'), lane = front.indexOf(pads[danger]), back = byY('back')[lane] ?? pads[danger];
+  const mid = { x: Math.round((pads[danger].point.x + back.point.x) / 2), y: pads[danger].point.y };
+  for (const dy of [0, 32, -32, 64, -64]) { // stay in the lane's band
+    const point = { x: mid.x, y: mid.y + dy };
+    if (!deploymentIssue(s, kind, point)) {
+      const d = UNIT_DEFS[kind];
+      return { point, kind, lane, text: `${LANE_NAMES[lane] ?? '길'}이 밀려요 · ${d.name} ${d.cost}G → 빈자리` };
+    }
+  }
+  return null;
 }
