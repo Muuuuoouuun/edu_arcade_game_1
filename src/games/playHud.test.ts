@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, comboHint, cardTilt, pairWords, stampCard } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard } from './playHud.ts';
 import { makeMemoryCards } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -111,16 +111,18 @@ test('mathOp names the operation and mathChip builds the equation chip', () => {
   assert.equal(mathChip('6 × 7', 4.6), '× 곱셈 · 레벨 4');
 });
 
-test('mathSlot shows ? until the right answer is caught', () => {
-  assert.deepEqual(mathSlot('11', null), { text: '?', solved: false });
-  assert.deepEqual(mathSlot('11', { correct: false }), { text: '?', solved: false });
-  assert.deepEqual(mathSlot('11', { correct: true }), { text: '11', solved: true });
+test('mathSlot shows ? while asking, the answer once caught, and the answer with the picked number after a miss', () => {
+  assert.deepEqual(mathSlot('11', null), { text: '?', solved: false, missed: false });
+  assert.deepEqual(mathSlot('11', { correct: false, selected: '9' }), { text: '11', solved: false, missed: true, picked: '9' });
+  assert.deepEqual(mathSlot('11', { correct: false }), { text: '11', solved: false, missed: true }, 'a timeout has no picked number');
+  assert.deepEqual(mathSlot('11', { correct: true, selected: '11' }), { text: '11', solved: true, missed: false });
 });
 
 test('quiz feedback: quick on a hit, aha pause on a quiz miss, clock holds only then', () => {
   assert.equal(feedbackDelay('quiz', true), 280);
   assert.equal(feedbackDelay('quiz', false), QUIZ_AHA_MS);
-  assert.equal(feedbackDelay('math', false), 850);
+  assert.equal(feedbackDelay('math', false), MATH_AHA_MS);
+  assert.equal(feedbackDelay('memory', false), 850);
   assert.equal(holdsClock(true, false), true);
   assert.equal(holdsClock(true, true), false);
   assert.equal(holdsClock(false, false), false);
@@ -159,7 +161,8 @@ test('memory table: fixed tilts, both words for a matched pair, stamp on the lat
 test('word catch miss holds the aha pair a little longer; combo caption says when fever is one away', () => {
   assert.equal(feedbackDelay('word', false), WORD_AHA_MS);
   assert.equal(feedbackDelay('word', true), 280);
-  assert.ok(WORD_AHA_MS > feedbackDelay('math', false) && WORD_AHA_MS < QUIZ_AHA_MS);
+  assert.ok(WORD_AHA_MS > feedbackDelay('memory', false) && WORD_AHA_MS < QUIZ_AHA_MS);
+  assert.equal(MATH_AHA_MS, WORD_AHA_MS, 'math and word misses hold the aha card the same time');
   assert.equal(comboHint(0), '콤보 0/5');
   assert.equal(comboHint(3), '콤보 3/5');
   assert.equal(comboHint(4), '콤보 4/5 · 하나 더면 피버!');

@@ -1114,3 +1114,15 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .word-pips[data-fever]>b{color:#e8452a}
 @media (prefers-reduced-motion:reduce){.game-word .aha-word{animation:none}}
 @media(max-width:480px){.game-word .aha-word.is-long{font-size:.7em}}
+
+/* Design loop 118 — math pop v3 (MathPlayV3): a miss fills the ? slot with the answer in gold, red frame and 아깝다! band as in word catch 114, the picked number struck through. */
+.game-math .question-cloud{position:relative}
+.game-math .question-cloud.is-aha{box-shadow:0 0 0 3px #ff8a7a,0 6px 0 #f1b3aa,0 12px 22px #2a165a55}
+.game-math .question-cloud.is-aha .level-label{background:#ffe9e4;color:#d93a2a}
+.game-math .aha-tag{position:absolute;z-index:3;right:-12px;top:-16px;padding:3px 12px;border-radius:8px;background:linear-gradient(#ff6a5a,#d93a2a);border:2px solid #fff;color:#fff;font:400 17px var(--round);transform:rotate(8deg);box-shadow:0 3px 0 #8a1f14}
+.game-math .aha-picked{position:absolute;z-index:3;left:14px;top:-15px;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 4px;border-radius:13px;background:#fff;color:#d93a2a;font:400 16px var(--round);box-shadow:0 2px 0 #f1b3aa}
+.game-math .aha-picked i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ff6a5a;color:#fff;font-style:normal;font-size:11px}
+.game-math .aha-picked s{text-decoration-thickness:2px}
+.eq-slot[data-missed]{border:3px solid #e8a21a;background:linear-gradient(#ffd37a,#f5a524);color:#fff;text-shadow:0 2px 0 #b9741a;box-shadow:0 3px 0 #b9741a;animation:aha-word .22s ease-out}
+.game-math .ribbon-feedback.bad>span[aria-hidden]{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.eq-slot[data-missed]{animation:none}}

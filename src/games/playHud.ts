@@ -152,10 +152,17 @@ export function mathChip(prompt: string, level: number): string {
   return `${op.sign} ${op.name} · 레벨 ${Math.max(1, Math.floor(level))}`;
 }
 
-/** The equation's answer slot: ? while asking, the answer once it was caught. */
-export function mathSlot(answer: string, feedback: { correct: boolean } | null | undefined): { text: string; solved: boolean } {
-  return feedback?.correct ? { text: answer, solved: true } : { text: '?', solved: false };
+/**
+ * The equation's answer slot: ? while asking, the answer once it was caught — and after a miss (design loop 117 · 118)
+ * the answer too, marked missed, with the number that was picked so the card can show it struck through.
+ */
+export function mathSlot(answer: string, feedback: { correct: boolean; selected?: string } | null | undefined): { text: string; solved: boolean; missed: boolean; picked?: string } {
+  if (!feedback) return { text: '?', solved: false, missed: false };
+  return feedback.correct ? { text: answer, solved: true, missed: false } : { text: answer, solved: false, missed: true, ...(feedback.selected ? { picked: feedback.selected } : {}) };
 }
+
+/** Math pop miss (design loop 117 · 118): the filled aha slot stays up as long as the word catch pair. */
+export const MATH_AHA_MS = 1100;
 
 /* Design loop 82: quiz-show stage — topic medal and wheel, "aha" card after a miss. */
 
@@ -165,7 +172,7 @@ export const QUIZ_AHA_MS = 1600;
 /** Feedback pause before the next question: quick on a hit, longer on a quiz miss so the aha card can be read. */
 export function feedbackDelay(game: string, correct: boolean): number {
   if (correct) return 280;
-  return game === 'quiz' ? QUIZ_AHA_MS : game === 'word' ? WORD_AHA_MS : 850;
+  return game === 'quiz' ? QUIZ_AHA_MS : game === 'word' ? WORD_AHA_MS : game === 'math' ? MATH_AHA_MS : 850;
 }
 
 /** Word catch miss (design loop 113 · 114): the question card turns into the ‘뜻 = word’ pair, so it stays up a little longer. */
