@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen } from './playHud.ts';
 import { makeMemoryCards } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -168,4 +168,21 @@ test('word catch miss holds the aha pair a little longer; combo caption says whe
   assert.equal(comboHint(4), '콤보 4/5 · 하나 더면 피버!');
   assert.equal(comboHint(5), 'FEVER! 점수 ×2');
   assert.equal(comboHint(9), 'FEVER! 점수 ×2');
+});
+
+test('memory 봤어요: turned cards keep a mark once face down; the tray counts cards never turned', async () => {
+  const { makeMemoryCards } = await import('./engine.ts');
+  const cards = makeMemoryCards(7);
+  assert.equal(cards.length, 12);
+  assert.deepEqual(memorySeen(cards, [], [], []), { ids: [], fresh: 12 });
+  let seen = markSeen([], cards[0].id);
+  seen = markSeen(seen, cards[0].id);
+  assert.deepEqual(seen, [cards[0].id], 'once only');
+  assert.deepEqual(memorySeen(cards, seen, [cards[0].id], []), { ids: [], fresh: 11 }, 'face up right now: not marked');
+  const other = cards.find(c => c.pair !== cards[0].pair)!;
+  seen = markSeen(seen, other.id);
+  assert.deepEqual(memorySeen(cards, seen, [], []), { ids: [cards[0].id, other.id].sort((a, b) => cards.findIndex(c => c.id === a) - cards.findIndex(c => c.id === b)), fresh: 10 });
+  const r = memorySeen(cards, seen, [], [cards[0].pair]);
+  assert.deepEqual(r.ids, [other.id], 'a matched pair is no longer a seen card');
+  assert.equal(r.fresh, 9, 'its partner, never turned, is not counted either');
 });

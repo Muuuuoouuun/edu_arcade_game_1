@@ -232,3 +232,19 @@ export function comboHint(combo: number): string {
   if (f.fever) return 'FEVER! 점수 ×2';
   return f.combo === FEVER_COMBO - 1 ? `콤보 ${f.combo}/${FEVER_COMBO} · 하나 더면 피버!` : `콤보 ${f.combo}/${FEVER_COMBO}`;
 }
+
+/* Design loop 121 · 122: memory ‘봤어요’ — a card turned once keeps a mark on its back; the tray counts the cards never turned. */
+
+/** Adds a turned card to the seen list once. */
+export function markSeen(seen: number[], id: number): number[] {
+  return seen.includes(id) ? seen : [...seen, id];
+}
+
+/**
+ * Face-down cards the player has already turned (they get the 봤어요 mark), and how many cards are still unseen.
+ * Matched pairs and the cards turned right now are neither.
+ */
+export function memorySeen(cards: { id: number; pair: number }[], seen: number[], flipped: number[], matched: number[]): { ids: number[]; fresh: number } {
+  const down = cards.filter(c => !flipped.includes(c.id) && !matched.includes(c.pair));
+  return { ids: down.filter(c => seen.includes(c.id)).map(c => c.id), fresh: down.filter(c => !seen.includes(c.id)).length };
+}

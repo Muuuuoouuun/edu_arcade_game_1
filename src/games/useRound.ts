@@ -4,7 +4,7 @@ import type { GameId } from './engine';
 import { NATIVE_BACKGROUND } from '../lib/nativeEvents';
 import { playSound } from '../lib/sound';
 import { makeQuizDeck } from './quiz';
-import { feedbackDelay, holdsClock } from './playHud';
+import { feedbackDelay, holdsClock, markSeen } from './playHud';
 import type { QuizMode, QuizQuestion } from './quizData';
 import type { TrailItem } from './answerTrail';
 
@@ -13,7 +13,7 @@ type State = {
   phase: 'countdown' | 'playing' | 'paused' | 'result'; countdown: number; resumePhase?: 'countdown' | 'playing';
   remaining: number; score: number; combo: number; maxCombo: number;
   correct: number; total: number; index: number; feedback: Feedback | null;
-  mistakes: string[]; flipped: number[]; matched: number[];
+  mistakes: string[]; flipped: number[]; matched: number[]; seen: number[];
   reviews: { question: QuizQuestion; selected: string; correct: boolean }[];
   trail: TrailItem[];
 };
@@ -24,7 +24,7 @@ type Action = { type: 'count' } | { type: 'skip' } | { type: 'tick'; delta: numb
 
 function initial(combo = 0): State {
   return { phase: 'countdown', countdown: 3, remaining: 60000, score: 0, combo, maxCombo: 0,
-    correct: 0, total: 0, index: 0, feedback: null, mistakes: [], flipped: [], matched: [], reviews: [], trail: [] };
+    correct: 0, total: 0, index: 0, feedback: null, mistakes: [], flipped: [], matched: [], seen: [], reviews: [], trail: [] };
 }
 
 function reducer(s: State, a: Action): State {
@@ -52,7 +52,7 @@ function reducer(s: State, a: Action): State {
   }
   if (a.type === 'next') return a.complete ? { ...s, feedback: null, phase: 'result' } : { ...s, feedback: null, index: s.index + 1 };
   if (a.type === 'flip' && s.flipped.length < 2 && !s.flipped.includes(a.id)) {
-    return { ...s, flipped: [...s.flipped, a.id] };
+    return { ...s, flipped: [...s.flipped, a.id], seen: markSeen(s.seen, a.id) };
   }
   if (a.type === 'resolve' && s.flipped.length === 2) {
     const combo = a.match ? s.combo + 1 : 0;
