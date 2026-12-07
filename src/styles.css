@@ -1044,3 +1044,51 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .tr-quest-go{width:46px;height:46px}
 }
 @media (prefers-reduced-motion:reduce){.tr-quest{transition:none}}
+
+/* Design loop 110 — hub cards v3 (HubCardsV3): a 4×2 game shelf instead of a sideways rail, a next-medal ring round the medal coin, ‘까지 n’ plates, the flag on the card's top edge, and a ‘내 메달장’ tile. */
+.hub-rail ul{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;gap:10px;padding-bottom:6px}
+.hub-rail li{padding-top:8px}
+.hub-card{min-height:0}
+.hub-medal::before{content:'';position:absolute;left:-4px;top:-4px;width:calc(100% - 0px);max-width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--nx,#f2b53a) calc(var(--fill,0) * 1turn),#ffffffc0 0);box-shadow:0 2px 0 #0002}
+.hub-nx-bronze{--nx:#d08b55}.hub-nx-silver{--nx:#a9b6c9}.hub-nx-gold{--nx:#f2b53a}.hub-nx-diamond{--nx:#3cc6e8}
+.hub-medal{left:12px;top:12px}
+.hub-medal b{position:relative;z-index:0}
+.hub-step{justify-content:center;gap:4px}
+.hub-step small{font-size:13px}
+.hub-hot{top:-10px;right:8px;border-radius:8px}
+.hub-shelf{--hub-bg:#3a2f6b;--hub-edge:#221a48;background:radial-gradient(120% 90% at 50% 10%,#5a4aa0,transparent 70%),#3a2f6b;color:#fff;cursor:pointer}
+.hub-shelf-row{position:absolute;left:0;right:0;top:12%;display:flex;justify-content:center;gap:4px}
+.hub-shelf-row .tr-medal{width:26px;height:26px;font-size:11px;border-width:2px}
+.hub-shelf-row .tr-none{background:#ffffff1a;border:2px dashed #ffffff66;color:#ffffffaa}
+.hub-shelf-count{position:absolute;left:0;right:0;top:calc(12% + 32px);text-align:center;font:400 26px var(--round);color:#ffe27a;text-shadow:0 2px 0 #221a48}
+.hub-shelf-count small{font-size:14px;color:#d6cdfa}
+.hub-shelf .hub-plate{height:auto;min-height:36px;flex-direction:column;gap:2px;padding:5px 8px 6px;border-radius:16px;background:#ffffff1f;box-shadow:none;color:#fff}
+.hub-shelf .hub-plate b{font-size:16px;line-height:1.1}
+.hub-shelf .hub-plate small{font:400 12px var(--round);color:#ffe27a}
+@media (max-width:899px),(max-height:619px){
+  .hub-card .hub-card-art{top:8px;bottom:48px;height:calc(100% - 56px)}
+  .hub-card.has-step .hub-card-art{top:6px;bottom:56px;height:calc(100% - 62px)}
+  .hub-card.has-step .hub-plate,.hub-plate.is-goal,.hub-shelf .hub-plate{padding:4px 6px 5px;gap:2px;bottom:7px;left:6px;right:6px}
+  .hub-plate{left:6px;right:6px;bottom:7px;height:32px;font-size:16px}
+  .hub-new{top:6px}
+}
+@media (orientation:portrait){
+  .hub-rail ul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:clamp(128px,34vw,190px);height:auto}
+  .hub-rail li:last-child{grid-column:auto;height:auto}
+}
+@media (orientation:portrait) and (max-width:899px){
+  .hub-card .hub-card-art{left:auto;right:8px;top:6px;width:52%;height:calc(100% - 60px)}
+  .hub-card.has-step .hub-card-art{height:calc(100% - 66px)}
+}
+@media (min-width:900px) and (min-height:620px){.hub-medal::before{width:52px;height:52px;max-width:52px;left:-4px;top:-4px}.hub-medal .tr-medal{width:44px;height:44px;font-size:17px}.hub-shelf-row .tr-medal{width:34px;height:34px;font-size:14px}.hub-shelf-count{font-size:40px;top:calc(14% + 44px)}.hub-shelf-count small{font-size:20px}}
+@media (orientation:landscape) and (max-height:619px){
+  .hub-medal{flex-direction:column;align-items:flex-start;left:10px;top:10px}
+  .hub-medal b{margin:2px 0 0 -2px;height:18px;padding:0 6px;border-radius:9px;font-size:12px}
+  .hub-card.has-step .hub-card-art{left:auto;right:4px;width:66%;top:8px}
+}
+@media (orientation:landscape) and (max-height:619px) and (max-width:780px){
+  .hub-plate{font-size:14px;letter-spacing:-.4px;padding:0 3px}
+  .hub-card.has-step .hub-plate b,.hub-plate.is-goal b,.hub-shelf .hub-plate b{font-size:14px}
+  .hub-step small{font-size:12px;letter-spacing:-.3px}
+  .hub-shelf-row{gap:2px}.hub-shelf-row .tr-medal{width:21px;height:21px;font-size:9px}
+}

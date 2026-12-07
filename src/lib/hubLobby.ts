@@ -1,7 +1,7 @@
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from './storage';
 import { resultStars } from './resultBadge.ts';
-import { nearestMedal, plaqueStep, type Medal } from './trophyRoom.ts';
+import { MEDAL_ORDER, nearestMedal, plaqueStep, type Medal } from './trophyRoom.ts';
 
 /** Games the hub's daily challenge rotates through. 수비대 keeps its own campaign loop. */
 export const DAILY_GAMES: GameId[] = ['math', 'word', 'memory', 'quiz', 'race'];
@@ -87,4 +87,16 @@ export function hubCards(stats: GameStats, games: GameId[]): HubCard[] {
       hot: near?.game === game,
     };
   });
+}
+
+export type MedalShelf = { medals: (Medal | null)[]; earned: number; total: number };
+
+/** Hub ‘내 메달장’ tile (design loop 109 · 110): the medal of every game with score steps, and steps reached (동 1 … 다이아 4) out of 4 per game. */
+export function medalShelf(cards: HubCard[]): MedalShelf {
+  const stepped = cards.filter(c => c.step || c.maxed);
+  return {
+    medals: stepped.map(c => c.medal),
+    earned: stepped.reduce((sum, c) => sum + (c.medal ? MEDAL_ORDER.indexOf(c.medal) + 1 : 0), 0),
+    total: stepped.length * MEDAL_ORDER.length,
+  };
 }

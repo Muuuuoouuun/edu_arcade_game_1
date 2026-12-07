@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAILY_GAMES, dailyChallenge, dailyGoal, hubCards, starTotal } from './hubLobby.ts';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, hubCards, medalShelf, starTotal } from './hubLobby.ts';
 import type { GameStats, RoundRecord } from './storage.ts';
 
 const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
@@ -86,4 +86,12 @@ test('hub cards: a new player has no flag, a maxed game has no next step', () =>
   const [math, word] = hubCards(st, ['math', 'word']);
   assert.equal(math.medal, 'diamond'); assert.equal(math.step, null); assert.equal(math.maxed, true); assert.equal(math.hot, false);
   assert.equal(word.medal, null); assert.equal(word.step?.next, 'bronze'); assert.equal(word.step?.toNext, 400); assert.equal(word.hot, true);
+});
+
+test('medal shelf: one coin per stepped game, steps reached out of 4 each', () => {
+  const st = empty();
+  st.math = { best: 3293, plays: 7 }; st.word = { best: 1620, plays: 4 }; st.memory = { best: 900, plays: 2 }; st.race = { best: 2210, plays: 2 };
+  const shelf = medalShelf(hubCards(st, ['math', 'word', 'memory', 'quiz', 'race', 'defense']));
+  assert.deepEqual(shelf, { medals: ['gold', 'silver', 'bronze', null], earned: 6, total: 16 });
+  assert.deepEqual(medalShelf(hubCards(empty(), ['math', 'race'])), { medals: [null], earned: 0, total: 4 });
 });

@@ -1,7 +1,8 @@
+import type React from 'react';
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { dailyChallenge, hubCards, starTotal } from '../lib/hubLobby';
+import { dailyChallenge, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
 import { MEDAL_LABEL, type Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { Icon } from './Icon';
@@ -20,6 +21,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
   const daily = dailyChallenge(now, stats, rounds);
   const stars = starTotal(rounds);
   const info = GAME_INFO[daily.game];
+  const cards = hubCards(stats, CARDS), shelf = medalShelf(cards);
   const goalText = daily.first ? (daily.done ? '첫 판 완료!' : '첫 판을 끝까지!') : daily.done ? '오늘의 별 획득!' : null;
   return <main className={`hub${daily.newPlayer ? ' is-first' : ''}`} id="main">
     <HubBar stars={stars} sound={sound} name={name} onSound={onSound} onProfile={onProfile} onRecords={onRecords}/>
@@ -39,12 +41,12 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
     </section>
     <section className="hub-rail" aria-label="게임 고르기">
       <ul>
-        {hubCards(stats, CARDS).map(c => {
+        {cards.map(c => {
           const id = c.game, game = GAME_INFO[id], st = c.step;
           const label = !c.played ? `${game.title}, 새 게임${st ? `, ${MEDAL_LABEL[st.next]} ${n(st.nextAt)}점 도전` : ''}`
             : `${game.title}, 최고 ${n(c.best)}점${c.medal ? `, ${MEDAL_LABEL[c.medal]} 메달` : ''}${st ? `, ${MEDAL_LABEL[st.next]}까지 ${n(st.toNext)}점` : c.maxed ? ', 최고 단계' : ''}${c.hot ? ', 가장 가까운 메달' : ''}`;
           return <li key={id}><button className={`hub-card hub-c-${game.color}${c.hot ? ' is-hot' : ''}${st || c.maxed ? ' has-step' : ''}`} onClick={() => onPlay(id)} aria-label={label}>
-            {c.played && id !== 'defense' ? c.medal || st ? <span className="hub-medal" aria-hidden="true"><i className={c.medal ? `tr-medal tr-${c.medal}` : 'tr-medal tr-none'}>{c.medal ? MARK[c.medal] : '?'}</i><b>{n(c.best)}</b></span>
+            {c.played && id !== 'defense' ? c.medal || st ? <span className={`hub-medal hub-nx-${st ? st.next : 'diamond'}`} style={{ '--fill': st ? st.fill : 1 } as React.CSSProperties} aria-hidden="true"><i className={c.medal ? `tr-medal tr-${c.medal}` : 'tr-medal tr-none'}>{c.medal ? MARK[c.medal] : '?'}</i><b>{n(c.best)}</b></span>
               : <span className="hub-best" aria-hidden="true"><Trophy/>{n(c.best)}</span> : null}
             {!c.played ? <span className="hub-new" aria-hidden="true">NEW</span> : null}
             {c.hot && st ? <span className="hub-hot" aria-hidden="true">▶ {n(st.toNext)} 더!</span> : null}
@@ -52,7 +54,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
             <span className={`hub-plate${!c.played && st ? ' is-goal' : ''}`} aria-hidden="true">
               <b>{game.title}</b>
               {!c.played && st ? <small>▶ {MEDAL_LABEL[st.next]} {n(st.nextAt)} 도전</small>
-                : st ? <span className="hub-step"><i className="hub-step-bar"><i style={{ width: `${st.fill * 100}%` }}/></i><i className={`tr-medal tr-${st.next}`}>{MARK[st.next]}</i><small>{n(st.toNext)} 더</small></span>
+                : st ? <span className="hub-step"><i className={`tr-medal tr-${st.next}`}>{MARK[st.next]}</i><small>까지 {n(st.toNext)}</small></span>
                 : c.maxed ? <small className="hub-max">최고 단계!</small> : null}
             </span>
           </button></li>;
@@ -62,6 +64,11 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
           <Art kind="defense" className="hub-card-art"/>
           <span className="hub-plate" aria-hidden="true">3D 카드 수비대</span>
         </a></li>
+        {shelf.total ? <li><button className="hub-card hub-shelf" onClick={onRecords} aria-label={`내 메달장, 메달 단계 ${shelf.earned}/${shelf.total}, 내 기록 보기`}>
+          <span className="hub-shelf-row" aria-hidden="true">{shelf.medals.map((m, i) => <i key={i} className={m ? `tr-medal tr-${m}` : 'tr-medal tr-none'}>{m ? MARK[m] : '?'}</i>)}</span>
+          <b className="hub-shelf-count" aria-hidden="true">{shelf.earned}<small> / {shelf.total}</small></b>
+          <span className="hub-plate" aria-hidden="true"><b>내 메달장</b><small>▶ 기록 보기</small></span>
+        </button></li> : null}
       </ul>
     </section>
   </main>;
