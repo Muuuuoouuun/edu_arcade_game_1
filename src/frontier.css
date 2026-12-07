@@ -527,3 +527,17 @@
 .frontier-beacon small{font-size:.85em;font-weight:700;color:#ffe0bf}
 @media (max-height:440px){.frontier-gate-alarm{top:46px;height:30px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.frontier-gate-alarm,.frontier .frontier-order[data-alarm]{animation:none}.frontier .frontier-order[data-alarm]{box-shadow:0 4px 0 #0009,0 0 0 4px #ff5a4a}}
+
+/* Design loop 124 — gate v5 (FrontierGateV5): 성문 방어 pads are round level coins; a gold ring fills with the gold saved toward the next build/upgrade, a tag below says ‘n 더’, then ‘짓기!’/‘업!’ with a glow and bounce. */
+.frontier .frontier-pads button[data-ring]:not([data-armed]){width:46px;min-width:0;height:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center;gap:0;border:0;background:conic-gradient(#ffd36a var(--fill,0deg),#0b1716cc 0);box-shadow:0 3px 0 #0a1715,0 6px 10px #0005;opacity:1;font:inherit;text-shadow:none}
+.frontier .frontier-pads button[data-ring]:not([data-armed])>svg,.frontier .frontier-pads button[data-ring]:not([data-armed])>.frontier-coin,.frontier .frontier-pads button[data-ring]:not([data-armed])>span{display:none}
+.frontier-ring-in{display:grid;place-items:center;align-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#4a7a6a,#1f3a34);color:#fff4cf;font:900 17px/1 system-ui;box-shadow:inset 0 0 0 2px #d6a548}
+.frontier .frontier-pads .frontier-ring-in small{display:block;margin:1px 0 0;font-size:8px;line-height:1;font-weight:800;color:#bfe8a8}
+.frontier-ring-need{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);display:flex;align-items:center;gap:3px;height:18px;padding:0 7px 0 3px;border-radius:9px;background:#1b2023e6;color:#ffe9a8;font:800 11px system-ui;font-style:normal;white-space:nowrap;pointer-events:none}
+.frontier .frontier-pads button[data-ring] .frontier-ring-need .frontier-coin{width:11px;height:11px;filter:none}
+.frontier .frontier-pads button[data-ring][data-ready]:not([data-armed]){background:#ffd36a;box-shadow:0 3px 0 #6e4a12,0 0 16px 4px #ffd36acc}
+.frontier .frontier-pads button[data-ring][data-ready][data-best]:not([data-armed]),.frontier .frontier-pads button[data-ring][data-ready][data-built=true]:not([data-armed]){animation:frontier-ring-ready 1s ease-in-out infinite}
+.frontier .frontier-pads button[data-ring][data-ready] .frontier-ring-need{padding:0 8px;background:linear-gradient(#4cb83a,#2d6b1f);color:#fff}
+.frontier .frontier-pads button[data-ring] .frontier-best{top:-17px}
+@keyframes frontier-ring-ready{50%{transform:translate(-50%,-50%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.frontier .frontier-pads button[data-ring][data-ready]:not([data-armed]){animation:none!important}}

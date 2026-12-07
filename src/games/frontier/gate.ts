@@ -44,3 +44,18 @@ export function tapPad(s: Pick<Frontier, 'mode' | 'hero' | 'towers' | 'gold'>, a
   if (armed === pad) return info.short ? { armed: pad } : { armed: null, command: { type: 'build', pad } };
   return { armed: pad };
 }
+
+export type PadSaving = { level: number; fill: number; need: number; ready: boolean; tag: string };
+
+/**
+ * 저금 고리 (design loop 123 · 124): in 성문 방어, how far the gold has come toward this pad's next build or upgrade.
+ * fill 0–1 for the ring, need = gold still missing, and the small tag under the coin: ‘n 더’, then ‘짓기!’ or ‘업!’.
+ * Null for other modes and for pads with nothing to buy (max level).
+ */
+export function padSaving(s: Pick<Frontier, 'mode' | 'hero' | 'towers' | 'gold'>, pad: number): PadSaving | null {
+  if (s.mode !== 'defense') return null;
+  const info = padInfo(s, pad);
+  if (info.kind !== 'build' && info.kind !== 'upgrade') return null;
+  const ready = info.short === 0;
+  return { level: info.level, fill: Math.min(1, Math.max(0, s.gold) / info.cost), need: info.short, ready, tag: ready ? (info.level ? '업!' : '짓기!') : `${info.short} 더` };
+}

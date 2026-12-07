@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, PADS, TOWER_COST } from './engine.ts';
-import { padInfo, padVisible, tapPad } from './gate.ts';
+import { padInfo, padSaving, padVisible, tapPad } from './gate.ts';
 
 test('two taps build: the first only selects, the second spends exactly what the engine charges', () => {
   let s = createFrontier('defense');
@@ -42,4 +42,21 @@ test('max level and far pads', () => {
   assert.equal(padVisible('defense', 4), false);
   assert.equal(padVisible('command', 5), true);
   assert.equal(padVisible('solo', 0), false);
+});
+
+test('저금 고리: the ring fills with gold toward the next build or upgrade, then says 짓기! / 업!', () => {
+  let s = { ...createFrontier('defense'), gold: 40 };
+  assert.deepEqual(padSaving(s, 0), { level: 0, fill: 40 / TOWER_COST.build, need: 20, ready: false, tag: '20 더' });
+  s = { ...s, gold: TOWER_COST.build };
+  assert.deepEqual(padSaving(s, 0), { level: 0, fill: 1, need: 0, ready: true, tag: '짓기!' });
+  s = { ...actFrontier(s, { type: 'build', pad: 0 }), gold: 72 };
+  assert.deepEqual(padSaving(s, 0), { level: 1, fill: 72 / TOWER_COST.upgrade, need: 18, ready: false, tag: '18 더' });
+  assert.equal(padSaving({ ...s, gold: 500 }, 0)?.tag, '업!');
+  assert.equal(padSaving({ ...s, gold: 500 }, 0)?.fill, 1, 'never more than full');
+  assert.equal(padSaving({ ...s, gold: -5 }, 1)?.fill, 0);
+  assert.equal(padSaving({ ...s, gold: 72 }, 0)?.need, padInfo({ ...s, gold: 72 }, 0).short, 'need is what the confirm label calls 부족');
+  let max = { ...createFrontier('defense'), gold: 999 };
+  for (let i = 0; i < TOWER_COST.maxLevel; i++) max = actFrontier(max, { type: 'build', pad: 2 });
+  assert.equal(padSaving(max, 2), null, 'nothing left to buy');
+  assert.equal(padSaving({ ...createFrontier('command'), gold: 40 }, 0), null, 'only 성문 방어');
 });
