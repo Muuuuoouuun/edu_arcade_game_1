@@ -165,8 +165,11 @@ export const QUIZ_AHA_MS = 1600;
 /** Feedback pause before the next question: quick on a hit, longer on a quiz miss so the aha card can be read. */
 export function feedbackDelay(game: string, correct: boolean): number {
   if (correct) return 280;
-  return game === 'quiz' ? QUIZ_AHA_MS : 850;
+  return game === 'quiz' ? QUIZ_AHA_MS : game === 'word' ? WORD_AHA_MS : 850;
 }
+
+/** Word catch miss (design loop 113 · 114): the question card turns into the ‘뜻 = word’ pair, so it stays up a little longer. */
+export const WORD_AHA_MS = 1100;
 
 /** Whether the round clock holds during this feedback (only while a quiz miss shows its explanation). */
 export function holdsClock(isQuiz: boolean, correct: boolean): boolean {
@@ -214,4 +217,11 @@ export function stampCard(cards: { id: number; pair: number }[], fresh: number |
   let last: number | null = null;
   for (const c of cards) if (c.pair === fresh) last = c.id;
   return last;
+}
+
+/** Combo pips caption (design loop 113 · 114): one short of fever says so. */
+export function comboHint(combo: number): string {
+  const f = comboFlame(combo);
+  if (f.fever) return 'FEVER! 점수 ×2';
+  return f.combo === FEVER_COMBO - 1 ? `콤보 ${f.combo}/${FEVER_COMBO} · 하나 더면 피버!` : `콤보 ${f.combo}/${FEVER_COMBO}`;
 }

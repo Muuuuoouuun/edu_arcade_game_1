@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, cardTilt, pairWords, stampCard } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, comboHint, cardTilt, pairWords, stampCard } from './playHud.ts';
 import { makeMemoryCards } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -154,4 +154,15 @@ test('memory table: fixed tilts, both words for a matched pair, stamp on the lat
   const later = cards.filter(c => c.pair === pair).at(-1)!.id;
   assert.equal(stampCard(cards, pair), later);
   assert.equal(stampCard(cards, null), null);
+});
+
+test('word catch miss holds the aha pair a little longer; combo caption says when fever is one away', () => {
+  assert.equal(feedbackDelay('word', false), WORD_AHA_MS);
+  assert.equal(feedbackDelay('word', true), 280);
+  assert.ok(WORD_AHA_MS > feedbackDelay('math', false) && WORD_AHA_MS < QUIZ_AHA_MS);
+  assert.equal(comboHint(0), '콤보 0/5');
+  assert.equal(comboHint(3), '콤보 3/5');
+  assert.equal(comboHint(4), '콤보 4/5 · 하나 더면 피버!');
+  assert.equal(comboHint(5), 'FEVER! 점수 ×2');
+  assert.equal(comboHint(9), 'FEVER! 점수 ×2');
 });

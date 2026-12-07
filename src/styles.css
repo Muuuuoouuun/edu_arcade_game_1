@@ -1092,3 +1092,25 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .hub-step small{font-size:12px;letter-spacing:-.3px}
   .hub-shelf-row{gap:2px}.hub-shelf-row .tr-medal{width:21px;height:21px;font-size:9px}
 }
+
+/* Design loop 114 — word catch v3 (WordPlayV3): a miss turns the question card into the ‘뜻 = word’ pair with a red 아깝다! band; combo pips under the card when the ribbon keeps its flame. */
+.game-word .question-cloud{position:relative}
+.game-word .question-cloud.is-aha{box-shadow:0 0 0 3px #ff8a7a,0 6px 0 #f1b3aa,0 12px 22px #5a3d8a22}
+.game-word .question-cloud.is-aha .level-label{background:#ffe9e4;color:#d93a2a}
+.game-word .question-cloud.is-aha h2{white-space:nowrap}
+.game-word .aha-eq{color:#b9b0d8}
+.game-word .aha-word{display:inline-block;margin-left:.1em;padding:0 .32em;border-radius:.3em;background:linear-gradient(#ffd37a,#f5a524);color:#fff;font-weight:inherit;text-shadow:0 2px 0 #b9741a;box-shadow:0 3px 0 #b9741a;animation:aha-word .22s ease-out}
+.game-word .aha-word.is-long{font-size:.78em}
+.game-word .aha-tag{position:absolute;z-index:3;right:-12px;top:-16px;padding:3px 12px;border-radius:8px;background:linear-gradient(#ff6a5a,#d93a2a);border:2px solid #fff;color:#fff;font:400 17px var(--round);transform:rotate(8deg);box-shadow:0 3px 0 #8a1f14}
+.game-word .ribbon-feedback.bad>span[aria-hidden]{visibility:hidden}
+@keyframes aha-word{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+.word-pips{display:none}
+@media(min-width:481px){
+  .app-shell[data-chrome=game] .game-word .word-pips{display:flex;position:absolute;z-index:2;left:50%;top:calc(100% + 20px);transform:translateX(-50%);align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:14px;background:#ffffffd9;box-shadow:0 3px 0 #d8d0f3;white-space:nowrap;pointer-events:none}
+}
+.word-pips>i{width:16px;height:16px;border-radius:50%;background:#ece6ff;box-shadow:inset 0 0 0 2px #d6ccf5}
+.word-pips>i[data-on]{background:radial-gradient(circle at 40% 35%,#ffd27a,#ff7a2a);box-shadow:0 0 0 2px #fff,0 0 8px #ff9a3c}
+.word-pips>b{margin-left:2px;font:400 13px var(--round);color:#6a4ae0}
+.word-pips[data-fever]>b{color:#e8452a}
+@media (prefers-reduced-motion:reduce){.game-word .aha-word{animation:none}}
+@media(max-width:480px){.game-word .aha-word.is-long{font-size:.7em}}
