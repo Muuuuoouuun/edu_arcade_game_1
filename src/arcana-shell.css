@@ -102,3 +102,25 @@
 .ah-next .ah-bar{width:30px;margin:0;flex:none}@media (min-width:1000px){.ah-next .ah-bar{width:44px}}
 .ah-next svg{width:12px;height:12px}.ah-next path{fill:#ffd23f;stroke:#ffd23f;stroke-width:1.6;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.ah-threat i{animation:none}}
+
+/* Design loop 112 — title v3 ‘다음 출격’ (TitleCardsV3): a returning player's nearest goal takes the gold frame, a red bubble and ‘출격!’. */
+.has-sortie .ah-cards{position:relative;overflow:visible}
+.has-sortie.is-first .ah-card-rush{box-shadow:0 6px 0 #0a1715,0 12px 22px #000a;animation:none}
+.has-sortie.is-first .ah-card-rush .ah-hero{bottom:48px;height:calc(100% - 56px)}
+.ah-card.is-sortie{box-shadow:0 0 0 3px #ffe9a8,0 0 26px 6px #ffd36a99,0 6px 0 #0a1715,0 12px 22px #000a;animation:ah-glow 2.2s ease-in-out infinite}
+.ah-sortie-go{bottom:50px;height:38px;padding:0 12px;gap:3px;font-size:18px}
+.ah-sortie-go svg{width:14px;height:14px}
+.ah-bubble.ah-sortie-bubble{position:absolute;z-index:6;grid-row:1;top:-44px;left:50%;align-self:auto;justify-self:auto;transform:translateX(-50%);white-space:nowrap;padding:6px 11px;background:linear-gradient(#ff9a6b,#e8452a);color:#fff;box-shadow:0 4px 0 #8a2a14;animation:none}
+.ah-bubble.ah-sortie-bubble:after{left:50%;margin-left:-8px;border-top-color:#e8452a}
+.ah-sortie-legion{grid-column:3/4}.ah-sortie-frontier{grid-column:4/5}
+.ah-sortie-short{display:none}
+@media(max-height:540px) and (orientation:landscape){.has-sortie .ah-cards{margin-top:22px;height:calc(100svh - 138px)}.ah-bubble.ah-sortie-bubble{top:-40px;font-size:14px}}
+@media(max-width:700px) and (orientation:portrait){
+  .ah-sortie-legion{grid-column:2/3}.ah-sortie-frontier{grid-column:3/4}
+  .ah-bubble.ah-sortie-bubble{grid-row:2;top:-14px;left:auto;right:-6px;transform:rotate(6deg);padding:4px 9px;font-size:14px}
+  .ah-bubble.ah-sortie-bubble:after{display:none}
+  .ah-sortie-long{display:none}.ah-sortie-short{display:inline}
+  .is-first .ah-card.is-sortie .ah-start{left:50%;right:auto;transform:translateX(-50%);bottom:46px;height:30px;font-size:15px;padding:0 9px}
+  .ah-card.is-sortie .ah-next{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ah-card.is-sortie{animation:none}}

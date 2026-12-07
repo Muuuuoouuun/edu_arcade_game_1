@@ -7,7 +7,7 @@ import { addRound, readSaved, saveState } from './lib/storage';
 import type { RoundRecord } from './lib/storage';
 import { playSound, setSound, unlockAudio } from './lib/sound';
 import { NATIVE_BACK } from './lib/nativeEvents';
-import { FRONTIER_SAVE_KEY, LEGION_BEST_KEY, RUSH_SAVE_KEY, frontierTitleTally, legionBest, modeCards, rushProgress } from './lib/titleProgress';
+import { FRONTIER_SAVE_KEY, LEGION_BEST_KEY, RUSH_SAVE_KEY, frontierTitleTally, legionBest, modeCards, nextSortie, rushProgress } from './lib/titleProgress';
 import type { ModeProgress } from './lib/titleProgress';
 
 const readRush = () => { try { return rushProgress(localStorage.getItem(RUSH_SAVE_KEY)); } catch { return null; } };
@@ -27,6 +27,8 @@ export default function ArcanaApp() {
   const [settings, setSettings] = useState(false);
   const hasJourney = campaign.cleared.length > 0 || campaign.processedRuns.length > 0;
   const cards = modeCards({ rush, cleared: campaign.cleared.length, stageCount: STAGE_COUNT, journey: hasJourney, legion, frontier });
+  // A returning player without a 마을 수비 save is pointed at their nearest goal instead of ‘처음이라면’ (design loop 112).
+  const sortie = rush ? null : nextSortie(legion, frontier);
 
   useEffect(() => { saveState(saved); setSound(saved.sound); }, [saved]);
   const finish = useCallback((record: RoundRecord) => setSaved(previous => addRound(previous, record)), []);
@@ -64,13 +66,14 @@ export default function ArcanaApp() {
       <div className="arcana-title-content">
         <header className="arcana-title-top"><span className="arcana-world-mark">✦ THE GUARDIANS OF ARCANA</span><button className="arcana-settings-button" onClick={() => setSettings(true)} aria-label="게임 설정 열기"><SettingsIcon/></button></header>
         <div className="arcana-title-brand"><p>작은 마을에서 시작되는 큰 모험</p><span className="arcana-wordmark" aria-hidden="true">ARCANA</span><h1>아르카나 수비대</h1><div className="arcana-title-rule" aria-hidden="true"><i/>✦<i/></div></div>
-        <nav className={`arcana-title-bottom arcana-mode-picker arcana-hub ${rush ? 'has-save' : 'is-first'}`} aria-label="플레이 모드 선택">
+        <nav className={`arcana-title-bottom arcana-mode-picker arcana-hub ${rush ? 'has-save' : 'is-first'}${sortie ? ' has-sortie' : ''}`} aria-label="플레이 모드 선택">
           {rush ? <a className="ah-go" href="/rush.html" aria-label={`마을 수비 이어하기 출전, 스테이지 ${rush.stage}, 성 레벨 ${rush.castle}`}>
             <span className="ah-crest" aria-hidden="true"><svg viewBox="0 0 58 62"><path d="M29 2 54 11v20c0 15-11 25-25 29C15 56 4 46 4 31V11z" className="ah-crest-shield"/><path d="M29 7 49 14v17c0 12-9 20-20 24C18 51 9 43 9 31V14z" className="ah-crest-inner"/></svg><b>{rush.stage}</b><small>스테이지</small></span>
             <span className="ah-go-meta" aria-hidden="true"><small>이어하기 · 마을 수비</small><strong><svg viewBox="0 0 24 24"><path d="M3 21V9h3V5h3v4h2V5h2v4h2V5h3v4h3v12h-7v-5h-4v5z"/></svg>성 Lv{rush.castle}</strong></span>
             <span className="ah-go-verb" aria-hidden="true">출전!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
-          </a> : <p className="ah-bubble" aria-hidden="true">처음이라면 여기부터!</p>}
+          </a> : sortie ? null : <p className="ah-bubble" aria-hidden="true">처음이라면 여기부터!</p>}
           <div className="ah-cards">
+            {sortie ? <p className={`ah-bubble ah-sortie-bubble ah-sortie-${sortie.mode}`} aria-hidden="true"><span className="ah-sortie-long">{sortie.text}</span><span className="ah-sortie-short">{sortie.short}</span></p> : null}
             {cards.map(card => {
               const body = <>
                 <span className={`ah-scene ah-scene-${card.id}`} aria-hidden="true"/>
@@ -79,13 +82,15 @@ export default function ArcanaApp() {
                 <ModeMark progress={card.progress}/>
                 {card.tag ? <span className="ah-tag ah-tag-corner" aria-hidden="true">{card.tag}</span> : null}
                 {card.isNew ? <span className="ah-new" aria-hidden="true">NEW</span> : null}
-                {card.id === 'rush' && !rush ? <span className="ah-start" aria-hidden="true">시작!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
+                {card.id === sortie?.mode ? <span className="ah-start ah-sortie-go" aria-hidden="true">출격!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
+                {card.id === 'rush' && !rush && !sortie ? <span className="ah-start" aria-hidden="true">시작!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
                 <span className="ah-plate" aria-hidden="true">{card.name}</span>
               </>;
-              const className = `ah-card ah-card-${card.id}`;
-              return card.id === 'rush' ? <a key={card.id} className={className} href="/rush.html" aria-label={card.label}>{body}</a>
-                : card.id === 'frontier' ? <a key={card.id} className={className} href="/frontier.html" aria-label={card.label}>{body}</a>
-                : <button key={card.id} className={className} onClick={() => start(card.id === 'legion' ? 'legion' : 'camp')} aria-label={card.label}>{body}</button>;
+              const className = `ah-card ah-card-${card.id}${card.id === sortie?.mode ? ' is-sortie' : ''}`;
+              const label = card.id === sortie?.mode ? `${card.label}, 다음 출격 ${sortie.text}` : sortie && card.id === 'rush' && !rush ? card.name : card.label;
+              return card.id === 'rush' ? <a key={card.id} className={className} href="/rush.html" aria-label={label}>{body}</a>
+                : card.id === 'frontier' ? <a key={card.id} className={className} href="/frontier.html" aria-label={label}>{body}</a>
+                : <button key={card.id} className={className} onClick={() => start(card.id === 'legion' ? 'legion' : 'camp')} aria-label={label}>{body}</button>;
             })}
           </div>
         </nav>

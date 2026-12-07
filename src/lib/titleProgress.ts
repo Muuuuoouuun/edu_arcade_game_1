@@ -88,3 +88,25 @@ export function modeCards(input: { rush: RushProgress | null; cleared: number; s
       : { id: 'frontier', name: '전술 훈련', isNew: false, progress: { kind: 'tag', text: '연습' }, label: '전술 훈련, 연습 모드 보상 없음' },
   ];
 }
+
+export type Sortie = { mode: 'legion' | 'frontier'; text: string; short: string };
+
+/**
+ * Title ‘다음 출격’ (design loop 111 · 112): of legion and frontier modes already played, the one closest to its
+ * next goal — legion by its share of the current ten, frontier by cleared / 6. Ties go to legion. Null when there is no goal left.
+ */
+export function nextSortie(legion: number, frontier: FrontierTally): Sortie | null {
+  const goal = legionNextGoal(legion);
+  const options: (Sortie & { fill: number })[] = [];
+  if (goal) {
+    const left = goal.next - Math.floor(legion);
+    options.push({ mode: 'legion', fill: goal.fill, text: `군단 ${goal.next}까지 ${left}!`, short: `${goal.next}까지 ${left}!` });
+  }
+  if (frontier.played && frontier.cleared < frontier.total) {
+    const step = `★ ${frontier.cleared + 1}/${frontier.total} 도전!`;
+    options.push({ mode: 'frontier', fill: frontier.cleared / frontier.total, text: `전장 ${step}`, short: step });
+  }
+  if (!options.length) return null;
+  const { mode, text, short } = options.reduce((a, b) => (b.fill > a.fill ? b : a));
+  return { mode, text, short };
+}

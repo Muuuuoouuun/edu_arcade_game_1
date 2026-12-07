@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createKingdom, latestStage, serializeKingdom } from '../rush/kingdom.ts';
-import { frontierTitleTally, legionBest, legionNextGoal, modeCards, rushProgress } from './titleProgress.ts';
+import { frontierTitleTally, legionBest, legionNextGoal, modeCards, nextSortie, rushProgress } from './titleProgress.ts';
 import { frontierTally, parseProgress } from '../games/frontier/progress.ts';
 
 test('no save, a broken save or an untouched kingdom shows no continue card', () => {
@@ -72,4 +72,15 @@ test('title frontier tally matches the frontier lobby count and turns the card i
   assert.equal(played.label, '전술 훈련, 연습 모드 보상 없음, 돌파 2/6');
   const fresh = modeCards({ rush: null, cleared: 0, stageCount: 12, journey: false, legion: 0, frontier: frontierTitleTally(null) })[3];
   assert.deepEqual(fresh.progress, { kind: 'tag', text: '연습' });
+});
+
+test('next sortie: the played mode closest to its goal gets the bubble and 출격', () => {
+  const fr = (cleared: number, played = true) => ({ cleared, total: 6, played });
+  assert.deepEqual(nextSortie(24, fr(1)), { mode: 'legion', text: '군단 30까지 6!', short: '30까지 6!' });
+  assert.deepEqual(nextSortie(20, fr(3)), { mode: 'frontier', text: '전장 ★ 4/6 도전!', short: '★ 4/6 도전!' });
+  assert.equal(nextSortie(25, fr(3))?.mode, 'legion', 'a tie goes to legion');
+  assert.equal(nextSortie(0, fr(0))?.text, '전장 ★ 1/6 도전!');
+  assert.equal(nextSortie(37, fr(6))?.text, '군단 40까지 3!', 'an all-cleared frontier has no goal left');
+  assert.equal(nextSortie(0, fr(0, false)), null);
+  assert.equal(nextSortie(0, fr(6)), null);
 });
