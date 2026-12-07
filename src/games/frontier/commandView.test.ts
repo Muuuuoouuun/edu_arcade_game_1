@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actFrontier, BEACON, createFrontier, CORE, distance } from './engine.ts';
-import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, skillSweep } from './commandView.ts';
+import { actFrontier, BEACON, createFrontier, CORE, distance, PATH, stepFrontier } from './engine.ts';
+import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED } from './commandView.ts';
 
 const playing = () => actFrontier(createFrontier('command'), { type: 'start' });
 
@@ -77,4 +77,26 @@ test('beaconStamp shows briefly after capture with the real reward', () => {
   assert.equal(beaconStamp(null, 5), null);
   assert.deepEqual(beaconStamp(10, 11), { reward: 120 });
   assert.equal(beaconStamp(10, 10 + BEACON_STAMP_SECONDS), null);
+});
+
+test('gate alarm: an empty gate with a wolf close says how many wolves and how many seconds', () => {
+  const wolf = (x: number, z: number, path: number, hp = 60) => ({ id: 90 + path, x, z, path, hp, maxHp: 60, cooldown: 0 });
+  // A wolf standing on the last road corner is the last leg away, less its striking reach.
+  assert.equal(gateEta(wolf(PATH[2].x, PATH[2].z, 3)), (distance(PATH[2], CORE) - 1.8) / WOLF_SPEED);
+  assert.ok(gateEta(wolf(PATH[0].x, PATH[0].z, 1)) > gateEta(wolf(PATH[1].x, PATH[1].z, 2)));
+  assert.equal(gateEta(wolf(CORE.x, CORE.z + 1, 3)), 0);
+  const s = playing();
+  assert.equal(emptyGate(s), null, 'no wolves yet');
+  const away = { ...s, hero: { ...s.hero, x: RALLY.x, z: RALLY.z, target: { ...RALLY } }, enemies: [wolf(PATH[2].x, PATH[2].z, 3)], remaining: 5 };
+  const near = Math.ceil((distance(PATH[2], CORE) - 1.8) / WOLF_SPEED);
+  assert.deepEqual(emptyGate(away), { count: 6, seconds: near });
+  assert.equal(emptyGate({ ...away, hero: { ...away.hero, x: CORE.x + 3, z: CORE.z - 3, target: { x: CORE.x + 3, z: CORE.z - 3 } } }), null, 'squad at the gate');
+  assert.equal(emptyGate({ ...away, enemies: [wolf(PATH[0].x, PATH[0].z, 1)] }), null, `lead wolf more than ${EMPTY_GATE.seconds}s out`);
+  assert.equal(emptyGate({ ...away, enemies: [wolf(PATH[2].x, PATH[2].z, 3, 0)] }), null, 'a dead wolf is no threat');
+  assert.equal(emptyGate(actFrontier(away, { type: 'move', point: CORE })), null, 'already heading back');
+  assert.equal(emptyGate({ ...away, mode: 'defense' }), null);
+  // In a real run, rallying to the beacon at the start raises the alarm before the gate is hit.
+  let run = actFrontier(playing(), { type: 'move', point: RALLY }), seen = false;
+  for (let i = 0; i < 400 && run.phase === 'playing' && !seen; i++) { run = stepFrontier(run, .1); seen = emptyGate(run) !== null; }
+  assert.ok(seen && run.coreHp === createFrontier('command').coreHp, 'the alarm comes while the gate is still whole');
 });

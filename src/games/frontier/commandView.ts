@@ -1,4 +1,5 @@
-import { BEACON, CORE, distance, travel, type Frontier, type Point } from './engine.ts';
+import { BEACON, CORE, PATH, distance, travel, type Frontier, type Point } from './engine.ts';
+import { WOOD_ATTACK } from './woodAttack.ts';
 import { BEACON_CAPTURE } from './beacon.ts';
 
 /** Where the squad is heading in command mode, for the destination ring and dotted route. */
@@ -83,4 +84,29 @@ export function eastThreat(s: Frontier): { count: number; seconds: number } | nu
 export const BEACON_STAMP_SECONDS = 2.4;
 export function beaconStamp(capturedAt: number | null, time: number): { reward: number } | null {
   return capturedAt !== null && time - capturedAt >= 0 && time - capturedAt < BEACON_STAMP_SECONDS ? { reward: BEACON_CAPTURE.reward } : null;
+}
+
+/** Wolves walk the road at 2.6 units a second (engine: amount=2.6*dt). */
+export const WOLF_SPEED = 2.6;
+/** The gate alarm (design loop 115 · 116): the squad is this far from the gate and the lead wolf is this many seconds out. */
+export const EMPTY_GATE = { away: 10, seconds: 20 };
+
+/** Seconds until a wolf reaches striking range of the gate along its road (straight legs, no hunting detours). */
+export function gateEta(e: Point & { path: number }): number {
+  let at: Point = e, left = 0;
+  for (let i = Math.max(1, e.path); i < PATH.length; i++) { left += distance(at, PATH[i]); at = PATH[i]; }
+  return Math.max(0, left - WOOD_ATTACK.reach) / WOLF_SPEED;
+}
+
+/**
+ * ‘성문이 비었어요’ — in command mode, while the squad is away from the gate (and not already heading back)
+ * and the lead wolf is close, how many wolves this wave still has and the lead wolf's seconds to the gate.
+ */
+export function emptyGate(s: Frontier): { count: number; seconds: number } | null {
+  if (s.mode !== 'command' || s.phase !== 'playing' || s.paused) return null;
+  if (distance(s.hero, CORE) <= EMPTY_GATE.away || commandOrder(s)?.kind === 'gate') return null;
+  const live = s.enemies.filter(e => e.hp > 0);
+  if (!live.length) return null;
+  const lead = Math.min(...live.map(gateEta));
+  return lead <= EMPTY_GATE.seconds ? { count: live.length + s.remaining, seconds: Math.max(1, Math.ceil(lead)) } : null;
 }

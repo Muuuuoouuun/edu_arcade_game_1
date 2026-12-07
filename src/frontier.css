@@ -512,3 +512,18 @@
 @media (min-width:900px) and (min-height:620px){.fl .fl-map{width:220px;height:62px}.fl .fl-map img{width:80px;height:54px}.fl-map-text b{font-size:18px}.fl-map-text small{font-size:12px}}
 @media (orientation:portrait){.fl .fl-map{width:auto;flex:1;height:50px}.fl-maps{gap:6px}}
 @media (max-width:380px) and (orientation:portrait){.fl .fl-map img{width:40px}.fl-map-text b{font-size:13px}}
+
+/* Design loop 116 — command v4 (FrontierCommandV4): an empty gate with wolves close gets a red band and a pulsing 성문 button; unbuilt far pads are hammer coins; the beacon chip says 봉화. */
+.frontier-gate-alarm{position:absolute;z-index:6;left:50%;top:52px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 6px;border-radius:17px;background:linear-gradient(#ff6a5a,#c8283a);border:2px solid #ffd0c8;color:#fff;font:800 15px system-ui;box-shadow:0 4px 0 #6a1414,0 0 18px #ff4b4b88;white-space:nowrap;pointer-events:none;animation:frontier-alarm-in .25s ease-out}
+.frontier-gate-alarm i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#c8283a;font-style:normal;font-size:14px;font-weight:900}
+.frontier-gate-alarm b{color:#ffe27a}
+@keyframes frontier-alarm-in{from{opacity:0;transform:translate(-50%,-8px)}}
+.frontier .frontier-order[data-alarm]{border-color:#ffd0c8;animation:frontier-alarm-pulse 1s ease-in-out infinite}
+.frontier .frontier-order[data-alarm]::after{content:'지금!';position:absolute;left:50%;top:-24px;padding:1px 8px;border-radius:8px;background:#ff4b3a;color:#fff;font:800 13px system-ui;box-shadow:0 2px 0 #6a1414;transform:translateX(-50%) rotate(-6deg);white-space:nowrap;pointer-events:none}
+@keyframes frontier-alarm-pulse{0%,100%{box-shadow:0 4px 0 #0009,0 0 0 3px #ff5a4a,0 0 12px 2px #ff4b4b99}50%{box-shadow:0 4px 0 #0009,0 0 0 5px #ff5a4a,0 0 24px 8px #ff4b4bcc}}
+.frontier .frontier-pads button[data-coin]{min-width:0;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;justify-content:center;gap:0;background:radial-gradient(circle at 40% 30%,#4a6a6a,#1f3434);border:2px solid #d6a548;box-shadow:0 3px 0 #0a1715;opacity:.92}
+.frontier .frontier-pads button[data-coin] span{display:none}
+.frontier .frontier-pads button[data-coin] svg{width:18px;height:18px;stroke:#ffe9a8;stroke-width:2.4}
+.frontier-beacon small{font-size:.85em;font-weight:700;color:#ffe0bf}
+@media (max-height:440px){.frontier-gate-alarm{top:46px;height:30px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.frontier-gate-alarm,.frontier .frontier-order[data-alarm]{animation:none}.frontier .frontier-order[data-alarm]{box-shadow:0 4px 0 #0009,0 0 0 4px #ff5a4a}}
