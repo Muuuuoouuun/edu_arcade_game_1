@@ -491,3 +491,24 @@
 .fr-go .fr-go-sub{display:block;flex-basis:100%;text-align:center;font-size:11.5px;font-weight:900;color:#5a3a0e;opacity:1;margin-top:2px;letter-spacing:.02em}
 @media(max-height:420px){.fr-map-timeline{padding:5px 10px;font-size:11px}.fr-map-timeline li{min-width:64px}.fr-plan{font-size:12px;padding:5px 9px}}
 @media(prefers-reduced-motion:reduce){.fr-map-path polyline{animation:none}}
+
+/* Design loop 108: map tabs — the two small map pictures become gold 3D tabs (picture · name · mode dots · 돌파 n/3), the chosen one points down at the cards */
+.fl-maps{gap:6px;padding:4px;border-radius:16px;background:#0b2a2c;box-shadow:inset 0 2px 0 #0006,0 1px 0 #ffffff1a}
+.fl .fl-map{display:flex;align-items:center;gap:7px;width:176px;height:44px;padding:3px 8px 3px 3px;border:0;border-radius:12px;overflow:visible;background:linear-gradient(#2f5a56,#22433f);color:#cfe7e2;box-shadow:0 3px 0 #0c2322;text-align:left}
+.fl .fl-map:active{transform:translateY(2px);box-shadow:0 1px 0 #0c2322}
+.fl .fl-map:focus-visible{outline:3px solid #ffd877;outline-offset:2px}
+.fl .fl-map img{flex:none;width:52px;height:38px;border-radius:9px;opacity:1;filter:saturate(.7) brightness(.8)}
+.fl .fl-map .fl-map-text{position:static;display:block;min-width:0;background:none;color:inherit;text-align:left;font:inherit}
+.fl-map-text b{display:block;font:800 15px/1.1 'Noto Sans KR',system-ui,sans-serif;letter-spacing:-.3px;white-space:nowrap}
+.fl-map-text small{display:flex;align-items:center;gap:4px;margin-top:2px;font:800 10.5px/1 system-ui;color:#9cc7bf;white-space:nowrap}
+.fl .fl-map-text .fl-mdots{position:static;display:flex;gap:2px}
+.fl .fl-map-text .fl-mdots i{width:8px;height:8px}
+.fl .fl-map[aria-pressed=true]{background:linear-gradient(#ffe7a0,#f2b53a);color:#4a2600;box-shadow:0 3px 0 #9a6410,0 0 0 2px #fff3c4}
+.fl .fl-map[aria-pressed=true] img{filter:none;box-shadow:0 0 0 2px #fff}
+.fl .fl-map[aria-pressed=true] small{color:#7a4a00}
+.fl .fl-map[aria-pressed=true] .fl-mdots i:not([data-on]){background:#fff8;border-color:#b8862a}
+.fl .fl-map[aria-pressed=true]::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f2b53a}
+.fl-map-new{position:absolute;right:-6px;top:-8px;padding:1px 6px;border-radius:6px;background:#ffd23f;color:#4a2600;font:900 9px/14px system-ui;font-style:normal;transform:rotate(8deg);box-shadow:0 2px 0 #0005}
+@media (min-width:900px) and (min-height:620px){.fl .fl-map{width:220px;height:62px}.fl .fl-map img{width:80px;height:54px}.fl-map-text b{font-size:18px}.fl-map-text small{font-size:12px}}
+@media (orientation:portrait){.fl .fl-map{width:auto;flex:1;height:50px}.fl-maps{gap:6px}}
+@media (max-width:380px) and (orientation:portrait){.fl .fl-map img{width:40px}.fl-map-text b{font-size:13px}}

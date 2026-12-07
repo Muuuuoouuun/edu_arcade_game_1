@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {briefingView,firstVisit,frontierTally,lobbyCards,mapModeClears,modeMapClears,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
+import {briefingView,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
 
 test('parseProgress keeps valid counts and drops junk',()=>{
  assert.deepEqual(parseProgress(null),{});
@@ -70,4 +70,13 @@ test('briefing shows objectives before the battle and one action per state',()=>
  assert.equal(briefingView({...base,phase:'won'},'x','').objectives.length,0);
  const broken=briefingView(base,'변경 지휘','이 환경에서는 3D 화면을 시작할 수 없습니다.');
  assert.deepEqual([broken.blocked,broken.message,broken.hint],[true,'이 환경에서는 3D 화면을 시작할 수 없습니다.','']);
+});
+
+test('map tab: clears per mode on that map, n/3 label, NEW until a mode was played there',()=>{
+ const p=parseProgress(JSON.stringify({forest:{defense:{plays:3,clears:2},command:{plays:2,clears:0}}}));
+ assert.deepEqual(mapTab(p,'forest'),{clears:[true,false,false],cleared:1,total:3,label:'돌파 1/3',fresh:false});
+ assert.deepEqual(mapTab(p,'frost'),{clears:[false,false,false],cleared:0,total:3,label:'돌파 0/3',fresh:true});
+ const all=parseProgress(JSON.stringify({frost:{defense:{plays:1,clears:1},command:{plays:1,clears:1},solo:{plays:4,clears:1}}}));
+ assert.equal(mapTab(all,'frost').label,'모두 돌파!');
+ assert.equal(mapTab(all,'frost').fresh,false);
 });

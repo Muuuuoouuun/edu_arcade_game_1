@@ -52,6 +52,13 @@ export function modeMapClears(p:FrontierProgress,mode:Mode){return THEMES.map(t=
 /** Which modes are cleared on one map, in lobby order — the dots on a map thumbnail. */
 export function mapModeClears(p:FrontierProgress,theme:FrontierTheme){return LOBBY_MODES.map(m=>(p[theme]?.[m]?.clears??0)>0);}
 
+export type MapTab={clears:boolean[];cleared:number;total:number;label:string;fresh:boolean};
+/** The lobby map tab (design loop 107 · 108): mode clears on that map, '돌파 n/3' (or '모두 돌파!'), and NEW until any mode was played there. */
+export function mapTab(p:FrontierProgress,theme:FrontierTheme):MapTab{
+ const clears=mapModeClears(p,theme),cleared=clears.filter(Boolean).length,total=clears.length;
+ return {clears,cleared,total,label:cleared>=total?'모두 돌파!':`돌파 ${cleared}/${total}`,fresh:LOBBY_MODES.every(m=>(p[theme]?.[m]?.plays??0)===0)};
+}
+
 /** True when nothing has been started yet — the lobby shows its first-visit bubble. */
 export function firstVisit(p:FrontierProgress){return THEMES.every(t=>LOBBY_MODES.every(m=>(p[t]?.[m]?.plays??0)===0));}
 
