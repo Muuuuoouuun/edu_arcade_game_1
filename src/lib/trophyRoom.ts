@@ -29,19 +29,36 @@ export function plaqueStep(game: GameId, best: number): Plaque | null {
 }
 
 export type NearestMedal = { game: GameId; next: Medal; toNext: number };
+export type MedalQuest = NearestMedal & { best: number; nextAt: number; fill: number };
+
+/**
+ * The medal goals for 내 기록's 도전 board (design loop 105 · 106): every game's next step, the smallest
+ * share of its step left first, played games before unplayed ones on a tie, then shelf order.
+ */
+export function nearestMedals(stats: Partial<Record<GameId, { best: number; plays: number }>>, games: GameId[], n = 3): MedalQuest[] {
+  const all: (MedalQuest & { share: number; played: boolean; at: number })[] = [];
+  games.forEach((game, at) => {
+    const st = stats[game], best = st?.best ?? 0, p = plaqueStep(game, best);
+    if (!p || !p.next) return;
+    const tiers = MEDAL_TIERS[game]!, t = MEDAL_ORDER.indexOf(p.next);
+    const span = p.nextAt - (t > 0 ? tiers[t - 1] : 0);
+    all.push({ game, next: p.next, toNext: p.toNext, best, nextAt: p.nextAt, fill: p.fill, share: p.toNext / span, played: (st?.plays ?? 0) > 0, at });
+  });
+  all.sort((a, b) => (Math.abs(a.share - b.share) < 1e-9 ? 0 : a.share - b.share) || Number(b.played) - Number(a.played) || a.at - b.at);
+  return all.slice(0, Math.max(0, n)).map(({ game, next, toNext, best, nextAt, fill }) => ({ game, next, toNext, best, nextAt, fill }));
+}
 
 /** The game whose next medal is the smallest share of its step away; played games win ties. Null when every step is done. */
 export function nearestMedal(stats: Partial<Record<GameId, { best: number; plays: number }>>, games: GameId[]): NearestMedal | null {
-  let pick: (NearestMedal & { share: number; played: boolean }) | null = null;
-  for (const game of games) {
-    const st = stats[game], p = plaqueStep(game, st?.best ?? 0);
-    if (!p || !p.next) continue;
-    const tiers = MEDAL_TIERS[game]!, t = MEDAL_ORDER.indexOf(p.next);
-    const span = p.nextAt - (t > 0 ? tiers[t - 1] : 0);
-    const share = p.toNext / span, played = (st?.plays ?? 0) > 0;
-    if (!pick || share < pick.share - 1e-9 || (Math.abs(share - pick.share) < 1e-9 && played && !pick.played)) pick = { game, next: p.next, toNext: p.toNext, share, played };
-  }
-  return pick ? { game: pick.game, next: pick.next, toNext: pick.toNext } : null;
+  const q = nearestMedals(stats, games, 1)[0];
+  return q ? { game: q.game, next: q.next, toNext: q.toNext } : null;
+}
+
+/** Where the best score sits on the four-pip medal path, 0 (nothing yet) to 1 (diamond). */
+export function pipProgress(plaque: Plaque): number {
+  const t = plaque.medal ? MEDAL_ORDER.indexOf(plaque.medal) : -1;
+  if (t < 0) return 0;
+  return Math.min(1, (t + (plaque.next ? plaque.fill : 0)) / (MEDAL_ORDER.length - 1));
 }
 
 const sorted = (rounds: RoundRecord[]) => rounds.filter(r => Number.isFinite(Date.parse(r.date))).sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
@@ -60,16 +77,19 @@ export function recentTrend(rounds: RoundRecord[], game: GameId, n = 5): number[
   return scores.map(s => (top > 0 ? s / top : 0));
 }
 
-export type Ticket = { game: GameId; score: number; stars: 0 | 1 | 2 | 3; record: boolean; date: string };
+export type Ticket = { game: GameId; score: number; stars: 0 | 1 | 2 | 3; record: boolean; medal: Medal | null; date: string };
 
-/** Newest-first recent rounds; `record` marks a round that beat every earlier round of its game. */
+/** Newest-first recent rounds; `record` marks a round that beat every earlier round of its game, `medal` a new score step. */
 export function recordTickets(rounds: RoundRecord[], n = 6): Ticket[] {
   const best = new Map<GameId, number>();
   const all: Ticket[] = [];
   for (const r of sorted(rounds)) {
     if (r.game === 'defense') continue;
     const before = best.get(r.game) ?? 0;
-    all.push({ game: r.game, score: r.score, stars: resultStars(r.correct, r.total), record: r.score > before, date: r.date });
+    // design loop 106: the medal step this round reached for the first time (a first round below bronze earns none)
+    const was = before > 0 ? stepMedal(r.game, before) : null, now = stepMedal(r.game, r.score);
+    const medal = now && (!was || MEDAL_ORDER.indexOf(now) > MEDAL_ORDER.indexOf(was)) ? now : null;
+    all.push({ game: r.game, score: r.score, stars: resultStars(r.correct, r.total), record: r.score > before, medal, date: r.date });
     best.set(r.game, Math.max(before, r.score));
   }
   return all.slice(-n).reverse();

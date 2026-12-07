@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gameMedal, nearestMedal, plaqueStep, recentTrend, recordTickets, stepMedal, trophySummary } from './trophyRoom.ts';
+import { gameMedal, nearestMedal, nearestMedals, pipProgress, plaqueStep, recentTrend, recordTickets, stepMedal, trophySummary } from './trophyRoom.ts';
 import { starTotal } from './hubLobby.ts';
 import type { RoundRecord } from './storage.ts';
 
@@ -54,4 +54,26 @@ test('summary matches the hub star total and counts medals per game', () => {
   assert.deepEqual(trophySummary([]), { stars: 0, plays: 0, bestCombo: 0, games: 0, medals: { bronze: 0, silver: 0, gold: 0, diamond: 0 } });
   // saved bests win over the (capped) round list
   assert.deepEqual(trophySummary(rounds, { math: { best: 3293 }, word: { best: 1620 }, memory: { best: 900 }, defense: { best: 99999 } }).medals, { bronze: 1, silver: 1, gold: 1, diamond: 0 });
+});
+
+test('medal quests (도전 보드): up to three goals, closest share first, played first on ties; pip progress', () => {
+  const games = ['math', 'word', 'memory', 'quiz', 'race'] as const;
+  const stats = { math: { best: 3293, plays: 6 }, word: { best: 1620, plays: 4 }, memory: { best: 900, plays: 2 }, quiz: { best: 1450, plays: 3 }, race: { best: 2210, plays: 2 } };
+  const q = nearestMedals(stats, [...games]);
+  assert.deepEqual(q.map(x => [x.game, x.next, x.toNext]), [['memory', 'silver', 300], ['quiz', 'gold', 950], ['math', 'diamond', 1707]]);
+  assert.deepEqual(q[0], { game: 'memory', next: 'silver', toNext: 300, best: 900, nextAt: 1200, fill: 0.5 });
+  assert.deepEqual(nearestMedal(stats, [...games]), { game: 'memory', next: 'silver', toNext: 300 }, 'the single nearest medal is the first quest');
+  assert.equal(nearestMedals(stats, [...games], 10).length, 4, 'race has no steps');
+  assert.deepEqual(nearestMedals({ math: { best: 6000, plays: 1 } }, ['math', 'race']), []);
+
+  assert.equal(pipProgress(plaqueStep('math', 0)!), 0);
+  assert.equal(pipProgress(plaqueStep('math', 500)!), 0, 'bronze sits on the first pip');
+  assert.equal(pipProgress(plaqueStep('math', 2250)!), 1.5 / 3);
+  assert.equal(pipProgress(plaqueStep('math', 9000)!), 1);
+});
+
+test('tickets carry the medal step a round reached for the first time', () => {
+  const rounds = [r('math', 300, 3, 1), r('math', 600, 6, 2), r('math', 550, 9, 3), r('math', 1600, 9, 4), r('race', 2000, 9, 5), r('word', 700, 5, 6)];
+  const t = recordTickets(rounds, 6);
+  assert.deepEqual(t.map(x => [x.game, x.score, x.record, x.medal]), [['word', 700, true, 'bronze'], ['race', 2000, true, null], ['math', 1600, true, 'silver'], ['math', 550, false, null], ['math', 600, true, 'bronze'], ['math', 300, true, null]]);
 });
