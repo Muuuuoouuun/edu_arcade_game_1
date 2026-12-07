@@ -191,3 +191,47 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
   }
   return { lane, kind: squads > 0 ? kind : null, squads, coins: s.coins };
 }
+
+export type DuelState = 'open' | 'thin' | 'safe';
+export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState };
+export type DuelView = { lanes: LaneDuel[]; heavy: number | null; next: { lane: number; name: string; pad: number; first: boolean } | null };
+
+/**
+ * Hint strength of one soldier for the prep lane gauge (design loop 103 · 104): about eight seconds of
+ * its attacks plus a third of its health. Display only; the battle never reads it.
+ */
+export function soldierPower(kind: UnitKind): number {
+  const d = UNIT_DEFS[kind];
+  return (d.damage / d.cooldown) * 8 + d.hp * 0.3;
+}
+
+/**
+ * The prep lane duel (design loop 103 · 104, 길 대결 게이지): per lane, the placed army's strength
+ * (soldiers grouped by home pad, pad i on lane i % lanes) against the coming raid's monster health,
+ * as a tug-of-war share (0.5 = even). A lane is open with nothing placed, thin while weaker, safe at
+ * even or better. `next` is the weakest lane that still has an empty pad, preferring the given row.
+ * Empty outside prep and the rest between raids.
+ */
+export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'back' }[], prefer: 'front' | 'back' = 'front'): DuelView {
+  if (s.phase !== 'prep' && s.phase !== 'intermission') return { lanes: [], heavy: null, next: null };
+  const forecast = laneForecast(Math.min(WAVE_COUNT, s.wave + 1)), n = Math.max(1, forecast.length);
+  const ally = forecast.map(() => 0);
+  for (const u of s.units) {
+    const pad = pads.findIndex(p => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70);
+    if (pad >= 0) ally[pad % n] += soldierPower(u.kind);
+  }
+  const lanes = forecast.map((f, i) => {
+    const a = Math.round(ally[i]), e = f.hp, ratio = e > 0 ? a / e : a > 0 ? Infinity : 1;
+    return { ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
+  });
+  const heavy = forecast.findIndex(f => f.heavy);
+  let next: DuelView['next'] = null;
+  const order = lanes.map((l, i) => ({ l, i })).filter(x => x.l.state !== 'safe')
+    .sort((a, b) => a.l.share - b.l.share || b.l.enemy - a.l.enemy || a.i - b.i);
+  for (const { i } of order) {
+    const empty = pads.map((p, k) => ({ p, k })).filter(x => x.k % n === i && !padFilled(s.units, x.p.point));
+    const pick = empty.find(x => x.p.row === prefer) ?? empty[0];
+    if (pick) { next = { lane: i, name: LANE_NAMES[i] ?? `${i + 1}번 길`, pad: pick.k, first: s.units.length === 0 }; break; }
+  }
+  return { lanes, heavy: heavy >= 0 ? heavy : null, next };
+}

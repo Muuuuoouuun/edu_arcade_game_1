@@ -6,7 +6,7 @@ import type { NextMove } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, unitRow } from '../games/legion/status';
-import { clearedBanner, dangerPad, legionGate, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
+import { clearedBanner, dangerPad, laneDuel, legionGate, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
 import type { GateInfo } from './gateView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
@@ -129,6 +129,8 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   // design loop 64: one-tap suggested army shown as see-through squads, applied right before the start
   const plan=!disabled&&(state.phase==='prep'||state.phase==='intermission')?suggestPlacement(state,PADS):null;
   const showPlan=suggest&&!!plan&&plan.squads.length>0;
+  // design loop 104: the weakest lane's empty pad (selected unit's row first) as the prep hint, 길 대결 게이지 on the board
+  const duel=!disabled&&!showPlan?laneDuel(state,PADS,unitRow(selected)):null,duelNext=duel?.next??null;
   const ghosts=showPlan?PADS.map((_,i)=>plan!.squads.find(q=>q.pad===i)?.kind??null):undefined;
   const padsLeft=PADS.filter(p=>!state.units.some(u=>Math.hypot(u.home.x-p.point.x,u.home.y-p.point.y)<70)).length;
   const applyAndStart=()=>{if(!plan||!canAct())return;for(const q of plan.squads)dispatch({type:'deploy',kind:q.kind,point:PADS[q.pad].point});setSuggest(false);dispatch({type:'start'});};
@@ -151,7 +153,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         <button className="legion-pause" onClick={()=>pause('manual')} aria-label="군단 전투 일시정지">Ⅱ</button>
       </header>
       <section className="legion-battlefield" aria-label="군단 배치와 자동 전투">
-        <LegionBoard state={state} selected={selected} onPlace={place} pads={PADS} hintPad={hint?.pad??(state.phase==='prep'?fixPad:null)} hintLabel={hint?`${UNIT_DEFS[hint.kind].name} 증원!`:state.phase==='prep'&&fixPad!==null?`추천! ${UNIT_DEFS[selected].name}`:undefined} squads={squads} dangerPad={danger} ghosts={ghosts} ghostArt={kind=><LegionPortrait kind={kind} index={UNIT_DEFS[kind].sprite}/>} padLabel={(pad,filled)=>`${pad.name}${filled?' (배치됨)':''}에 ${selectedDef.name} 배치`} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
+        <LegionBoard state={state} selected={selected} onPlace={place} pads={PADS} hintPad={hint?.pad??(state.phase==='prep'&&fixPad!==null?fixPad:duelNext?.pad??null)} hintLabel={hint?`${UNIT_DEFS[hint.kind].name} 증원!`:state.phase==='prep'&&fixPad!==null?`추천! ${UNIT_DEFS[selected].name}`:duelNext?`${duelNext.name} ${duelNext.first?'먼저':'다음'}! · ${PADS[duelNext.pad].row==='front'?'앞':'뒤'} 칸`:undefined} squads={squads} dangerPad={danger} ghosts={ghosts} ghostArt={kind=><LegionPortrait kind={kind} index={UNIT_DEFS[kind].sprite}/>} padLabel={(pad,filled)=>`${pad.name}${filled?' (배치됨)':''}에 ${selectedDef.name} 배치`} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
         {terminal?null:<div className="legion-status legion-ribbon" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}${status.wave===status.waves?' (보스)':''}, ${status.preview?'적':'남은 적'} ${status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}, 격퇴 ${state.kills}`}>
           <ol className="legion-nodes" aria-hidden="true">{nodes.map(n=><li key={n.n} data-mark={n.mark} data-boss={n.boss||undefined}>{n.mark==='done'?'✓':n.boss?<svg viewBox="0 0 24 24"><path d="M3 18 4 7l5 5 3-7 3 7 5-5 1 11z"/></svg>:n.n}</li>)}</ol>
           <span className="legion-status-hp" aria-hidden="true"><svg className="legion-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i><b>{status.hp}</b></span>
@@ -160,7 +162,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         {hit&&state.phase==='wave'?<span key={hit.at} className="legion-hit" aria-hidden="true">−{hit.n} ♥</span>:null}
         {cleared&&!disabled?<div key={state.wave} className="legion-cleared" aria-hidden="true"><strong>{cleared.text}</strong><span><em className="legion-coin"/>+{cleared.supply} 보급</span><span className="legion-cleared-heal">♥ 부대 회복</span></div>:null}
         <div className="legion-field-top"><span>이동 · 공격 · 스킬 자동</span><span>전장 적 <b>{state.enemies.length}</b> · 격퇴 <b>{state.kills}</b></span></div>
-        {state.phase==='prep'&&population===0&&!disabled&&!showPlan?<div className="legion-coach" aria-hidden="true">{unitRow(selected)==='front'?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
+        {state.phase==='prep'&&population===0&&!disabled&&!showPlan&&!duelNext?<div className="legion-coach" aria-hidden="true">{unitRow(selected)==='front'?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
         {state.phase==='wave'?<div className="legion-wave-progress" aria-label={`출현 ${state.spawned}/${WAVE_TOTALS[state.wave-1]}`}><span>습격 {state.spawned}/{WAVE_TOTALS[state.wave-1]}</span><progress max={WAVE_TOTALS[state.wave-1]} value={state.spawned}/></div>:null}
         {unit&&state.phase!=='wave'?<div className="legion-unit-panel"><strong>{UNIT_DEFS[unit.kind].name}</strong><span>체력 {Math.ceil(unit.hp)}/{unit.maxHp}</span><button onClick={()=>dispatch({type:'remove',id:unit.id})}>회수 +{Math.floor(UNIT_DEFS[unit.kind].cost/UNIT_DEFS[unit.kind].count)} G</button><button onClick={()=>setInspected(null)} aria-label="부대 정보 닫기">×</button></div>:null}
       </section>

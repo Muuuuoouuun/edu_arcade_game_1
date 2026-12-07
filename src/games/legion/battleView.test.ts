@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { clearedBanner, dangerPad, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, squadHealth, suggestPlacement } from './battleView.ts';
+import { clearedBanner, dangerPad, laneDuel, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -157,4 +157,36 @@ test('pause plan (작전 타임): busiest lane and squads the gold can still buy
   assert.equal(broke.squads, 0);
   const full = pausePlan(s, 'archer', PADS, s.units.length)!;
   assert.equal(full.kind, null);
+});
+
+test('lane duel (길 대결): open lanes first, heavy lane leads, a shield alone is thin, shield + archer is safe', () => {
+  const s = createLegion();
+  const v = laneDuel(s, SIX);
+  assert.equal(v.lanes.length, 3);
+  assert.ok(v.lanes.every(l => l.state === 'open' && l.share === 0 && l.ally === 0 && l.enemy > 0));
+  if (v.heavy !== null) assert.equal(v.next!.lane, v.heavy, 'the heavy lane is offered first');
+  assert.equal(v.next!.first, true);
+  assert.equal(SIX[v.next!.pad].row, 'front');
+  assert.equal(laneDuel(s, SIX, 'back').next!.pad % 3, v.next!.lane, 'same lane, back row when the selected card is a back unit');
+  assert.equal(SIX[laneDuel(s, SIX, 'back').next!.pad].row, 'back');
+
+  const lane = v.next!.lane;
+  const one = actLegion(s, { type: 'deploy', kind: 'shield', point: SIX[lane].point });
+  const v1 = laneDuel(one, SIX);
+  assert.equal(v1.lanes[lane].state, 'thin');
+  assert.ok(v1.lanes[lane].share > 0 && v1.lanes[lane].share < 0.5);
+  assert.notEqual(v1.next!.lane, lane, 'the next open lane is offered');
+  assert.equal(v1.next!.first, false);
+
+  const two = actLegion(one, { type: 'deploy', kind: 'archer', point: SIX[lane + 3].point });
+  const v2 = laneDuel(two, SIX);
+  assert.equal(v2.lanes[lane].state, 'safe');
+  assert.ok(v2.lanes[lane].share >= 0.5);
+
+  const full = suggestPlacement(s, SIX).squads.reduce((st, q) => actLegion(st, { type: 'deploy', kind: q.kind, point: SIX[q.pad].point }), s);
+  const vf = laneDuel(full, SIX);
+  assert.ok(vf.lanes.every(l => l.state === 'safe'), 'the suggested army covers the first raid');
+  assert.equal(vf.next, null);
+
+  assert.deepEqual(laneDuel({ ...s, phase: 'wave' }, SIX), { lanes: [], heavy: null, next: null });
 });
