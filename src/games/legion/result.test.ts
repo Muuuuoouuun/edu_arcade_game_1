@@ -123,3 +123,30 @@ test('result v3: next move on the map and the raid foe chip', () => {
   assert.equal(raidFoe(1)!.text, '1습격 나무 정령 ×12');
   assert.equal(raidFoe(0), null);
 });
+
+test('legionResult: a boss breach points at the boss lane and explains the ❤20', () => {
+  const mixed = { coins: 40, units: [{ kind: 'shield' as const, x: 1, y: 1 }, { kind: 'archer' as const, x: 2, y: 2 }] };
+  const r = legionResult({ phase: 'lost', wave: 4, kills: 279, breaches: [1, 3, 0], opening: mixed, bossLane: 0 }, 37);
+  assert.equal(r.bossLane, 0);
+  assert.equal(r.hotLane, 0, 'the boss lane wins over the busier middle lane');
+  assert.equal(r.laneCall, '보스가 위 길로!');
+  assert.equal(r.say, '위 길 방패 2겹!');
+  assert.match(r.hint, /❤20/);
+  assert.deepEqual(r.why, ['보스 1마리가 마을 ❤20을 한 번에!', '일반 몬스터는 ❤1 · 보스 길엔 방패 2겹']);
+  const plain = legionResult({ phase: 'lost', wave: 3, kills: 90, breaches: [1, 3, 0], opening: mixed }, 37);
+  assert.equal(plain.bossLane, null);
+  assert.equal(plain.why, null);
+  assert.equal(plain.laneCall, '가운데 길로 3마리!');
+  const squad = legionResult({ phase: 'lost', wave: 4, kills: 200, breaches: [1, 0, 0], opening: { ...mixed, coins: 300 }, bossLane: 0 }, 37);
+  assert.equal(squad.hintKind, 'squad', 'unspent gold still comes first');
+  assert.equal(squad.laneCall, '보스가 위 길로!');
+  assert.ok(squad.why);
+});
+
+test('engine records the boss lane on a boss breach', () => {
+  let s = actLegion(createLegion(), { type: 'start' });
+  s = { ...s, phase: 'wave', wave: 4, enemies: [{ id: 999, kind: 'boss', lane: 2, progress: 1e6, hp: 5000, maxHp: 5000, x: 0, y: 0, cooldown: 0, slow: 0, hit: 0, facing: 1 }], spawned: 999 };
+  s = stepLegion(s, 1 / 60);
+  assert.equal(s.bossLane, 2);
+  assert.equal(s.hp, 0);
+});

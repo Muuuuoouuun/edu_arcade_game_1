@@ -334,3 +334,12 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
   .legion-game .lc .lc-name{top:-9px;font-size:10px;line-height:13px}
   .legion-game .lc .lc-tip{left:96px;bottom:calc(100% + 8px)}
 }
+
+/* Design loop 139 · 140: boss breach — 👑 pin and callout on the boss lane, ‘뚫리면 ❤20 전부’ on the foe chip, a why-strip under the map (outside it, so no pin is covered). */
+.lr-pin[data-boss]{background:radial-gradient(#ff6a5a,#b8202c);border-color:#ffe08a;box-shadow:0 0 0 3px #ffd23f88,0 0 14px #ff3a2a;font-size:15px}
+.lr-foe-heart{margin-left:3px;padding:1px 7px;border-radius:9px;background:#fff0f0;color:#c8283a;font-style:normal;font-weight:900}
+.lr-why{grid-column:2;grid-row:3;justify-self:center;display:flex;align-items:center;gap:8px;margin:0;padding:5px 12px 5px 6px;border-radius:14px;background:linear-gradient(#3a1018,#250a10);border:2px solid #ff6a5a;color:#fff;font:800 13px/1.25 system-ui,sans-serif;box-shadow:0 4px 0 #12040a,0 8px 18px #0008;white-space:nowrap;animation:lr-stamp .3s 1.5s cubic-bezier(.2,1.6,.4,1) both}
+.lr-why i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:radial-gradient(#ff8a6a,#b8202c);font-style:normal;font-size:15px;border:2px solid #ffe08a}
+.lr-why small{display:block;font-size:11px;color:#ffc9c0;font-weight:700}
+@media(max-height:540px){.lr-body:has(.lr-why) .lr-map{grid-row:1;height:116px}.lr-why{grid-row:2;padding:3px 10px 3px 4px;font-size:12px}.lr-why i{width:24px;height:24px;font-size:13px}.lr-why small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.lr-why{animation:none}}

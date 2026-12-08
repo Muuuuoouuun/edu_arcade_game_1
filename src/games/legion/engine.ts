@@ -146,7 +146,7 @@ export function stepLegion(s:LegionState,deltaSeconds:number):LegionState {
       effect(next,'slash',e,target,guarded?'#9deae1':'#ff8875',guarded?'guard':undefined);
     }}
     else{const boost=e.kind==='boss'&&e.hp<e.maxHp/2?1.4:1;e.progress+=def.speed*dt*(e.slow>0?.6:1)*boost;Object.assign(e,along(e.lane,e.progress));e.facing=1;}
-    if(e.progress>=laneLengths[e.lane]){next.hp=Math.max(0,next.hp-(e.kind==='boss'?20:1));next.breaches??=[0,0,0];next.breaches[e.lane as 0|1|2]++;effect(next,'breach',e,e,'#ffb46d');e.progress=Infinity;}
+    if(e.progress>=laneLengths[e.lane]){next.hp=Math.max(0,next.hp-(e.kind==='boss'?20:1));next.breaches??=[0,0,0];next.breaches[e.lane as 0|1|2]++;if(e.kind==='boss')next.bossLane=e.lane;effect(next,'breach',e,e,'#ffb46d');e.progress=Infinity;}
   }
   next.enemies=next.enemies.filter(e=>Number.isFinite(e.progress));
   dead(next);
