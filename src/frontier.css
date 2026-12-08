@@ -541,3 +541,18 @@
 .frontier .frontier-pads button[data-ring] .frontier-best{top:-17px}
 @keyframes frontier-ring-ready{50%{transform:translate(-50%,-50%) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.frontier .frontier-pads button[data-ring][data-ready]:not([data-armed]){animation:none!important}}
+
+/* Design loop 128 — solo v4 (FrontierSoloV4): the hammer's reach as a ring at the hero's feet (gold when a wolf is in it), the strike button shows the nearest wolf's metres or 지금!, every skill button carries its name. */
+.frontier-reach{position:absolute;z-index:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #ffffffcc;background:radial-gradient(#ffffff14,#ffffff00 70%);pointer-events:none;transition:border-color .15s,background .15s}
+.frontier-reach[data-in]{border:4px solid #ffd36a;background:radial-gradient(#ffd36a44,#ffd36a10 70%);box-shadow:0 0 18px #ffd36acc}
+.frontier-reach-bubble{position:absolute;z-index:4;transform:translate(-50%,0);padding:3px 11px;border-radius:12px;background:#fff;color:#7a4a00;font:900 14px system-ui;box-shadow:0 3px 0 #0003;white-space:nowrap;pointer-events:none;animation:frontier-bubble-in .18s ease-out}
+.frontier-reach-bubble[data-in]{background:linear-gradient(#ffd36a,#f0a020);color:#4a2a00}
+@keyframes frontier-bubble-in{from{opacity:0;transform:translate(-50%,-6px)}}
+.frontier .frontier-act .frontier-act-name{position:absolute;left:50%;bottom:-7px;transform:translate(-50%,100%);padding:0 6px;border-radius:7px;background:#102a2ad9;color:#fff4cf;font:800 11px/16px system-ui;white-space:nowrap;pointer-events:none}
+.frontier .frontier-actions{padding-bottom:14px}
+.frontier .frontier-act-dist{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);padding:1px 8px;border-radius:9px;background:#3a2a1ae6;border:2px solid #ff9a5a;color:#ffd9b8;font:900 12px/16px system-ui;font-style:normal;white-space:nowrap;pointer-events:none}
+.frontier .frontier-act-attack[data-reach=out]{filter:saturate(.45) brightness(.85)}
+.frontier .frontier-act-attack[data-reach=in]{box-shadow:0 0 0 4px #ffd36a,0 0 22px 6px #ffd36acc;animation:frontier-reach-hot .9s ease-in-out infinite}
+.frontier .frontier-act-attack[data-reach=in] .frontier-act-dist{background:linear-gradient(#ffd36a,#f0a020);border-color:#fff;color:#4a2a00}
+@keyframes frontier-reach-hot{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.frontier .frontier-act-attack[data-reach=in],.frontier-reach-bubble{animation:none}}

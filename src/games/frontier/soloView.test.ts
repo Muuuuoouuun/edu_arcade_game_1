@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, type Frontier } from './engine.ts';
 import { frontierObjectives } from './marker.ts';
-import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, trailPoints, wolfPacks } from './soloView.ts';
+import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, strikeReach, trailPoints, wolfPacks, MISS_BUBBLE } from './soloView.ts';
+import { HERO_ATTACK } from './heroAttack.ts';
 
 const solo = (patch: Partial<Frontier> = {}): Frontier => ({ ...actFrontier(createFrontier('solo'), { type: 'start' }), ...patch });
 
@@ -72,4 +73,23 @@ test('trail dots stop short of both ends; packs group neighbours and sort by dis
   const packs = wolfPacks(solo({ hero: { ...solo().hero, x: 0, z: 0 }, enemies: [wolf(1, 20, 0), wolf(2, 23, 0), wolf(3, 26, 0), wolf(4, -6, 0), wolf(5, 0, 30, 0)] }), 5);
   assert.deepEqual(packs.map(p => [p.count, p.metres]), [[1, 6], [3, 23]]);
   assert.equal(wolfPacks(solo(), 5, 1).length, 1);
+});
+
+test('망치 거리 고리: the nearest live wolf, and in reach exactly when the hammer would land', () => {
+  const s = { ...createFrontier('solo'), phase: 'playing' as const };
+  const wolf = (dx: number, hp = 40, id = 1) => ({ ...s.enemies[0] ?? {}, id, x: s.hero.x + dx, z: s.hero.z, hp, maxHp: 40, path: 1, cooldown: 0 }) as Frontier['enemies'][number];
+  assert.equal(strikeReach({ ...s, enemies: [] }), null, 'nothing to hit');
+  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(19.4), wolf(30, 40, 2)] }), { inReach: false, metres: 19 });
+  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(19.4), wolf(HERO_ATTACK.reach - .1, 40, 2)] }), { inReach: true, metres: 3 });
+  assert.equal(strikeReach({ ...s, enemies: [wolf(HERO_ATTACK.reach + .01)] })!.inReach, false, 'just outside reach');
+  assert.equal(strikeReach({ ...s, enemies: [wolf(1, 0)] }), null, 'a dead wolf does not count');
+  assert.equal(strikeReach({ ...s, enemies: [wolf(.2)] })!.metres, 1, 'never 0m');
+  assert.equal(strikeReach({ ...s, mode: 'command', enemies: [wolf(1)] }), null);
+  assert.equal(strikeReach({ ...s, phase: 'ready', enemies: [wolf(1)] }), null);
+  // The engine agrees: a strike with a wolf in reach starts an attack, out of reach it only leaves the message.
+  const near = actFrontier({ ...s, enemies: [wolf(HERO_ATTACK.reach - .3)] }, { type: 'attack' });
+  assert.ok(near.hero.attack, 'in reach → the hammer swings');
+  const far = actFrontier({ ...s, enemies: [wolf(19)] }, { type: 'attack' });
+  assert.equal(far.hero.attack, undefined);
+  assert.ok(MISS_BUBBLE > 1);
 });

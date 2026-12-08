@@ -1,5 +1,6 @@
 import { CRYSTALS, EXIT, SOLO_EXIT, distance, soloExitReady, type Frontier, type Point } from './engine.ts';
 import type { Objective } from './marker.ts';
+import { HERO_ATTACK } from './heroAttack.ts';
 
 export type SoloRibbon = { kills: number; killsDone: boolean; gems: boolean[]; open: boolean; hp: number; hpFill: number; low: boolean; level: number };
 
@@ -96,4 +97,21 @@ export function wolfPacks(s: Pick<Frontier, 'enemies' | 'hero'>, radius = 8, lim
     packs.push({ id: `pack-${Math.min(...group.map(g => g.id))}`, point, count: group.length, metres: Math.round(distance(s.hero, point)) });
   }
   return packs.sort((a, b) => a.metres - b.metres).slice(0, limit);
+}
+
+/* Design loop 127 · 128: 망치 거리 고리 — the hammer only lands within HERO_ATTACK.reach; show it. */
+
+/** How long the ‘더 가까이’ bubble stays after a strike pressed with no wolf in reach (seconds). */
+export const MISS_BUBBLE = 1.6;
+
+/**
+ * Solo play: the nearest live wolf and whether the hammer reaches it now (the same test `strike` uses).
+ * metres is rounded for the button tag. Null outside a running solo run or when no wolf is left.
+ */
+export function strikeReach(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'enemies'>): { inReach: boolean; metres: number } | null {
+  if (s.mode !== 'solo' || s.phase !== 'playing') return null;
+  const live = s.enemies.filter(e => e.hp > 0);
+  if (!live.length) return null;
+  const d = Math.min(...live.map(e => distance(e, s.hero)));
+  return { inReach: d < HERO_ATTACK.reach, metres: Math.max(1, Math.round(d)) };
 }
