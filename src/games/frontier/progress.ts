@@ -66,7 +66,7 @@ export type ObjectiveChip={icon:'wave'|'gate'|'beacon'|'crystal'|'foe'|'exit';va
 /** The lobby card's picture chips, read from the engine's own start state and rules. */
 export function modeObjectives(mode:Mode):ObjectiveChip[]{
  const waves={icon:'wave',value:'×3',label:'웨이브 3개',short:'웨이브'} as const;
- if(mode==='solo')return [{icon:'crystal',value:`×${SOLO_EXIT.crystals}`,label:`수정 ${SOLO_EXIT.crystals}개`,short:'수정'},{icon:'foe',value:`×${SOLO_EXIT.kills}`,label:`적 ${SOLO_EXIT.kills}마리`,short:'적'},{icon:'exit',value:'',label:'동쪽 출구',short:''}];
+ if(mode==='solo')return [{icon:'crystal',value:`×${SOLO_EXIT.crystals}`,label:`수정 ${SOLO_EXIT.crystals}개`,short:'수정'},{icon:'foe',value:`×${SOLO_EXIT.kills}`,label:`적 ${SOLO_EXIT.kills}마리`,short:'적'},{icon:'exit',value:'',label:'동쪽 출구',short:'출구'}];
  if(mode==='command')return [{icon:'beacon',value:'',label:'동쪽 봉화 점령',short:'봉화'},waves];
  return [waves,{icon:'gate',value:String(createFrontier(mode).coreHp),label:`성문 체력 ${createFrontier(mode).coreHp}`,short:'성문'}];
 }
@@ -80,4 +80,11 @@ export function briefingView(s:{mode:Mode;phase:'ready'|'playing'|'won'|'lost';p
  const title=kind==='paused'?'잠시 멈춤':kind==='ready'?name:kind==='won'?'임무 완료!':'다시 한 번!';
  const action=kind==='paused'?'계속!':kind==='ready'?'시작!':'다시!';
  return {kind,title,action,blocked,message:blocked?notice:kind==='ready'?'':s.message,hint:kind==='ready'&&!blocked?HINT[s.mode]:'',objectives:kind==='ready'?modeObjectives(s.mode):[]};
+}
+
+export type CardStar={earned:boolean;text:string;label:string};
+/** Lobby card star (design loop 135 · 136): this map's star for this mode — the same ★ the header counts. */
+export function cardStar(p:FrontierProgress,theme:FrontierTheme,mode:Mode):CardStar{
+ const earned=(p[theme]?.[mode]?.clears??0)>0;
+ return earned?{earned,text:'받았어요',label:'이 지도 별 받음'}:{earned,text:'돌파하면 ★ +1',label:'돌파하면 별 1개'};
 }

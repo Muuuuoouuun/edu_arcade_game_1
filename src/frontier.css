@@ -556,3 +556,13 @@
 .frontier .frontier-act-attack[data-reach=in] .frontier-act-dist{background:linear-gradient(#ffd36a,#f0a020);border-color:#fff;color:#4a2a00}
 @keyframes frontier-reach-hot{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.frontier .frontier-act-attack[data-reach=in],.frontier-reach-bubble{animation:none}}
+
+/* Design loop 135 · 136: one star badge per card for this map (replaces the cross-map dots and the 돌파! stamp). */
+.fl-star{position:absolute;z-index:3;right:10px;top:10px;display:flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 4px;border-radius:15px;font:900 13px/1 Pretendard,system-ui,sans-serif;white-space:nowrap;background:#1b2a2ecc;color:#ffe7a3;border:2px dashed #ffd36a}
+.fl-star i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:14px;background:#ffd36a33;color:#ffd36a}
+.fl-star[data-earned]{background:linear-gradient(#ffe27a,#f0a81c);color:#4a2a00;border:2px solid #fff3c4;box-shadow:0 3px 0 #8a5a10}
+.fl-star[data-earned] i{background:#fff6d6;color:#e08a00}
+.fl-star[data-new]{right:46px}
+.fl-card .fl-obj small{white-space:nowrap}
+@media (max-height:420px) and (orientation:landscape){.fl-star{height:28px;font-size:12px}}
+@media (orientation:portrait){.fl-card .fl-pl{display:grid}.fl-star,.fl-star[data-new]{right:auto;top:auto;left:10px;bottom:12px}}

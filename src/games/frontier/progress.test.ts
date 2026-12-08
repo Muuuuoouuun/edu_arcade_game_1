@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {briefingView,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
+import {briefingView,cardStar,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
 
 test('parseProgress keeps valid counts and drops junk',()=>{
  assert.deepEqual(parseProgress(null),{});
@@ -44,10 +44,10 @@ test('objective chips come from the engine',()=>{
  assert.deepEqual(modeObjectives('solo').map(c=>c.icon+c.value),['crystal×3','foe×6','exit']);
 });
 
-test('objective chips carry a short name for the card (exit is icon only)',()=>{
+test('objective chips carry a short name for the card',()=>{
  assert.deepEqual(modeObjectives('defense').map(c=>c.short),['웨이브','성문']);
  assert.deepEqual(modeObjectives('command').map(c=>c.short),['봉화','웨이브']);
- assert.deepEqual(modeObjectives('solo').map(c=>c.short),['수정','적','']);
+ assert.deepEqual(modeObjectives('solo').map(c=>c.short),['수정','적','출구']);
 });
 
 test('lobby tally and map dots count cleared map × mode pairs only',()=>{
@@ -79,4 +79,14 @@ test('map tab: clears per mode on that map, n/3 label, NEW until a mode was play
  const all=parseProgress(JSON.stringify({frost:{defense:{plays:1,clears:1},command:{plays:1,clears:1},solo:{plays:4,clears:1}}}));
  assert.equal(mapTab(all,'frost').label,'모두 돌파!');
  assert.equal(mapTab(all,'frost').fresh,false);
+});
+
+test('card star: this map\'s star for the mode, earned only by a clear on this map',()=>{
+ const p={forest:{defense:{plays:3,clears:2},command:{plays:2,clears:0}}};
+ assert.deepEqual(cardStar(p,'forest','defense'),{earned:true,text:'받았어요',label:'이 지도 별 받음'});
+ assert.deepEqual(cardStar(p,'frost','defense'),{earned:false,text:'돌파하면 ★ +1',label:'돌파하면 별 1개'},'a clear on another map does not count here');
+ assert.equal(cardStar(p,'forest','command').earned,false,'played, not cleared');
+ assert.equal(cardStar({},'forest','solo').earned,false);
+ const stars=(['forest','frost'] as const).flatMap(th=>(['defense','command','solo'] as const).map(m=>cardStar(p,th,m).earned)).filter(Boolean).length;
+ assert.equal(stars,frontierTally(p).cleared,'card stars add up to the header tally');
 });

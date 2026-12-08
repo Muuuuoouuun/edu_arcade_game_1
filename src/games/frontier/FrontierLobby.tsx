@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {MODES,type Mode} from './engine';
 import {FRONTIER_THEMES,type FrontierTheme} from './themes';
-import {firstVisit,frontierTally,lobbyCards,mapTab,modeMapClears,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
+import {cardStar,firstVisit,frontierTally,lobbyCards,mapTab,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
 import type {FrontierResult} from './resultView';
 
 const svg=(children:ReactNode)=><svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
@@ -35,14 +35,14 @@ export function FrontierLobby({theme,progress,onTheme,onChoose}:{theme:FrontierT
    <p className="fl-tally" aria-label={`돌파 ${tally.cleared}/${tally.total}`}><b aria-hidden="true">★</b><span aria-hidden="true">{tally.cleared}/{tally.total}</span></p>
    <div className="fl-maps" role="group" aria-label="전장 지도">{(Object.keys(FRONTIER_THEMES) as FrontierTheme[]).map(id=>{const tab=mapTab(progress,id);return <button key={id} className="fl-map" aria-pressed={theme===id} aria-label={`${FRONTIER_THEMES[id].name}, ${tab.label}${tab.fresh?', 처음':''}`} onClick={()=>onTheme(id)}><img src={`/frontier/${id}-defense.jpg`} alt="" draggable={false}/><span className="fl-map-text" aria-hidden="true"><b>{FRONTIER_THEMES[id].name}</b><small><u className="fl-mdots">{tab.clears.map((on,i)=><i key={i} data-on={on||undefined}/>)}</u>{tab.label}</small></span>{tab.fresh?<em className="fl-map-new" aria-hidden="true">NEW</em>:null}</button>;})}</div>
   </div>
-  <ul className="fl-cards">{cards.map(c=>{const m=MODES[c.mode],chips=modeObjectives(c.mode),maps=modeMapClears(progress,c.mode);return <li key={c.mode}>
-   <button className="fl-card" data-mode={c.mode} data-next={c.next||undefined} data-cleared={c.cleared||undefined} onClick={()=>onChoose(c.mode)} aria-label={`${m.name}: ${chips.map(x=>x.label).join(', ')}, 조작 ${CONTROL[c.mode].text}${c.cleared?', 돌파함':''}, 돌파한 지도 ${maps.filter(x=>x.cleared).length}/${maps.length}${c.isNew?', 새 모드':''}${c.next?', 출격':''}`}>
+  <ul className="fl-cards">{cards.map(c=>{const m=MODES[c.mode],chips=modeObjectives(c.mode),star=cardStar(progress,theme,c.mode);return <li key={c.mode}>
+   <button className="fl-card" data-mode={c.mode} data-next={c.next||undefined} data-cleared={c.cleared||undefined} onClick={()=>onChoose(c.mode)} aria-label={`${m.name}: ${chips.map(x=>x.label).join(', ')}, 조작 ${CONTROL[c.mode].text}${c.cleared?', 돌파함':''}, ${star.label}${c.isNew?', 새 모드':''}${c.next?', 출격':''}`}>
     <img className="fl-scene" src={`/frontier/${theme}-${c.mode}.jpg`} alt="" draggable={false}/>
     <span className="fl-shade" aria-hidden="true"/>
     <span className="fl-fx" aria-hidden="true"><i/><i/><i/><i/></span>
     <span className="fl-ctl" aria-hidden="true">{CONTROL[c.mode].icon}{CONTROL[c.mode].text}</span>
-    {c.cleared?<span className="fl-stamp" aria-hidden="true">돌파!</span>:null}
-    {c.isNew?<span className="fl-new" aria-hidden="true">NEW</span>:<span className="fl-dots" aria-hidden="true">{maps.map(x=><i key={x.theme} data-on={x.cleared||undefined}/>)}</span>}
+    {c.isNew?<span className="fl-new" aria-hidden="true">NEW</span>:null}
+    <span className="fl-star" data-earned={star.earned||undefined} data-new={c.isNew||undefined} aria-hidden="true"><i>{star.earned?'★':'☆'}</i>{star.text}</span>
     {c.next&&first?<span className="fl-bubble" aria-hidden="true">처음이라면 여기부터!</span>:null}
     <span className="fl-body" aria-hidden="true">
      <span className="fl-id"><i className="fl-emb">{EMBLEM[c.mode]}</i><b>{m.name}</b>{c.next?null:<i className="fl-pl">{PLAY}</i>}</span>
