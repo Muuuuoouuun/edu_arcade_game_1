@@ -100,3 +100,14 @@ export function medalShelf(cards: HubCard[]): MedalShelf {
     total: stepped.length * MEDAL_ORDER.length,
   };
 }
+
+export type DailyRotation = { order: GameId[]; today: GameId; tomorrow: GameId };
+
+/**
+ * 5일 도전표 (design loop 133 · 134): the daily games in their calendar order, today's game (as the challenge
+ * picked it — a new player's 숫자 팡팡 included) and tomorrow's, so the hub can say what comes next.
+ */
+export function dailyRotation(now: number, today: GameId): DailyRotation {
+  const n = DAILY_GAMES.length, day = dayIndex(now) + 1;
+  return { order: DAILY_GAMES, today, tomorrow: DAILY_GAMES[((day % n) + n) % n] };
+}

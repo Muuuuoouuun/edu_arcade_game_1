@@ -1148,3 +1148,17 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 @keyframes quiz-bead-in{from{transform:scale(.4);opacity:0}}
 @media (max-width:480px){.quiz-beads{gap:4px}.quiz-beads i{width:20px;height:20px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){.quiz-beads i{animation:none}}
+
+/* Design loop 133 · 134: today's challenge says its numbers and what comes tomorrow. */
+.hub-goal-nums{margin:7px 0 0;font:700 12px/1.2 Pretendard,system-ui,sans-serif;color:#efe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-goal-nums b{font-size:15px;color:#fff}
+.hub-goal-nums s{text-decoration:none;opacity:.78}
+.hub-days{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}
+.hub-days span{display:grid;place-items:center;min-width:28px;height:22px;padding:0 6px;border-radius:11px;background:#ffffff24;color:#e9ddff;font:800 11px/1 Pretendard,system-ui,sans-serif;white-space:nowrap}
+.hub-days span.is-today{background:linear-gradient(#ffe27a,#f5b52a);color:#4a2a00;box-shadow:0 2px 0 #9a6410}
+.hub-days span.is-next{box-shadow:inset 0 0 0 2px #ffffff99}
+.hub-days em{flex-basis:100%;margin:2px 0 0 2px;font:800 11px/1.2 Pretendard,system-ui,sans-serif;font-style:normal;color:#fff;white-space:nowrap}
+@media (min-width:900px) and (min-height:620px){.hub-goal-nums{font-size:14px}.hub-goal-nums b{font-size:17px}.hub-days span{height:26px;font-size:13px;min-width:34px}.hub-days em{font-size:13px}}
+/* Short landscape phones: the chips would squeeze the art — keep only the 내일 line. */
+@media (orientation:landscape) and (max-height:600px){.hub-daily-copy{position:static}.hub-days{position:absolute;z-index:2;top:16px;right:12px;margin:0}.hub-days span{display:none}.hub-days em{margin:0;padding:3px 8px;border-radius:10px;background:#ffffff26}.hub.is-first .hub-days{display:none}}
+@media (orientation:portrait){.hub-days em{flex-basis:auto;margin-left:4px}}

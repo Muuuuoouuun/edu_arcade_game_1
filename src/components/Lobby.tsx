@@ -2,7 +2,7 @@ import type React from 'react';
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { dailyChallenge, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
+import { dailyChallenge, dailyRotation, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
 import { MEDAL_LABEL, type Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { Icon } from './Icon';
@@ -11,6 +11,8 @@ import { HubBar, Trophy } from './HubBar';
 const CARDS: GameId[] = ['math', 'word', 'memory', 'quiz', 'race', 'defense'];
 const MARK: Record<Medal, string> = { diamond: '◆', gold: '금', silver: '은', bronze: '동' };
 const n = (v: number) => v.toLocaleString('ko-KR');
+/** Short names for the 5일 도전표 chips (design loop 134). */
+const SHORT: Partial<Record<GameId, string>> = { math: '숫자', word: '워드', memory: '짝꿍', quiz: '상식', race: '카트' };
 
 
 /** Mini-game hub as a game lobby: top bar, today's challenge and a rail of game cards. */
@@ -19,6 +21,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
   onPlay: (id: GameId) => void; onRecords: () => void; onSound: () => void; onProfile: () => void;
 }) {
   const daily = dailyChallenge(now, stats, rounds);
+  const rotation = dailyRotation(now, daily.game);
   const stars = starTotal(rounds);
   const info = GAME_INFO[daily.game];
   const cards = hubCards(stats, CARDS), shelf = medalShelf(cards);
@@ -32,10 +35,15 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
       <Art kind={info.art} className="hub-daily-art"/>
       <div className="hub-daily-copy">
         <h2 id="hub-daily-title">{info.title}</h2>
-        {goalText ? <p className="hub-goal-text">{goalText}</p> : <p className="hub-goal-text"><b>{daily.goal.toLocaleString('ko-KR')}점</b> 넘기면 ★</p>}
+        {goalText ? <p className="hub-goal-text">{goalText}</p> : <p className="hub-goal-text">오늘 <b>{daily.goal.toLocaleString('ko-KR')}점</b> 넘기면 ★ 1개</p>}
         {daily.first ? null : <div className="hub-goal" role="img" aria-label={`오늘 최고 ${daily.today.toLocaleString('ko-KR')}점, 목표 ${daily.goal.toLocaleString('ko-KR')}점`}>
           <i style={{ width: `${daily.fill * 100}%` }}/><em aria-hidden="true">★</em>
         </div>}
+        {daily.first ? null : <p className="hub-goal-nums" aria-hidden="true">오늘 <b>{n(daily.today)}</b>점<s> · 내 최고 {n(stats[daily.game]?.best ?? 0)}점</s></p>}
+        <div className="hub-days" aria-label={`도전 순서 ${rotation.order.map(g => GAME_INFO[g].title).join(', ')}. 내일은 ${GAME_INFO[rotation.tomorrow].title}`}>
+          {rotation.order.map(g => <span key={g} className={g === rotation.today ? 'is-today' : g === rotation.tomorrow ? 'is-next' : undefined} aria-hidden="true">{SHORT[g]}</span>)}
+          <em aria-hidden="true">내일은 {GAME_INFO[rotation.tomorrow].title} ▸</em>
+        </div>
       </div>
       <button className="hub-go" onClick={() => onPlay(daily.game)} aria-label={`오늘의 도전 ${info.title} 시작`}>{daily.done ? '한 번 더!' : '도전!'}<Icon name="play" size={22}/></button>
     </section>

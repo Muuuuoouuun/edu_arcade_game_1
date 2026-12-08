@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAILY_GAMES, dailyChallenge, dailyGoal, hubCards, medalShelf, starTotal } from './hubLobby.ts';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyRotation, hubCards, medalShelf, starTotal } from './hubLobby.ts';
 import type { GameStats, RoundRecord } from './storage.ts';
 
 const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
@@ -94,4 +94,18 @@ test('medal shelf: one coin per stepped game, steps reached out of 4 each', () =
   const shelf = medalShelf(hubCards(st, ['math', 'word', 'memory', 'quiz', 'race', 'defense']));
   assert.deepEqual(shelf, { medals: ['gold', 'silver', 'bronze', null], earned: 6, total: 16 });
   assert.deepEqual(medalShelf(hubCards(empty(), ['math', 'race'])), { medals: [null], earned: 0, total: 4 });
+});
+
+test('daily rotation: tomorrow is the game the next day\'s challenge will pick, today passes through', () => {
+  const stats = empty(); stats.math = { best: 100, plays: 1 };
+  const old = [round('math', 100, at(2026, 11, 1))];
+  for (let i = 0; i < DAILY_GAMES.length + 1; i++) {
+    const now = at(2026, 12, 3 + i), today = dailyChallenge(now, stats, old).game;
+    const r = dailyRotation(now, today);
+    assert.equal(r.today, today);
+    assert.equal(r.tomorrow, dailyChallenge(at(2026, 12, 4 + i), stats, old).game, 'same calendar as the challenge');
+    assert.notEqual(r.tomorrow, r.today);
+    assert.deepEqual(r.order, DAILY_GAMES);
+  }
+  assert.ok(!dailyRotation(at(2026, 12, 3), 'math').order.includes('defense'));
 });
