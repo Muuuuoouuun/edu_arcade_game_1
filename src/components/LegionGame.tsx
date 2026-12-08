@@ -6,7 +6,7 @@ import type { NextMove } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, unitRow } from '../games/legion/status';
-import { clearedBanner, dangerPad, laneDuel, legionGate, reinforceSpot, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
+import { bossForecast, clearedBanner, dangerPad, laneDuel, legionGate, reinforceSpot, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
 import type { GateInfo } from './gateView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
@@ -123,7 +123,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const unit=state.units.find(u=>u.id===inspected);
   const selectedDef=UNIT_DEFS[selected];
   const status=legionStatus(state);
-  const nodes=legionWaveNodes(state),cleared=clearedBanner(state);
+  const nodes=legionWaveNodes(state),cleared=clearedBanner(state),bossCall=state.phase==='intermission'?bossForecast(state):null;
   const hint=disabled?null:reinforceHint(state,selected,PADS,POPULATION_CAP);
   // design loop 120: with every pad on the busy lane taken, a free 증원 spot between its front and back pads
   const spot=disabled||hint?null:reinforceSpot(state,selected,PADS,POPULATION_CAP);
@@ -163,6 +163,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         </div>}
         {hit&&state.phase==='wave'?<span key={hit.at} className="legion-hit" aria-hidden="true">−{hit.n} ♥</span>:null}
         {cleared&&!disabled?<div key={state.wave} className="legion-cleared" aria-hidden="true"><strong>{cleared.text}</strong><span><em className="legion-coin"/>+{cleared.supply} 보급</span><span className="legion-cleared-heal">♥ 부대 회복</span></div>:null}
+        {bossCall&&!disabled?<p className="legion-boss-call" role="status"><i aria-hidden="true">👑</i><span>다음 {bossCall.wave}습격 · <b>보스가 {bossCall.name} 길로!</b><small>뚫리면 마을 ❤20 전부 · {bossCall.name} 길에 방패 2겹</small></span></p>:null}
         <div className="legion-field-top"><span>이동 · 공격 · 스킬 자동</span><span>전장 적 <b>{state.enemies.length}</b> · 격퇴 <b>{state.kills}</b></span></div>
         {state.phase==='prep'&&population===0&&!disabled&&!showPlan&&!duelNext?<div className="legion-coach" aria-hidden="true">{unitRow(selected)==='front'?`${selectedDef.name}은 앞 칸에!`:`${selectedDef.name}는 뒤 칸에!`}</div>:null}
         {state.phase==='wave'?<div className="legion-wave-progress" aria-label={`출현 ${state.spawned}/${WAVE_TOTALS[state.wave-1]}`}><span>습격 {state.spawned}/{WAVE_TOTALS[state.wave-1]}</span><progress max={WAVE_TOTALS[state.wave-1]} value={state.spawned}/></div>:null}

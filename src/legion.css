@@ -343,3 +343,11 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .lr-why small{display:block;font-size:11px;color:#ffc9c0;font-weight:700}
 @media(max-height:540px){.lr-body:has(.lr-why) .lr-map{grid-row:1;height:116px}.lr-why{grid-row:2;padding:3px 10px 3px 4px;font-size:12px}.lr-why i{width:24px;height:24px;font-size:13px}.lr-why small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.lr-why{animation:none}}
+
+/* Design loop 143 · 144: 보스 예고 — between raids 3 and 4, a lasting callout under the cleared banner; the board rings the boss lane's chip and its gauge reads 보스 위험!. */
+.legion-boss-call{position:absolute;z-index:5;left:50%;top:calc(22% + 92px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;padding:5px 14px 5px 6px;border-radius:16px;background:linear-gradient(#5a1420,#300a12);border:2px solid #ff6a5a;color:#fff;font:900 15px/1.15 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 0 #12040a,0 0 0 3px #ffd23f55,0 10px 20px #0008;pointer-events:none;animation:legion-boss-call .35s 1.2s cubic-bezier(.2,1.6,.4,1) both}
+.legion-boss-call i{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(#ff8a6a,#b8202c);border:2px solid #ffe08a;font-style:normal;font-size:16px}
+.legion-boss-call b{color:#ffd36a}
+.legion-boss-call small{display:block;font-size:11px;font-weight:800;color:#ffc9c0}
+@keyframes legion-boss-call{from{opacity:0;transform:translateX(-50%) scale(.7)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.legion-boss-call{animation:none}}

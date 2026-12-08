@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -229,4 +229,19 @@ test('lane roster (길마다 우리): soldiers per kind on each lane in card ord
   assert.deepEqual(r[1], [{ kind: 'shield', count: 3 }]);
   assert.deepEqual(r[2], [], 'the open lane says so');
   assert.deepEqual(laneDuel(s, SIX).lanes.map(l => l.roster), r, 'the duel carries the same roster');
+});
+
+test('boss forecast (보스 예고): only before the boss raid, on the lane the spawn rule gives it', () => {
+  assert.equal(bossForecast(createLegion()), null, 'prep before raid 1 has no boss');
+  assert.equal(bossForecast({ phase: 'intermission', wave: 1 }), null);
+  const f = bossForecast({ phase: 'intermission', wave: 3 })!;
+  assert.equal(f.wave, 4);
+  assert.equal(f.lane, (WAVE_TOTALS[3] - 1) % 3);
+  assert.equal(f.name, ['위', '가운데', '아래'][f.lane]);
+  assert.equal(bossForecast({ phase: 'wave', wave: 4 }), null, 'not during the raid');
+  assert.equal(bossForecast({ phase: 'lost', wave: 4 }), null);
+  const s = { ...createLegion(), phase: 'intermission' as const, wave: 3 };
+  const duel = laneDuel(s, SIX);
+  assert.deepEqual(duel.lanes.map(l => l.boss), [0, 1, 2].map(i => i === f.lane));
+  assert.ok(laneDuel(createLegion(), SIX).lanes.every(l => !l.boss));
 });

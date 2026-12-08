@@ -194,7 +194,7 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
 
 export type DuelState = 'open' | 'thin' | 'safe';
 export type RosterEntry = { kind: UnitKind; count: number };
-export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState; roster: RosterEntry[] };
+export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState; roster: RosterEntry[]; /** The coming raid's boss walks this lane (design loop 143 · 144). */ boss: boolean };
 export type DuelView = { lanes: LaneDuel[]; heavy: number | null; next: { lane: number; name: string; pad: number; first: boolean } | null };
 
 /**
@@ -224,7 +224,7 @@ export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'b
   const rosters = laneRoster(s, pads, n);
   const lanes = forecast.map((f, i) => {
     const a = Math.round(ally[i]), e = f.hp, ratio = e > 0 ? a / e : a > 0 ? Infinity : 1;
-    return { roster: rosters[i] ?? [], ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
+    return { boss: f.kinds.some(k => k.kind === 'boss'), roster: rosters[i] ?? [], ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
   });
   const heavy = forecast.findIndex(f => f.heavy);
   let next: DuelView['next'] = null;
@@ -280,4 +280,18 @@ export function laneRoster(s: Pick<LegionState, 'units'>, pads: { point: Point }
   }
   for (const row of out) row.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
   return out;
+}
+
+/**
+ * 보스 예고 (design loop 143 · 144): before a raid whose spawns include the boss — only the last one — the lane it
+ * will walk (the spawn rule fixes it: lane = spawn index % lanes) and that raid's number. A boss that reaches the
+ * village takes all of its hp, so the intermission says so before the start button. Null in a raid, after the
+ * round, and before raids without a boss.
+ */
+export function bossForecast(s: Pick<LegionState, 'phase' | 'wave'>): { lane: number; wave: number; name: string } | null {
+  if (s.phase !== 'prep' && s.phase !== 'intermission') return null;
+  const wave = s.wave + 1;
+  if (wave > WAVE_COUNT) return null;
+  const lane = laneForecast(wave).findIndex(l => l.kinds.some(k => k.kind === 'boss'));
+  return lane < 0 ? null : { lane, wave, name: (['위', '가운데', '아래'] as const)[lane] ?? `${lane + 1}번` };
 }
