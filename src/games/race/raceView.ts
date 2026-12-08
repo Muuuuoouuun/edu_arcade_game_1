@@ -1,4 +1,4 @@
-import { LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, raceLap, type Item, type RaceState } from './engine.ts';
+import { LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
 
 export type CourseDot = { id: string; name: string; at: number; me: boolean };
 
@@ -146,4 +146,24 @@ export function boosterBox(s: Pick<RaceState, 'reviews'>): number | null {
 /** A fresh race that starts with one rocket booster in hand (earned on the result screen). */
 export function withStartBoost<T extends Pick<RaceState, 'inventory'>>(s: T): T {
   return { ...s, inventory: ['boost', ...s.inventory] };
+}
+
+/* Design loop 129 · 130: answer tags over the boxes — the road says what the buttons say. */
+
+/** Boxes closer than this many metres carry their answer above them. */
+export const BOX_TAG_METRES = 60;
+
+export type BoxTag = { lane: number; text: string; picked: boolean };
+
+/**
+ * The three boxes' tags once the box row is within BOX_TAG_METRES: lane number and answer, and which box
+ * the kart is heading into (the lane `passGate` will judge). Null while the row is farther or already passed.
+ */
+export function boxTags(s: Pick<RaceState, 'gates' | 'gateIndex' | 'distance' | 'x'>): BoxTag[] | null {
+  const gate = activeGate(s as RaceState);
+  if (!gate) return null;
+  const left = gate.at - s.distance;
+  if (left < 0 || left * METERS_PER_UNIT > BOX_TAG_METRES) return null;
+  const on = currentLane(s.x);
+  return gate.question.choices.map((text, lane) => ({ lane, text, picked: lane === on }));
 }

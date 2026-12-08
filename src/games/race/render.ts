@@ -1,5 +1,6 @@
 import { CHOICE_DISTANCE, LANES, LAP_LENGTH, RACE_LENGTH, currentLane, trackCurve } from './engine';
 import type { RaceState } from './engine';
+import { boxTags, type BoxTag } from './raceView';
 
 export type RaceAssets = { sprites: Map<string, HTMLCanvasElement>; valley: HTMLImageElement; mobileValley: HTMLImageElement };
 export async function loadRaceAssets(): Promise<RaceAssets> {
@@ -20,7 +21,9 @@ export async function loadRaceAssets(): Promise<RaceAssets> {
 }
 
 type Point = { x: number; y: number; half: number; scale: number };
-type Sprite = { z: number; lane: number; cell: number; size: number; hue?: number; label?: string; glow?: boolean };
+type Sprite = { z: number; lane: number; cell: number; size: number; hue?: number; label?: string; glow?: boolean; tag?: BoxTag; row?: BoxTag[] };
+// Lane colours of the answer buttons (violet, red, blue) for the tags over the boxes (design loop 130).
+const TAG_COLORS = [['#a77bff', '#7a4ae0'], ['#ff7a7a', '#e0444a'], ['#5ab0ff', '#2a78e0']] as const;
 
 export function drawRace(ctx: CanvasRenderingContext2D, width: number, height: number, s: RaceState, assets: RaceAssets, reducedMotion: boolean) {
   const horizon = height * 0.43;
@@ -102,8 +105,9 @@ export function drawRace(ctx: CanvasRenderingContext2D, width: number, height: n
   }
   const gate = s.gates[s.gateIndex];
   if (gate && gate.at - s.distance <= CHOICE_DISTANCE && gate.at >= s.distance) {
+    const tags = boxTags(s);
     LANES.forEach((lane, i) => sprites.push({ z: gate.at - s.distance, lane, cell: 2, size: 0.77, hue: i === 1 ? 90 : i === 2 ? -55 : 0,
-      label: String(i + 1), glow: currentLane(s.x) === i }));
+      label: String(i + 1), glow: currentLane(s.x) === i, tag: tags?.[i], row: tags ?? undefined }));
   }
   sprites.sort((a, b) => b.z - a.z);
   for (const sprite of sprites) {
@@ -114,7 +118,31 @@ export function drawRace(ctx: CanvasRenderingContext2D, width: number, height: n
       ctx.beginPath(); ctx.ellipse(x, p.y - float - size / 2, size * 0.51, size * 0.51, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
     atlasSprite(sprite.cell, x, p.y - float, size, sprite.hue);
-    if (sprite.label && p.scale > 0.17) {
+    if (sprite.tag) {
+      // Answer tag: lane-coloured pill with the lane number, gold ring and 이 길! on the kart's lane.
+      const tag = sprite.tag, fs = Math.max(11, Math.min(18, 34 * p.scale)), cx = x, by = p.y - float - size * 1.02;
+      ctx.save(); ctx.font = `800 ${fs}px Jua, Pretendard, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const r = fs * 0.62, padR = fs * 0.55, gap = fs * 0.3, pill = (text: string) => r * 2 + gap + ctx.measureText(text).width + padR + 4, w = pill(tag.text), h = r * 2 + 6;
+      // Long answers on a narrow road: when neighbouring tags would touch, the middle one rides a row higher.
+      const spacing = p.half * 0.66, crowded = (sprite.row ?? []).some((t, i, row) => i < 2 && (pill(t.text) + pill(row[i + 1].text)) / 2 > spacing - 6);
+      const lift = crowded && tag.lane === 1 ? h + (tag.picked ? 4 : 8) : 0;
+      const left = Math.max(4, Math.min(width - w - 4, cx - w / 2)), top = by - h - lift;
+      const grad = ctx.createLinearGradient(0, top, 0, top + h); grad.addColorStop(0, TAG_COLORS[tag.lane][0]); grad.addColorStop(1, TAG_COLORS[tag.lane][1]);
+      ctx.shadowColor = '#0006'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      ctx.beginPath(); ctx.roundRect(left, top, w, h, h / 2); ctx.fillStyle = grad; ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.lineWidth = tag.picked ? 3.5 : 2; ctx.strokeStyle = tag.picked ? '#ffd36a' : '#ffffff'; ctx.stroke();
+      if (lift) { ctx.strokeStyle = tag.picked ? '#ffd36a' : '#ffffffcc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, top + h); ctx.lineTo(cx, by); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(cx - 6, top + h); ctx.lineTo(cx + 6, top + h); ctx.lineTo(cx, top + h + 7); ctx.closePath(); ctx.fillStyle = tag.picked ? '#ffd36a' : '#ffffff'; ctx.fill();
+      ctx.beginPath(); ctx.arc(left + 3 + r, top + h / 2, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.fillStyle = TAG_COLORS[tag.lane][1]; ctx.textAlign = 'center'; ctx.fillText(String(tag.lane + 1), left + 3 + r, top + h / 2 + 1);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(tag.text, left + 3 + r * 2 + gap, top + h / 2 + 1);
+      if (tag.picked) {
+        const ps = Math.max(10, fs * 0.7); ctx.font = `900 ${ps}px Pretendard, sans-serif`; const pw = ctx.measureText('이 길!').width + 12;
+        ctx.beginPath(); ctx.roundRect(cx - pw / 2, top - ps - 8, pw, ps + 5, 6); ctx.fillStyle = '#ffd36a'; ctx.fill();
+        ctx.fillStyle = '#4a2a00'; ctx.textAlign = 'center'; ctx.fillText('이 길!', cx, top - ps / 2 - 5);
+      }
+      ctx.restore();
+    } else if (sprite.label && p.scale > 0.17) {
       ctx.font = `700 ${Math.max(10, 19 * p.scale)}px Pretendard, sans-serif`; ctx.textAlign = 'center';
       ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#35264c'; ctx.shadowBlur = 5;
       ctx.fillText(sprite.label, x, p.y - float - size * 0.9); ctx.shadowBlur = 0;

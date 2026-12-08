@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRace, LAP_LENGTH, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost } from './raceView.ts';
+import { createRace, LAP_LENGTH, LANES, METERS_PER_UNIT, RACE_LENGTH, racePlace } from './engine.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -106,4 +106,17 @@ test('result: lap box track, aha card per box, podium gap and the start booster'
   assert.equal(boosterBox({ reviews }), 1);
   assert.equal(boosterBox({ reviews: reviews.filter(r => r.correct) }), null);
   assert.deepEqual(withStartBoost(createRace(3)).inventory, ['boost']);
+});
+
+test('box tags: within 60 m each box carries its lane number and answer, the kart\'s lane is picked', () => {
+  const s = createRace(7), gate = s.gates[0];
+  const at = (metres: number, x = 0) => ({ ...s, distance: gate.at - metres / METERS_PER_UNIT, x });
+  assert.equal(boxTags(at(BOX_TAG_METRES + 5)), null, 'too far: the road keeps its ? boxes');
+  const tags = boxTags(at(40, LANES[2]))!;
+  assert.deepEqual(tags.map(t => t.text), gate.question.choices, 'same words, same order as the buttons');
+  assert.deepEqual(tags.map(t => t.lane), [0, 1, 2]);
+  assert.deepEqual(tags.map(t => t.picked), [false, false, true], 'the lane the gate will judge');
+  assert.deepEqual(boxTags(at(10, LANES[0]))!.map(t => t.picked), [true, false, false]);
+  assert.equal(boxTags(at(BOX_TAG_METRES))!.length, 3, 'exactly 60 m shows');
+  assert.equal(boxTags({ ...s, distance: gate.at + 1 }), null, 'passed');
 });
