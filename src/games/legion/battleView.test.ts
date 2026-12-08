@@ -245,3 +245,21 @@ test('boss forecast (보스 예고): only before the boss raid, on the lane the 
   assert.deepEqual(duel.lanes.map(l => l.boss), [0, 1, 2].map(i => i === f.lane));
   assert.ok(laneDuel(createLegion(), SIX).lanes.every(l => !l.boss));
 });
+
+test('raid boss (보스 길): coming in the last raid, alive with its health share, gone once it falls', async () => {
+  const { pausePlan, raidBoss } = await import('./battleView.ts');
+  let s = started();
+  assert.equal(raidBoss(s), null, 'no boss in the first raid');
+  assert.equal(pausePlan(s, 'archer', PADS, 24)!.boss, null);
+  s = { ...s, wave: 4, spawned: 10, enemies: [] };
+  const coming = raidBoss(s)!;
+  assert.equal(coming.coming, true);
+  assert.equal(coming.lane, bossForecast({ phase: 'intermission', wave: 3 })!.lane);
+  assert.equal(coming.hp, 1);
+  const boss = { x: 0, y: 0, id: 99, kind: 'boss' as const, hp: 300, maxHp: 400, lane: 1, progress: 200, cooldown: 0, hit: 0, slow: 0, facing: 1 as const };
+  s = { ...s, spawned: WAVE_TOTALS[3], enemies: [boss] };
+  assert.deepEqual(raidBoss(s), { lane: 1, name: '가운데 길', hp: 0.75, coming: false });
+  assert.equal(pausePlan(s, 'archer', PADS, 24)!.boss!.lane, 1);
+  assert.equal(raidBoss({ ...s, enemies: [] }), null, 'fallen boss');
+  assert.equal(raidBoss({ ...s, phase: 'intermission' }), null);
+});

@@ -351,3 +351,12 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-boss-call small{display:block;font-size:11px;font-weight:800;color:#ffc9c0}
 @keyframes legion-boss-call{from{opacity:0;transform:translateX(-50%) scale(.7)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.legion-boss-call{animation:none}}
+
+/* Design loop 147 · 148 · 보스 길: the pause sheet points at the boss lane first while the boss is in the raid */
+.legion-sheet .ls-boss-chip{flex:none;display:flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 7px;border-radius:15px;background:linear-gradient(#ff6a5a,#c8283a);border:2px solid #ffe08a;box-shadow:0 3px 0 #7a1c24;color:#fff;font-weight:900;white-space:nowrap}
+.legion-sheet .ls-boss-chip i{font-style:normal;font-size:14px}
+.legion-sheet .ls-boss-row b{color:#ffb0a0}
+.legion-sheet .ls-boss-hp{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legion-sheet .ls-boss-hp>i{flex:none;display:block;width:72px;height:10px;border-radius:5px;background:#0008;box-shadow:inset 0 0 0 1px #ffffff40;overflow:hidden}
+.legion-sheet .ls-boss-hp>i>i{display:block;height:100%;background:linear-gradient(#ffb06a,#e0483a)}
+.legion-sheet .ls-boss-to{color:#ff8a7a}

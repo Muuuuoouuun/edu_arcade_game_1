@@ -1,4 +1,4 @@
-import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY } from './data.ts';
+import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
 import { actLegion, deploymentIssue } from './engine.ts';
 import { cardBlock, laneForecast, legionStatus, unitRow } from './status.ts';
 import type { LegionState, MonsterKind, Point, Soldier, UnitKind } from './types.ts';
@@ -163,8 +163,26 @@ export function dangerPad(s: LegionState, pads: { point: Point; row: 'front' | '
   return front[hot]?.i ?? null;
 }
 
+export type RaidBoss = { lane: number; name: string; hp: number; coming: boolean };
+
+/**
+ * The boss of the running raid (design loop 147 · 148): alive on the map (its lane and health share),
+ * or still to come in the last raid (the spawn-rule lane, full health). Null once it falls or outside a raid.
+ */
+export function raidBoss(s: Pick<LegionState, 'phase' | 'wave' | 'spawned' | 'enemies'>): RaidBoss | null {
+  if (s.phase !== 'wave') return null;
+  const live = s.enemies.find(e => e.kind === 'boss' && Number.isFinite(e.progress));
+  const name = (lane: number) => LANE_NAMES[lane] ?? `${lane + 1}번 길`;
+  if (live) return { lane: live.lane, name: name(live.lane), hp: Math.max(0, Math.min(1, live.hp / live.maxHp)), coming: false };
+  if (s.wave !== WAVE_COUNT || s.spawned >= WAVE_TOTALS[WAVE_COUNT - 1]) return null;
+  const lane = laneForecast(s.wave).findIndex(l => l.kinds.some(k => k.kind === 'boss'));
+  return lane < 0 ? null : { lane, name: name(lane), hp: 1, coming: true };
+}
+
 export type PausePlan = {
   lane: { index: number; name: string; count: number; hot: boolean } | null;
+  /** The boss still in this raid: the sheet points at its lane first (design loop 147 · 148). */
+  boss: RaidBoss | null;
   kind: UnitKind | null;
   squads: number;
   coins: number;
@@ -189,7 +207,7 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
     const empty = pads.filter(p => p.row === row && !padFilled(s.units, p.point)).length;
     squads = Math.max(0, Math.min(Math.floor(s.coins / d.cost), Math.floor(Math.max(0, cap - s.units.length) / d.count), empty));
   }
-  return { lane, kind: squads > 0 ? kind : null, squads, coins: s.coins };
+  return { lane, boss: raidBoss(s), kind: squads > 0 ? kind : null, squads, coins: s.coins };
 }
 
 export type DuelState = 'open' | 'thin' | 'safe';

@@ -5,7 +5,7 @@ import type { SpriteAsset } from '../games/defense/art';
 import { DEPLOY, LANES, UNIT_DEFS, WORLD } from '../games/legion/data';
 import { deploymentIssue } from '../games/legion/engine';
 import { legionStatus } from '../games/legion/status';
-import { laneDuel, laneLeft, type SquadHealth } from '../games/legion/battleView';
+import { laneDuel, laneLeft, raidBoss, type SquadHealth } from '../games/legion/battleView';
 import { legionWolfAsset, legionWolfDirectionalAsset, LEGION_WOLF_SIZE, LEGION_WOLF_DIRECTIONS, WOLF_BASE, WOLF_DIRECTIONAL_HIT, WOLF_DIRECTIONAL_WALK, WOLF_ILLUSTRATION, WOLF_WALK } from '../games/legion/wolfMotion';
 import { legionShieldAsset, LEGION_SHIELD_ATLAS } from '../games/legion/shieldMotion';
 import { advanceShieldMotion, legionShieldDisplayAsset, LEGION_SHIELD_WALK_ATLAS } from '../games/legion/shieldWalk';
@@ -147,7 +147,7 @@ function effects(ctx:CanvasRenderingContext2D,list:LegionEffect[],reduced:boolea
 /** Enemies left per entry lane, drawn at each lane mouth. Preparing shows who is coming: monster icons and counts. */
 function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boolean,pads:LegionPad[]){
  if(state.phase==='won'||state.phase==='lost')return;
- const status=legionStatus(state),duel=pads.length?laneDuel(state,pads):null;
+ const status=legionStatus(state),duel=pads.length?laneDuel(state,pads):null,boss=raidBoss(state);
  ctx.save();ctx.font='900 30px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
  status.lanes.forEach((count,lane)=>{
   const mouth=LANES[lane][0].y;
@@ -184,6 +184,12 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
   if(left.kind){const fake={x:0,y:0,id:-9-lane,kind:left.kind,hp:1,maxHp:1,lane,progress:0,cooldown:0,hit:0,slow:0,facing:1} as Monster;
    if(!renderAsset(ctx,monsterAsset(fake,reduced,44),x+34,y+h-6,44))oval(ctx,x+34,y+h/2,14,14,'#b8c78a');}
   ctx.fillStyle='#fff';ctx.fillText(label,x+60,y+h/2+1);
+  if(boss?.lane===lane){ // 보스 길 (design loop 147 · 148): red ring + ‘👑 보스’ tag while the boss is in the raid
+   ctx.save();ctx.lineWidth=6;ctx.strokeStyle='#ff5a4a';ctx.shadowColor='#ff3a2a';ctx.shadowBlur=16;ctx.beginPath();ctx.roundRect(x-5,y-5,w+10,h+10,(h+10)/2);ctx.stroke();ctx.restore();
+   ctx.save();ctx.font='900 24px Pretendard,system-ui,sans-serif';const tag='👑 보스',tw2=ctx.measureText(tag).width+30,tx=x+w+14,ty=y+h/2-19;
+   ctx.fillStyle='#fff0f0';ctx.strokeStyle='#ff5a4a';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(tx,ty,tw2,38,19);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#c8283a';ctx.textBaseline='middle';ctx.fillText(tag,tx+15,ty+20);ctx.restore();
+  }
   const bx=x+60+tw+10,bw=40;round(ctx,bx,y+h/2-5,bw,10,5,'#ffffff30','#0000');
   if(left.fill>0)round(ctx,bx,y+h/2-5,Math.max(10,bw*left.fill),10,5,hot?'#ffd0b8':'#ffe39a','#0000');
  });
