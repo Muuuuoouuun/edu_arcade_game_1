@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { clearedBanner, dangerPad, laneDuel, laneLeft, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -216,4 +216,17 @@ test('reinforceSpot: with the danger pad taken, a free spot between its front an
   assert.equal(reinforceSpot(createLegion(), 'shield', SIX, 24), null, 'only during a raid');
   const open = started();
   assert.equal(reinforceSpot({ ...open, coins: 300, spawned: 1e6, enemies: raid(1, 300).enemies }, 'shield', SIX, 24), null, 'the danger pad is still empty: the pad itself is the place');
+});
+
+test('lane roster (길마다 우리): soldiers per kind on each lane in card order, empty lanes empty', () => {
+  let s = createLegion();
+  assert.deepEqual(laneRoster(s, SIX), [[], [], []]);
+  s = actLegion(s, { type: 'deploy', kind: 'archer', point: SIX[3].point });
+  s = actLegion(s, { type: 'deploy', kind: 'shield', point: SIX[0].point });
+  s = actLegion(s, { type: 'deploy', kind: 'shield', point: SIX[1].point });
+  const r = laneRoster(s, SIX);
+  assert.deepEqual(r[0], [{ kind: 'shield', count: 3 }, { kind: 'archer', count: 3 }], 'card order, soldiers counted');
+  assert.deepEqual(r[1], [{ kind: 'shield', count: 3 }]);
+  assert.deepEqual(r[2], [], 'the open lane says so');
+  assert.deepEqual(laneDuel(s, SIX).lanes.map(l => l.roster), r, 'the duel carries the same roster');
 });

@@ -193,7 +193,8 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
 }
 
 export type DuelState = 'open' | 'thin' | 'safe';
-export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState };
+export type RosterEntry = { kind: UnitKind; count: number };
+export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState; roster: RosterEntry[] };
 export type DuelView = { lanes: LaneDuel[]; heavy: number | null; next: { lane: number; name: string; pad: number; first: boolean } | null };
 
 /**
@@ -220,9 +221,10 @@ export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'b
     const pad = pads.findIndex(p => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70);
     if (pad >= 0) ally[pad % n] += soldierPower(u.kind);
   }
+  const rosters = laneRoster(s, pads, n);
   const lanes = forecast.map((f, i) => {
     const a = Math.round(ally[i]), e = f.hp, ratio = e > 0 ? a / e : a > 0 ? Infinity : 1;
-    return { ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
+    return { roster: rosters[i] ?? [], ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
   });
   const heavy = forecast.findIndex(f => f.heavy);
   let next: DuelView['next'] = null;
@@ -261,4 +263,21 @@ export function reinforceSpot(s: LegionState, selected: UnitKind, pads: { point:
     }
   }
   return null;
+}
+
+/**
+ * 길마다 '우리' (design loop 131 · 132): who stands on each lane, soldiers counted per unit kind in card order.
+ * A soldier belongs to the lane of the pad its squad was placed on (pad index modulo the lane count), the same
+ * mapping the lane duel uses. Soldiers placed off the pads (raid reinforcements) are not counted.
+ */
+export function laneRoster(s: Pick<LegionState, 'units'>, pads: { point: Point }[], lanes = 3): RosterEntry[][] {
+  const out: RosterEntry[][] = Array.from({ length: lanes }, () => []);
+  for (const u of s.units) {
+    const pad = pads.findIndex(p => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70);
+    if (pad < 0) continue;
+    const row = out[pad % lanes], hit = row.find(r => r.kind === u.kind);
+    if (hit) hit.count++; else row.push({ kind: u.kind, count: 1 });
+  }
+  for (const row of out) row.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+  return out;
 }

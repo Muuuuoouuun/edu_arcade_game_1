@@ -165,7 +165,7 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
     ctx.fillStyle='#ffe8a8';ctx.fillText(`×${k.count}`,cx+52,y+h/2+1);cx+=widths[i];
    });
    if(f.heavy){oval(ctx,cx+14,y+h/2,16,16,'#e0483a');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 24px system-ui';ctx.fillText('!',cx+14,y+h/2+1);ctx.textAlign='left';ctx.font='900 30px system-ui';}
-   const d=duel?.lanes[lane];if(d)duelGauge(ctx,d,6,y+h+10,duel!.next?.lane===lane);
+   const d=duel?.lanes[lane];if(d){duelGauge(ctx,d,6,y+h+10,duel!.next?.lane===lane);rosterBadge(ctx,d.roster,6+330+12,y+h+10+17);}
    return;
   }
   // Raid: monster portrait + count left + a bar that drains as the lane is cleared (cycle 44).
@@ -201,6 +201,25 @@ function duelGauge(ctx:CanvasRenderingContext2D,d:{share:number;state:'open'|'th
  const gold=ctx.createRadialGradient(mx,my-6,2,mx,my,22);gold.addColorStop(0,'#fff3c4');gold.addColorStop(1,'#e8a72a');
  ctx.beginPath();ctx.arc(mx,my,21,0,TAU);ctx.fillStyle=gold;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#6b4310';ctx.stroke();
  ctx.fillStyle='#5a2d00';ctx.textAlign='center';ctx.font='900 22px system-ui';ctx.fillText('⚔',mx,my+1);
+ ctx.restore();
+}
+
+/** 길마다 '우리' badge (design loop 131 · 132): who holds this lane, faces × soldiers; red 비었음! when nobody. */
+function rosterBadge(ctx:CanvasRenderingContext2D,roster:{kind:UnitKind;count:number}[],x:number,cy:number){
+ const h=40,y=cy-h/2,face=32;
+ ctx.save();ctx.font='900 19px Pretendard,system-ui,sans-serif';ctx.textBaseline='middle';
+ const tag='우리',tw=ctx.measureText(tag).width,empty=roster.length===0,emptyText='비었음!',ew=ctx.measureText(emptyText).width;
+ const parts=roster.map(r=>({r,lw:ctx.measureText(`×${r.count}`).width}));
+ const w=12+tw+10+(empty?ew:parts.reduce((a,p)=>a+face+2+p.lw+10,0)-10)+14;
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(x,y+5,w,h,h/2);ctx.fill();
+ const g=ctx.createLinearGradient(0,y,0,y+h);if(empty){g.addColorStop(0,'#c94a52');g.addColorStop(1,'#7c1f28');}else{g.addColorStop(0,'#46a069');g.addColorStop(1,'#1f5e3a');}
+ ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=empty?'#ffd6d6':'#d6ffe2';ctx.stroke();
+ ctx.fillStyle='#ffe9a6';ctx.textAlign='left';ctx.font='900 15px Pretendard,system-ui,sans-serif';ctx.fillText(tag,x+12,cy+1);
+ let cx=x+12+tw+10;ctx.font='900 19px Pretendard,system-ui,sans-serif';ctx.fillStyle='#fff';
+ if(empty)ctx.fillText(emptyText,cx,cy+1);
+ else for(const p of parts){ctx.save();ctx.beginPath();ctx.arc(cx+face/2,cy,face/2,0,TAU);ctx.fillStyle='#ffffff33';ctx.fill();ctx.clip();
+  const art=p.r.kind==='shield'?legionShieldDisplayAsset(null,true,undefined,false,face*1.3):spriteAsset(UNIT_DEFS[p.r.kind].sprite);if(!renderAsset(ctx,art,cx+face/2,cy+face*.62,face*1.3))oval(ctx,cx+face/2,cy,10,10,'#cfe');ctx.restore();
+  ctx.fillStyle='#fff';ctx.fillText(`×${p.r.count}`,cx+face+2,cy+1);cx+=face+2+p.lw+10;}
  ctx.restore();
 }
 
