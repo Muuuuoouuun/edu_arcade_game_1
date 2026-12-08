@@ -248,3 +248,18 @@ export function memorySeen(cards: { id: number; pair: number }[], seen: number[]
   const down = cards.filter(c => !flipped.includes(c.id) && !matched.includes(c.pair));
   return { ids: down.filter(c => seen.includes(c.id)).map(c => c.id), fresh: down.filter(c => !seen.includes(c.id)).length };
 }
+
+/* Design loop 125 · 126: quiz 정답 구슬 — a bead per answered question under the question card. */
+
+export type QuizBead = { glyph: string; ok: boolean };
+
+/**
+ * The beads under the quiz card: the latest answers (room left for the ? bead of the current question),
+ * gold with the topic glyph when right, ✕ when wrong, and the running score of right answers.
+ * Null before the first answer, so the first question stays clean.
+ */
+export function quizBeads(reviews: { question: { topic: string }; correct: boolean }[], max = 8): { beads: QuizBead[]; correct: number; total: number } | null {
+  if (!reviews.length) return null;
+  const beads = reviews.slice(-Math.max(1, max - 1)).map(r => ({ glyph: QUIZ_GLYPH[r.question.topic] ?? '?', ok: r.correct }));
+  return { beads, correct: reviews.filter(r => r.correct).length, total: reviews.length };
+}

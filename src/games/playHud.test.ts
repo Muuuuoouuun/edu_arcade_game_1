@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen } from './playHud.ts';
+import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
 import { makeMemoryCards } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -185,4 +185,19 @@ test('memory 봤어요: turned cards keep a mark once face down; the tray counts
   const r = memorySeen(cards, seen, [], [cards[0].pair]);
   assert.deepEqual(r.ids, [other.id], 'a matched pair is no longer a seen card');
   assert.equal(r.fresh, 9, 'its partner, never turned, is not counted either');
+});
+
+test('quiz 정답 구슬: one bead per answer with its topic glyph, the latest seven, and the running score', () => {
+  const deck = makeQuizDeck('mixed', 7);
+  assert.equal(quizBeads([]), null, 'the first question has no beads');
+  const reviews = deck.slice(0, 10).map((question, i) => ({ question, correct: i % 3 !== 1 }));
+  const one = quizBeads(reviews.slice(0, 1))!;
+  assert.deepEqual(one, { beads: [{ glyph: { flags: '국', 'korean-history': '한', 'world-history': '세', idioms: '사' }[deck[0].topic]!, ok: true }], correct: 1, total: 1 });
+  const all = quizBeads(reviews)!;
+  assert.equal(all.beads.length, 7, 'room for the ? bead of the question being asked');
+  assert.deepEqual(all.beads.map(b => b.ok), reviews.slice(-7).map(r => r.correct));
+  assert.equal(all.correct, reviews.filter(r => r.correct).length);
+  assert.equal(all.total, 10);
+  assert.equal(quizBeads(reviews, 4)!.beads.length, 3);
+  assert.equal(quizBeads([{ question: { topic: 'space' }, correct: false }])!.beads[0].glyph, '?');
 });

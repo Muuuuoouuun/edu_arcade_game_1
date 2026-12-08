@@ -1,9 +1,9 @@
 import { QUIZ_TOPICS } from '../games/quizData';
 import type { QuizQuestion as Question } from '../games/quizData';
 import { QUIZ_GLYPH } from '../games/playHud';
-import type { WheelSlot } from '../games/playHud';
+import type { QuizBead, WheelSlot } from '../games/playHud';
 
-export function QuizQuestion({ question, index, wheel, aha, onNext }: { question: Question; index: number; wheel: WheelSlot[] | null; aha: boolean; onNext: () => void }) {
+export function QuizQuestion({ question, index, wheel, aha, beads, onNext }: { question: Question; index: number; wheel: WheelSlot[] | null; aha: boolean; beads: { beads: QuizBead[]; correct: number; total: number } | null; onNext: () => void }) {
   const label = QUIZ_TOPICS[question.topic].label;
   return <div className={`quiz-question ${question.flag ? 'with-flag' : ''}`} data-topic={question.topic}>
     <div className="quiz-question-meta">
@@ -17,7 +17,11 @@ export function QuizQuestion({ question, index, wheel, aha, onNext }: { question
     </div>
     {aha ? <button className="quiz-aha" onClick={onNext} aria-label={`아하! 정답은 ${question.answer}. ${question.explanation} 눌러서 다음 문제`}>
       <b>아하! 정답은 {question.answer}</b><span>{question.explanation}</span><i className="quiz-aha-bar" aria-hidden="true"/>
-    </button> : null}
+    </button> : beads ? <div className="quiz-beads" role="img" aria-label={`지금까지 ${beads.total}문제 중 ${beads.correct}개 정답`}>
+      {beads.beads.map((b, i) => <i key={beads.total - beads.beads.length + i} data-ok={b.ok || undefined}>{b.ok ? b.glyph : '✕'}</i>)}
+      <i data-now="">?</i>
+      <b>정답 <em>{beads.correct}</em>/{beads.total}</b>
+    </div> : null}
   </div>;
 }
 

@@ -1137,3 +1137,14 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .ribbon-tray .tray-fresh em{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#2fd0c4;color:#fff;font-style:normal;font-size:10px}
 @media (max-width:480px){.memory-card .mc-seen{left:50%;right:auto;translate:-50% 0;top:5px}}
 @media (prefers-reduced-motion:reduce){.memory-card .mc-seen{animation:none}}
+
+/* Design loop 126 — quiz play v3 (QuizPlayV3): beads under the question card, gold with the topic glyph when right, ✕ when wrong, ? for now, then 정답 n/m. */
+.quiz-beads{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:6px;margin-top:10px;padding-top:9px;border-top:2px dashed #e4dcfa}
+.quiz-beads i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d9d3ea;color:#8a80a8;font:400 12px var(--round);font-style:normal;box-shadow:0 2px 0 #0002;animation:quiz-bead-in .22s ease-out}
+.quiz-beads i[data-ok]{background:radial-gradient(circle at 35% 30%,#ffe58a,#e7a51c);color:#fff;box-shadow:0 2px 0 #b9741a}
+.quiz-beads i[data-now]{background:#fff;color:#5a3fc0;box-shadow:0 0 0 3px #ffd36a,0 0 10px 2px #ffd36aaa;animation:none}
+.quiz-beads b{margin-left:6px;font:400 14px var(--round);color:#5a3fc0;white-space:nowrap}
+.quiz-beads b em{font-style:normal;color:#e7a51c}
+@keyframes quiz-bead-in{from{transform:scale(.4);opacity:0}}
+@media (max-width:480px){.quiz-beads{gap:4px}.quiz-beads i{width:20px;height:20px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){.quiz-beads i{animation:none}}
