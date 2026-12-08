@@ -1162,3 +1162,15 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 /* Short landscape phones: the chips would squeeze the art — keep only the 내일 line. */
 @media (orientation:landscape) and (max-height:600px){.hub-daily-copy{position:static}.hub-days{position:absolute;z-index:2;top:16px;right:12px;margin:0}.hub-days span{display:none}.hub-days em{margin:0;padding:3px 8px;border-radius:10px;background:#ffffff26}.hub.is-first .hub-days{display:none}}
 @media (orientation:portrait){.hub-days em{flex-basis:auto;margin-left:4px}}
+
+/* Design loop 137 · 138: 잡은 단어 띠 — caught pairs on the grass (landscape) or under the question card (portrait). */
+.game-word .word-caught{position:absolute;z-index:3;left:88px;bottom:4px;display:flex;align-items:center;gap:6px;max-width:calc(100% - 140px);padding:5px 8px;border-radius:16px;background:#ffffffd9;box-shadow:0 3px 0 #8fd9b6,0 6px 12px #2a6a4a33;font:800 12px/1 Pretendard,system-ui,sans-serif;color:#3b2a6a;overflow:hidden;pointer-events:none}
+.game-word .word-caught>em{font-style:normal;color:#2f8a5c;font-size:11px;white-space:nowrap}
+.game-word .word-caught>em b{font-size:13px}
+.game-word .word-pair{display:flex;align-items:center;gap:4px;flex:none;padding:4px 8px 4px 6px;border-radius:11px;background:#f1ecff;white-space:nowrap}
+.game-word .word-pair b{font:400 13px var(--round);color:#7a4ae0}
+.game-word .word-pair[data-fresh]{background:linear-gradient(#fff1b8,#ffd86a);box-shadow:0 2px 0 #c99a1a;animation:word-pair-in .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes word-pair-in{from{transform:translateY(8px) scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.game-word .word-pair[data-fresh]{animation:none}}
+@media (orientation:portrait),(min-width:900px) and (min-height:620px){.game-word .word-caught{left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 12px)}}
+@media (orientation:portrait) and (max-width:380px){.game-word .word-caught{gap:4px;padding:4px 6px}.game-word .word-pair{padding:3px 6px}}

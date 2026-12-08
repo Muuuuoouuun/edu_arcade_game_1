@@ -263,3 +263,19 @@ export function quizBeads(reviews: { question: { topic: string }; correct: boole
   const beads = reviews.slice(-Math.max(1, max - 1)).map(r => ({ glyph: QUIZ_GLYPH[r.question.topic] ?? '?', ok: r.correct }));
   return { beads, correct: reviews.filter(r => r.correct).length, total: reviews.length };
 }
+
+/* Design loop 137 · 138: 잡은 단어 띠 — the word pairs caught this round stay on screen. */
+export type CaughtPair = { ko: string; en: string; fresh: boolean };
+
+/**
+ * Word catch strip: how many words were caught this round and the last `max` caught pairs (meaning → English),
+ * oldest first. `fresh` marks the pair caught by the latest answer. Misses are left out (the aha card shows them).
+ * Null until the first catch.
+ */
+export function caughtPairs(trail: { ok: boolean; prompt: string; answer: string }[], max = 3): { count: number; recent: CaughtPair[] } | null {
+  const caught = trail.filter(t => t.ok);
+  if (!caught.length) return null;
+  const lastOk = trail[trail.length - 1]?.ok ?? false;
+  const recent = caught.slice(-Math.max(1, max));
+  return { count: caught.length, recent: recent.map((t, i) => ({ ko: t.prompt, en: t.answer, fresh: lastOk && i === recent.length - 1 })) };
+}

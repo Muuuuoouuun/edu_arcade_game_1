@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
 import { makeMemoryCards } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -200,4 +200,19 @@ test('quiz 정답 구슬: one bead per answer with its topic glyph, the latest s
   assert.equal(all.total, 10);
   assert.equal(quizBeads(reviews, 4)!.beads.length, 3);
   assert.equal(quizBeads([{ question: { topic: 'space' }, correct: false }])!.beads[0].glyph, '?');
+});
+
+test('caught pairs: count and the last three caught words, misses left out, fresh only right after a catch', () => {
+  const t = (ok: boolean, prompt: string, answer: string) => ({ ok, prompt, answer });
+  assert.equal(caughtPairs([]), null);
+  assert.equal(caughtPairs([t(false, '숲', 'forest')]), null, 'a miss alone shows nothing');
+  const trail = [t(true, '숲', 'forest'), t(true, '별', 'star'), t(false, '로켓', 'rocket'), t(true, '미래', 'future'), t(true, '밝은', 'bright')];
+  const v = caughtPairs(trail)!;
+  assert.equal(v.count, 4);
+  assert.deepEqual(v.recent.map(p => `${p.ko}=${p.en}`), ['별=star', '미래=future', '밝은=bright'], 'oldest first, the miss is skipped');
+  assert.deepEqual(v.recent.map(p => p.fresh), [false, false, true]);
+  const after = caughtPairs([...trail, t(false, '의자', 'chair')])!;
+  assert.equal(after.count, 4);
+  assert.ok(after.recent.every(p => !p.fresh), 'after a miss nothing is fresh');
+  assert.equal(caughtPairs(trail, 1)!.recent.length, 1);
 });
