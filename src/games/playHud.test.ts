@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -229,4 +229,23 @@ test('mathLevelSteps follows the engine levels and previews only new operations'
   const last = mathLevelSteps(54);
   assert.equal(last.level, 10); assert.equal(last.last, true); assert.equal(last.next, null); assert.equal(last.label, '레벨 10, 마지막 레벨');
   assert.equal(mathLevelSteps(-3).level, 1);
+});
+
+test('pairRope joins two matched cards edge to edge and bows upward', () => {
+  const a = { left: 0, top: 0, width: 100, height: 140 }, b = { left: 300, top: 0, width: 100, height: 140 };
+  const r = pairRope(a, b);
+  assert.equal(r.x1, 94, 'leaves the right edge of the left card, 6 px in');
+  assert.equal(r.x2, 306, 'enters the left edge of the right card');
+  assert.equal(r.y1, 70); assert.equal(r.y2, 70);
+  assert.ok(r.cy < 70 - 24 + 0.01, 'bows upward');
+  assert.equal(r.mx, 200);
+  assert.equal(r.len, 212);
+  assert.ok(pairRope(a, { left: 110, top: 0, width: 100, height: 140 }).len < ROPE_MIN, 'neighbours: too short for a rope');
+  assert.ok(r.my < 70 && r.my > r.cy, 'the middle sits on the curve, between the ends and the control point');
+  const below = pairRope(a, { left: 0, top: 400, width: 100, height: 140 });
+  assert.equal(below.x1, 50); assert.equal(below.y1, 134, 'bottom edge of the upper card');
+  assert.equal(below.y2, 406, 'top edge of the lower card');
+  const diag = pairRope(a, { left: 300, top: 300, width: 100, height: 140 });
+  assert.ok(diag.x1 <= 100 && diag.y1 <= 140 && diag.x1 >= 0, 'stays inside the first card');
+  assert.ok(diag.x2 >= 300 && diag.y2 >= 300, 'stays inside the second card');
 });

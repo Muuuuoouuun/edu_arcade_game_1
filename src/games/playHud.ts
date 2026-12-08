@@ -296,3 +296,29 @@ export function caughtPairs(trail: { ok: boolean; prompt: string; answer: string
   const recent = caught.slice(-Math.max(1, max));
   return { count: caught.length, recent: recent.map((t, i) => ({ ko: t.prompt, en: t.answer, fresh: lastOk && i === recent.length - 1 })) };
 }
+
+/* Design loop 145 · 146: 짝 연결 줄 — the two cards of a pair just matched, joined by a gold rope with ‘en = ko’ at its middle. */
+export type Box = { left: number; top: number; width: number; height: number };
+export type PairRope = { x1: number; y1: number; x2: number; y2: number; cx: number; cy: number; mx: number; my: number; /** Edge-to-edge length; under ROPE_MIN the cards touch and only the pill shows. */ len: number };
+export const ROPE_MIN = 60;
+/** Where the ray from a box's centre towards (tx, ty) leaves the box, pulled `inset` px back inside. */
+function edgePoint(b: Box, tx: number, ty: number, inset: number): [number, number] {
+  const cx = b.left + b.width / 2, cy = b.top + b.height / 2, dx = tx - cx, dy = ty - cy;
+  if (dx === 0 && dy === 0) return [cx, cy];
+  const t = Math.min(dx ? (b.width / 2) / Math.abs(dx) : Infinity, dy ? (b.height / 2) / Math.abs(dy) : Infinity);
+  const len = Math.hypot(dx, dy), back = Math.min(inset / len, t);
+  return [cx + dx * (t - back), cy + dy * (t - back)];
+}
+/**
+ * The rope between two matched cards, in the board's own coordinates: it starts and ends on the edges
+ * the cards turn to each other (so it never sits on a word), bows upward by a fifth of its length
+ * (at least 24 px), and `mx, my` is the curve's middle, where the ‘en = ko’ pill goes.
+ */
+export function pairRope(a: Box, b: Box, inset = 6): PairRope {
+  const ac = [a.left + a.width / 2, a.top + a.height / 2], bc = [b.left + b.width / 2, b.top + b.height / 2];
+  const [x1, y1] = edgePoint(a, bc[0], bc[1], inset), [x2, y2] = edgePoint(b, ac[0], ac[1], inset);
+  const lift = Math.max(24, Math.hypot(x2 - x1, y2 - y1) / 5);
+  const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - lift;
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return { x1: r(x1), y1: r(y1), x2: r(x2), y2: r(y2), cx: r(cx), cy: r(cy), mx: r(0.25 * x1 + 0.5 * cx + 0.25 * x2), my: r(0.25 * y1 + 0.5 * cy + 0.25 * y2), len: r(Math.hypot(x2 - x1, y2 - y1)) };
+}

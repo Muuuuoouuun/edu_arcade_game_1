@@ -1186,3 +1186,17 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .math-next b{display:grid;place-items:center;min-width:16px;height:16px;padding:0 2px;border-radius:5px;background:#fff;color:#e24a6a;font-size:13px;line-height:1}
 .math-last{background:linear-gradient(#ffcf4a,#ff9a2a);color:#5a2a00;padding:1px 8px}
 @media(max-width:380px){.math-level{gap:5px}.math-steps i{width:9px;height:9px}}
+
+/* Design loop 145 · 146: 짝 연결 줄 — gold rope between the pair just matched, ‘en = ko’ pill at its middle (about 1 s, with the fresh glow). */
+.pair-rope{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;overflow:visible}
+.pair-rope path{fill:none;stroke-linecap:round}
+.pair-rope .pr-shade{stroke:#c8901a;opacity:.55}.pair-rope .pr-gold{stroke:#ffe08a}.pair-rope .pr-dots{stroke:#fff;stroke-dasharray:2 12}
+.pair-rope circle{fill:#ffe08a;stroke:#fff;stroke-width:3}
+.pair-rope path{stroke-dasharray:var(--len,1400);animation:pair-rope-draw .35s ease-out both}.pair-rope .pr-dots{animation:none}
+@keyframes pair-rope-draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+.pair-pill{position:absolute;z-index:7;margin:0;transform:translate(-50%,-60%);display:flex;align-items:center;gap:6px;padding:5px 13px;border-radius:18px;background:linear-gradient(#fff7d6,#ffe08a);border:3px solid #fff;color:#4a2c00;font:400 19px Jua,var(--round);white-space:nowrap;box-shadow:0 4px 0 #c8901a,0 10px 18px #0005;pointer-events:none;animation:pair-pill-pop .22s .05s cubic-bezier(.2,1.6,.4,1) both}
+.pair-pill b{font:900 18px system-ui,sans-serif;color:#1d5fd0}
+.pair-pill em{font-style:normal;color:#b8641a}
+@keyframes pair-pill-pop{from{opacity:0;transform:translate(-50%,-60%) scale(.6)}to{opacity:1;transform:translate(-50%,-60%) scale(1)}}
+@media(max-width:600px){.pair-pill{font-size:16px;padding:4px 10px}.pair-pill b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.pair-rope{display:none}.pair-pill{animation:none}}
