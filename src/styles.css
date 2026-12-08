@@ -1174,3 +1174,15 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 @media (prefers-reduced-motion:reduce){.game-word .word-pair[data-fresh]{animation:none}}
 @media (orientation:portrait),(min-width:900px) and (min-height:620px){.game-word .word-caught{left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 12px)}}
 @media (orientation:portrait) and (max-width:380px){.game-word .word-caught{gap:4px;padding:4px 6px}.game-word .word-pair{padding:3px 6px}}
+
+/* Design loop 141 · 142: 숫자 팡팡 level steps — six steps per level in the chip, and a ‘다음 －’ pill when the next level brings a new sign. */
+.game-math .question-cloud:not(.is-aha) .level-label{padding:3px 6px 3px 12px}
+.math-level{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.math-steps{display:inline-flex;gap:3px}
+.math-steps i{width:11px;height:11px;border-radius:4px;background:#d9cff7;box-shadow:inset 0 -2px #0001}
+.math-steps i[data-on]{background:linear-gradient(#ffd36a,#ffad2a);box-shadow:inset 0 -2px #d9801a,0 0 0 1px #fff}
+.math-steps i[data-now]{background:#fff;box-shadow:0 0 0 2px #8d6af0}
+.math-next,.math-last{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 6px;border-radius:9px;background:#6a4ae0;color:#fff;font-style:normal;font-weight:900;font-size:12px}
+.math-next b{display:grid;place-items:center;min-width:16px;height:16px;padding:0 2px;border-radius:5px;background:#fff;color:#e24a6a;font-size:13px;line-height:1}
+.math-last{background:linear-gradient(#ffcf4a,#ff9a2a);color:#5a2a00;padding:1px 8px}
+@media(max-width:380px){.math-level{gap:5px}.math-steps i{width:9px;height:9px}}

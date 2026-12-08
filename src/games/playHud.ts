@@ -152,6 +152,23 @@ export function mathChip(prompt: string, level: number): string {
   return `${op.sign} ${op.name} · 레벨 ${Math.max(1, Math.floor(level))}`;
 }
 
+/* Design loop 141 · 142: level steps — the engine moves up a level every MATH_LEVEL_SIZE questions (max 10). */
+export const MATH_LEVEL_SIZE = 6;
+export const MATH_LAST_LEVEL = 10;
+/** The operation a level brings in for the first time (only those levels). */
+const LEVEL_NEW_OP: Record<number, { sign: string; name: string }> = { 2: MATH_OPS['-'], 5: MATH_OPS['×'], 6: MATH_OPS['÷'], 7: { sign: '＋×', name: '혼합 계산' } };
+export type MathLevelSteps = { level: number; done: number; total: number; last: boolean; next: { sign: string; name: string } | null; label: string };
+/** Where question `index` (0-based) sits in its level: steps done before it, and the new operation the next level brings, if any. */
+export function mathLevelSteps(index: number): MathLevelSteps {
+  const i = Math.max(0, Math.floor(index));
+  const level = Math.min(MATH_LAST_LEVEL, Math.floor(i / MATH_LEVEL_SIZE) + 1);
+  const last = level === MATH_LAST_LEVEL;
+  const done = last ? 0 : i % MATH_LEVEL_SIZE;
+  const next = last ? null : LEVEL_NEW_OP[level + 1] ?? null;
+  const label = last ? `레벨 ${level}, 마지막 레벨` : `레벨 ${level}, ${MATH_LEVEL_SIZE}문제 중 ${done + 1}번째${next ? `, 다음 레벨 ${next.name}` : ''}`;
+  return { level, done, total: MATH_LEVEL_SIZE, last, next, label };
+}
+
 /**
  * The equation's answer slot: ? while asking, the answer once it was caught — and after a miss (design loop 117 · 118)
  * the answer too, marked missed, with the number that was picked so the card can show it struck through.

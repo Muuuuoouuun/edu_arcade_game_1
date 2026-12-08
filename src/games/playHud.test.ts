@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
-import { makeMemoryCards } from './engine.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
+import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
 test('time dial: whole seconds left, ring fill, red under ten seconds, clamped', () => {
@@ -215,4 +215,18 @@ test('caught pairs: count and the last three caught words, misses left out, fres
   assert.equal(after.count, 4);
   assert.ok(after.recent.every(p => !p.fresh), 'after a miss nothing is fresh');
   assert.equal(caughtPairs(trail, 1)!.recent.length, 1);
+});
+
+test('mathLevelSteps follows the engine levels and previews only new operations', () => {
+  for (const i of [0, 5, 6, 11, 23, 24, 53, 54, 80]) assert.equal(mathLevelSteps(i).level, makeQuestion('math', 7, i).level, `level at ${i}`);
+  assert.deepEqual(mathLevelSteps(0), { level: 1, done: 0, total: MATH_LEVEL_SIZE, last: false, next: { sign: '－', name: '뺄셈' }, label: '레벨 1, 6문제 중 1번째, 다음 레벨 뺄셈' });
+  assert.equal(mathLevelSteps(3).done, 3);
+  assert.equal(mathLevelSteps(6).done, 0, 'a new level starts empty');
+  assert.equal(mathLevelSteps(6).next, null, 'level 3 brings no new sign');
+  assert.equal(mathLevelSteps(18).next?.name, '곱셈');
+  assert.equal(mathLevelSteps(24).next?.name, '나눗셈');
+  assert.equal(mathLevelSteps(30).next?.name, '혼합 계산');
+  const last = mathLevelSteps(54);
+  assert.equal(last.level, 10); assert.equal(last.last, true); assert.equal(last.next, null); assert.equal(last.label, '레벨 10, 마지막 레벨');
+  assert.equal(mathLevelSteps(-3).level, 1);
 });
