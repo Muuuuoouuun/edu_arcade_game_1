@@ -10,12 +10,32 @@ export type FrontierResult={
  plates:ResultPlate[];tip:{chip:string;text:string};stars:0|1|2|3;
  /** Solo loss only (design loop 151 · 152): the 늑대 → 수정 → 출구 chain in place of the plates, and why the hero fell. */
  chain:SoloChainResult|null;
+ /** Win only (design loop 171 · 172): the three stars with what each one asks for; the first missed one says how much was short. */
+ goals:StarGoal[]|null;
  /** Main button: retry, or on a win the lobby's next mode when it is a different one. */
  primary:{label:string;next:Mode|null};
 };
 
 export const clock=(t:number)=>{const s=Math.max(0,Math.floor(t));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
 const GATE_MAX=createFrontier('defense').coreHp;
+
+export type StarGoal={label:string;on:boolean;short:string|null};
+const STAR_SHARES=[.5,.88] as const;
+/**
+ * The star row on a win (design loop 171 · 172): ★ cleared, ★ half the gate (or hero) hp kept, ★ 88% kept —
+ * the same cut-offs as frontierStars. The first star not earned carries how much hp was missing. Null on a loss.
+ */
+export function starGoals(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):StarGoal[]|null{
+ if(s.phase!=='won')return null;
+ const solo=s.mode==='solo',max=solo?Math.max(1,s.hero.maxHp):GATE_MAX,kept=Math.max(0,Math.ceil(solo?s.hero.hp:s.coreHp)),word=solo?'체력':'성문';
+ const stars=frontierStars(s);
+ let missing=true;
+ return [{label:solo?'탈출 성공':'방어 성공',on:true,short:null},...STAR_SHARES.map((share,i)=>{
+  const need=Math.ceil(max*share),on=stars>=i+2,short=!on&&missing?`${word} +${Math.max(1,need-kept)}`:null;
+  if(!on)missing=false;
+  return {label:`${word} ${need}+`,on,short};
+ })];
+}
 
 /** 1-3 stars on a win: gate hp kept (defense/command) or hero hp kept (solo). 0 on a loss. */
 export function frontierStars(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):0|1|2|3{
@@ -53,13 +73,12 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
  const gems=s.mode==='solo'?Array.from({length:SOLO_EXIT.crystals},(_,i)=>i<s.crystals.length):[];
  const time={k:'time',icon:'⏱',value:clock(s.time),label:won?'걸린 시간':s.mode==='solo'?'탐험':'버틴 시간',hot:false} as const;
  const kills={k:'kills',icon:'🐺',value:s.mode==='solo'?`${Math.min(s.kills,SOLO_EXIT.kills)}/${SOLO_EXIT.kills}`:String(s.kills),label:'처치',hot:!won&&s.mode==='solo'&&s.kills<SOLO_EXIT.kills} as const;
- const starPlate={k:'stars',icon:'⭐',value:'★'.repeat(stars)+'☆'.repeat(3-stars),label:s.mode==='solo'?'영웅 체력 기준':'성문 기준',hot:false} as const;
  let plates:ResultPlate[],tip:{chip:string;text:string},subtitle:string;
  if(s.mode==='solo'){
   const left=Math.max(0,SOLO_EXIT.kills-s.kills),gemsLeft=SOLO_EXIT.crystals-s.crystals.length,metres=Math.round(Math.hypot(s.hero.x-EXIT.x,s.hero.z-EXIT.z));
-  plates=[kills,{k:'crystals',icon:'◆',value:`${s.crystals.length}/${SOLO_EXIT.crystals}`,label:'수정',hot:!won&&gemsLeft>0},won?starPlate:{k:'level',icon:'⭐',value:`Lv${s.level}`,label:'영웅',hot:false},time];
+  plates=[kills,{k:'crystals',icon:'◆',value:`${s.crystals.length}/${SOLO_EXIT.crystals}`,label:'수정',hot:!won&&gemsLeft>0},won?{k:'level',icon:'⭐',value:`Lv${s.level}`,label:'영웅',hot:false}:{k:'level',icon:'⭐',value:`Lv${s.level}`,label:'영웅',hot:false},time];
   subtitle=won?MODES.solo.name:`수정 ${s.crystals.length}/${SOLO_EXIT.crystals} · 출구까지 ${metres}m`;
-  tip=won?(stars<3?{chip:'★3',text:'체력을 지키면 별 3개 · 대시로 빠져요'}:{chip:'★3',text:'완벽한 원정!'})
+  tip=won?(stars<3?{chip:'★3 작전',text:'몰리면 대시로 빠지며 · 체력을 지켜요'}:{chip:'★3',text:'완벽한 원정!'})
    :left>0?{chip:'💨',text:`고리 안에 한 마리만 · 몰리면 돌진! 처치 ${left} 더`}
    :gemsLeft>0?{chip:'◆',text:`빛나는 수정 ${gemsLeft}개를 모아요`}
    :{chip:'⇢',text:`출구까지 ${metres}m 남았어요!`};
@@ -69,9 +88,9 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
   const third:ResultPlate=won?{k:'gate',icon:'🛡',value:String(Math.max(0,Math.ceil(s.coreHp))),label:'성문 체력',hot:false}
    :s.mode==='command'?{k:'beacon',icon:'🔥',value:`${Math.round(s.beacon*100)}%`,label:'봉화',hot:s.beacon<1}
    :{k:'gold',icon:'●',value:String(s.gold),label:'남은 금화',hot:spare};
-  plates=[kills,won?third:towers,won?towers:third,won?starPlate:time];
+  plates=[kills,won?third:towers,won?towers:third,time];
   subtitle=won?MODES[s.mode].name:cause==='gate'?`웨이브 ${wave}에서 무너졌어요`:`웨이브 ${wave}에서 영웅이 쓰러졌어요`;
-  tip=won?(stars<3?{chip:'★3',text:`성문 ${Math.ceil(GATE_MAX*.88)} 이상 지키면 별 3개`}:{chip:'★3',text:'성문이 거의 그대로! 완벽한 방어'})
+  tip=won?(stars<3?{chip:'★3 작전',text:s.mode==='command'?'분대를 성문 앞에 · 봉화는 첫 웨이브 뒤':'첫 웨이브 전에 노포 2개 · 성문 앞 길목부터'}:{chip:'★3',text:'성문이 거의 그대로! 완벽한 방어'})
    :s.towers.length===0?{chip:`+ ${TOWER_COST.build}`,text:s.mode==='defense'&&cause==='gate'?(spare?`금색 고리 자리에 노포부터! 금화 ${s.gold}이 남았어요`:'금색 고리 자리에 노포부터!'):spare?`빈 칸을 눌러 노포부터! 금화 ${s.gold}이 남았어요`:'빈 칸을 눌러 노포부터!'}
    :s.mode==='command'&&s.beacon<1?{chip:'🔥',text:`땅을 눌러 분대를 봉화로 · ${Math.round(s.beacon*100)}%`}
    :spare?{chip:`+ ${TOWER_COST.build}`,text:`금화 ${s.gold}이 남았어요 · 노포를 더!`}
@@ -80,7 +99,7 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
  }
  const title=won?'임무 완료!':cause==='gate'?'성문 함락':'영웅 쓰러짐';
  const primary=won&&next&&next!==s.mode?{label:`다음: ${MODES[next].name}`,next}:{label:won?'한 번 더':'다시!',next:null};
- return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s)};
+ return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s),goals:starGoals(s)};
 }
 
 export type DefeatMap={pad:number|null;timeline:{t:number;label:string;bad:boolean}[];plan:string[]};

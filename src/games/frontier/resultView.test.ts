@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFrontier,type Frontier} from './engine.ts';
-import {clock,defeatMap,frontierResult,frontierStars,soloChainResult} from './resultView.ts';
+import {clock,defeatMap,frontierResult,frontierStars,soloChainResult,starGoals} from './resultView.ts';
 import {widestPad} from './waveView.ts';
 
 const end=(mode:Frontier['mode'],patch:Partial<Frontier>):Frontier=>({...createFrontier(mode),phase:'lost',...patch});
@@ -39,7 +39,8 @@ test('frontierResult: a win shows stars and offers the next mode', () => {
  assert.equal(r.title,'임무 완료!');
  assert.equal(r.stars,2);
  assert.deepEqual(r.nodes,['gold','gold','gold']);
- assert.deepEqual(r.plates.map(p=>p.value),['38','142','4','★★☆']);
+ assert.deepEqual(r.plates.map(p=>p.value),['38','142','4','3:20'],'the star plate gives way to the time: stars have their own row');
+ assert.equal(r.tip.chip,'★3 작전');
  assert.deepEqual(r.primary,{label:'다음: 변경 지휘',next:'command'});
  assert.deepEqual(frontierResult({...createFrontier('defense'),phase:'won',coreHp:180},'defense').primary,{label:'한 번 더',next:null});
  assert.equal(frontierResult(end('command',{wave:2,coreHp:90,beacon:.4,towers:[{}] as Frontier['towers'],gold:10,hero:{...createFrontier('command').hero,hp:0}})).tip.text,'땅을 눌러 분대를 봉화로 · 40%');
@@ -77,4 +78,16 @@ test('soloChainResult (design loop 151 · 152): ribbon order, the stuck step and
  assert.equal(soloChainResult(end('solo',{kills:6,crystals:[0,1,2],hero,enemies:[]}))!.cause,null);
  assert.equal(soloChainResult(end('defense',{coreHp:0})),null);
  assert.equal(soloChainResult({...s,phase:'won'}),null);
+});
+
+test('star goals: cleared, half and 88% of the gate kept; the first missed star says how much was short (design loop 172)', () => {
+ const won=(coreHp:number)=>({...createFrontier('defense'),phase:'won' as const,coreHp});
+ assert.deepEqual(starGoals(won(132)),[{label:'방어 성공',on:true,short:null},{label:'성문 90+',on:true,short:null},{label:'성문 159+',on:false,short:'성문 +27'}]);
+ assert.deepEqual(starGoals(won(60))!.map(g=>[g.on,g.short]),[[true,null],[false,'성문 +30'],[false,null]],'only the next star carries the gap');
+ assert.deepEqual(starGoals(won(180))!.map(g=>g.on),[true,true,true]);
+ for(const hp of [60,89.5,90,132,158.4,159,180])assert.equal(starGoals(won(hp))!.filter(g=>g.on).length,frontierStars(won(hp)),`same cut-offs as frontierStars at ${hp}`);
+ const s=createFrontier('solo');
+ assert.deepEqual(starGoals({...s,phase:'won',hero:{...s.hero,hp:s.hero.maxHp*.6}})!.map(g=>g.label.split(' ')[0]),['탈출','체력','체력']);
+ assert.equal(starGoals({...won(0),phase:'lost'}),null);
+ assert.equal(frontierResult(won(132)).goals!.length,3);
 });

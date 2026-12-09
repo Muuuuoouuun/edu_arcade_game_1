@@ -609,3 +609,19 @@
 .frontier-op-chain>i[data-state=warn]{background:linear-gradient(#ff8a7a,#e0384a);color:#fff;box-shadow:0 2px 0 #8e1c28;animation:frontier-op-warn 1s ease-in-out infinite}
 @keyframes frontier-op-warn{50%{filter:brightness(1.25)}}
 @media (prefers-reduced-motion:reduce){.frontier-op-chain>i[data-state=warn]{animation:none}}
+
+/* Design loop 172: on a win the wave track gives way to three stars, each with what it asks for (171 mockup). */
+.fr-stars{display:flex;justify-content:center;align-items:flex-end;gap:10px;list-style:none;margin:0 0 4px;padding:0}
+.fr-stars li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:84px}
+.fr-stars svg{width:42px;height:42px;filter:drop-shadow(0 3px 0 #0005)}
+.fr-stars li:nth-child(2) svg{width:54px;height:54px}
+.fr-stars path{fill:#3a3f48;stroke:#6c7480;stroke-width:1.6;stroke-linejoin:round}
+.fr-stars li[data-on] path{fill:#ffd23f;stroke:#fff6c9}
+.fr-stars li[data-on] svg{animation:fr-star-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.fr-stars li:nth-child(2)[data-on] svg{animation-delay:.15s}.fr-stars li:nth-child(3)[data-on] svg{animation-delay:.3s}
+.fr-stars span{font:900 11px system-ui;color:#ffe9b8;white-space:nowrap}
+.fr-stars li:not([data-on]) span{color:#b8c0cc}
+.fr-stars em{position:absolute;top:24px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:9px;background:#e8452a;color:#fff;font:900 10px system-ui;font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #8a2a14}
+@keyframes fr-star-pop{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@media (max-height:430px){.fr-stars svg{width:34px;height:34px}.fr-stars li:nth-child(2) svg{width:44px;height:44px}.fr-stars em{top:18px}}
+@media (prefers-reduced-motion:reduce){.fr-stars li[data-on] svg{animation:none}}
