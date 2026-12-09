@@ -12,7 +12,7 @@ import { quizModeLabel } from '../games/quizData';
 import { AnswerTrail } from './AnswerTrail';
 import { REVIEW_COMBO } from '../games/answerTrail';
 import type { QuizMode } from '../games/quizData';
-import { caughtPairs, comboHint, pairRope, ROPE_MIN, memorySeen, CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathLevelSteps, mathSlot, quizWheel, quizBeads, cardTilt, pairWords, stampCard, FEVER_COMBO } from '../games/playHud';
+import { caughtPairs, comboHint, pairRope, ROPE_MIN, memorySeen, CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathLevelSteps, mathSlot, quizWheel, quizBeads, quizTopicScore, cardTilt, pairWords, stampCard, FEVER_COMBO } from '../games/playHud';
 import type { PairRope } from '../games/playHud';
 
 const FIRE = <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 1 3 2 4 3 4-1-4 0-8 1-11z" fill="currentColor"/><path d="M12 14c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 1-3 2-4z" fill="#ffe08a"/></svg>;
@@ -120,7 +120,7 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }, ...(id === 'quiz' ? [{ icon: TOPICS, label: '주제', aria: '다른 주제 고르기', onClick: onChangeTopic }] : [])]}
       right={[{ icon: <Icon name={sound ? 'sound' : 'muted'} size={22}/>, label: '소리', aria: sound ? '효과음 끄기' : '효과음 켜기', onClick: onToggleSound, pressed: sound }]}/> : null}
     {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={() => onReplay(boost)}
-      chips={id !== 'memory' && s.trail.length ? <AnswerTrail trail={s.trail} math={id === 'math'} combo={s.maxCombo} onReview={setBoost}/> : undefined}
+      chips={id !== 'memory' && s.trail.length ? <AnswerTrail trail={s.trail} math={id === 'math'} combo={s.maxCombo} topics={id === 'quiz' && quizMode === 'mixed' ? quizTopicScore(s.reviews) : null} onReview={setBoost}/> : undefined}
       goBadge={boost ? <span className="at-badge" aria-label={`, 콤보 ${REVIEW_COMBO}부터 출발`}>🔥{REVIEW_COMBO} 들고 출발</span> : undefined} onExit={onExit} onChangeTopic={onChangeTopic} pairs={id === 'memory' ? s.matched.map(p => ({ en: cards.find(c => c.id === p * 2)?.label ?? '', ko: cards.find(c => c.id === p * 2 + 1)?.label ?? '' })) : undefined}/> : null}
   </main>;
 }

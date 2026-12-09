@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -248,4 +248,21 @@ test('pairRope joins two matched cards edge to edge and bows upward', () => {
   const diag = pairRope(a, { left: 300, top: 300, width: 100, height: 140 });
   assert.ok(diag.x1 <= 100 && diag.y1 <= 140 && diag.x1 >= 0, 'stays inside the first card');
   assert.ok(diag.x2 >= 300 && diag.y2 >= 300, 'stays inside the second card');
+});
+
+test('quiz topic score (주제별 성적): wheel order, right/asked, one weak topic', () => {
+  const r = (topic: string, correct: boolean) => ({ question: { topic }, correct });
+  assert.equal(quizTopicScore([r('flags', true), r('flags', false)]), null, 'one topic only');
+  const rows = quizTopicScore([
+    r('idioms', true), r('idioms', true), r('idioms', false),
+    r('flags', true), r('flags', true), r('flags', true), r('flags', false),
+    r('world-history', false), r('world-history', false), r('world-history', true),
+    r('korean-history', false),
+  ])!;
+  assert.deepEqual(rows.map(x => `${x.glyph}${x.right}/${x.total}`), ['국3/4', '한0/1', '세1/3', '사2/3']);
+  assert.deepEqual(rows.filter(x => x.weak).map(x => x.glyph), ['세'], 'korean-history asked once is not ranked');
+  const tie = quizTopicScore([r('flags', false), r('flags', true), r('flags', true), r('idioms', true), r('idioms', false), r('idioms', true)])!;
+  assert.equal(tie.some(x => x.weak), false, 'a tie marks nothing');
+  const perfect = quizTopicScore([r('flags', true), r('flags', true), r('flags', true), r('idioms', true), r('idioms', true), r('idioms', true)])!;
+  assert.equal(perfect.some(x => x.weak), false);
 });

@@ -25,3 +25,9 @@ test('answer trail: cells in order with gaps every five, folded head, first miss
   assert.equal(startCombo(true), REVIEW_COMBO);
   assert.equal(startCombo(false), 0);
 });
+
+test('review pick skips misses folded out of view (design loop 150)', () => {
+  const trail = [{ ok: false }, { ok: true }, { ok: false }, { ok: true }];
+  assert.equal(reviewPick(trail, 1), 2);
+  assert.equal(reviewPick(trail, 3), -1);
+});

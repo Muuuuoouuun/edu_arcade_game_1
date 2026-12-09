@@ -322,3 +322,27 @@ export function pairRope(a: Box, b: Box, inset = 6): PairRope {
   const r = (n: number) => Math.round(n * 10) / 10;
   return { x1: r(x1), y1: r(y1), x2: r(x2), y2: r(y2), cx: r(cx), cy: r(cy), mx: r(0.25 * x1 + 0.5 * cx + 0.25 * x2), my: r(0.25 * y1 + 0.5 * cy + 0.25 * y2), len: r(Math.hypot(x2 - x1, y2 - y1)) };
 }
+
+/* Design loop 149 · 150: 주제별 성적 — the quiz result of a mixed round, one pill per topic. */
+export type QuizTopicScore = { topic: string; glyph: string; right: number; total: number; weak: boolean };
+
+/**
+ * Right / asked per topic in the fixed wheel order (국 · 한 · 세 · 사), topics never asked left out.
+ * `weak` marks the one topic with the lowest share of right answers among those asked at least
+ * `minAsked` times, only when there are two such topics and it is not perfect. Null with fewer than two topics.
+ */
+export function quizTopicScore(reviews: { question: { topic: string }; correct: boolean }[], minAsked = 3): QuizTopicScore[] | null {
+  const rows = Object.keys(QUIZ_GLYPH).map(topic => {
+    const mine = reviews.filter(r => r.question.topic === topic);
+    return { topic, glyph: QUIZ_GLYPH[topic], right: mine.filter(r => r.correct).length, total: mine.length, weak: false };
+  }).filter(r => r.total > 0);
+  if (rows.length < 2) return null;
+  const ranked = rows.filter(r => r.total >= minAsked);
+  if (ranked.length >= 2) {
+    const share = (r: QuizTopicScore) => r.right / r.total;
+    const low = Math.min(...ranked.map(share));
+    const lows = ranked.filter(r => share(r) === low);
+    if (low < 1 && lows.length === 1) lows[0].weak = true;
+  }
+  return rows;
+}

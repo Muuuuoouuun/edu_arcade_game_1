@@ -20,9 +20,12 @@ export function trailView(trail: Pick<TrailItem, 'ok'>[], max = 20): TrailView {
   return { cells, hidden, right: trail.filter(t => t.ok).length, total: trail.length };
 }
 
-/** The miss offered for one more try: the first one of the round, or -1 when every answer was right. */
-export function reviewPick(trail: Pick<TrailItem, 'ok'>[]): number {
-  return trail.findIndex(t => !t.ok);
+/**
+ * The miss offered for one more try: the first one from `from` on (the first cell on screen), or -1 when
+ * there is none there. Misses folded into the "앞 n개" pill are not offered (design loop 150).
+ */
+export function reviewPick(trail: Pick<TrailItem, 'ok'>[], from = 0): number {
+  return trail.findIndex((t, i) => i >= from && !t.ok);
 }
 
 /** Combo the next round starts from after a review answered right. FEVER comes at 5. */

@@ -1200,3 +1200,17 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 @keyframes pair-pill-pop{from{opacity:0;transform:translate(-50%,-60%) scale(.6)}to{opacity:1;transform:translate(-50%,-60%) scale(1)}}
 @media(max-width:600px){.pair-pill{font-size:16px;padding:4px 10px}.pair-pill b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.pair-rope{display:none}.pair-pill{animation:none}}
+
+/* Design loop 149 · 150 · 주제별 성적: one pill per topic under the quiz trail of a mixed round, the weak one ringed */
+.at-topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.at-topic{position:relative;display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:14px;background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff30;color:#fff;font:900 13px Pretendard,system-ui,sans-serif;white-space:nowrap}
+.at-topic b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#8a7ad8;color:#fff;font-size:12px;box-shadow:0 2px 0 #0003}
+.at-topic[data-topic="flags"] b{background:#3d8ee8}
+.at-topic[data-topic="korean-history"] b{background:#e0484f}
+.at-topic[data-topic="world-history"] b{background:#2fb5a8}
+.at-topic[data-topic="idioms"] b{background:#c49a6c}
+.at-topic>i{display:block;width:30px;height:6px;border-radius:3px;background:#0004;overflow:hidden}
+.at-topic>i>i{display:block;height:100%;background:#ffd36a}
+.at-topic[data-weak]{background:#ff5a6a33;box-shadow:inset 0 0 0 2px #ff7a8a}
+.at-topic[data-weak]::before{content:'약점';position:absolute;top:-9px;right:-4px;padding:0 5px;border-radius:7px;background:#ff4a5a;color:#fff;font-size:10px;line-height:15px}
+@media (max-width:560px){.at-topics{justify-content:center;gap:5px}.at-topic{padding-right:7px}.at-topic>i{display:none}}
