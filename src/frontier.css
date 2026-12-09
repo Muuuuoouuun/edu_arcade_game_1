@@ -566,3 +566,24 @@
 .fl-card .fl-obj small{white-space:nowrap}
 @media (max-height:420px) and (orientation:landscape){.fl-star{height:28px;font-size:12px}}
 @media (orientation:portrait){.fl-card .fl-pl{display:grid}.fl-star,.fl-star[data-new]{right:auto;top:auto;left:10px;bottom:12px}}
+
+/* Design loop 151 · 152 · 원정 사슬 결과: a solo loss shows wolf › gem › exit, the stuck step ringed red, and the pack that brought the hero down */
+.fr-chain{display:flex;align-items:center;gap:0;list-style:none;margin:6px 0 0;padding:0}
+.fr-chain li{display:flex;align-items:center;animation:fb-drop .4s .15s both}
+.fr-chain li:nth-child(2){animation-delay:.22s}.fr-chain li:nth-child(3){animation-delay:.29s}
+.fr-chain-arrow{font:900 20px system-ui,sans-serif;font-style:normal;color:#d6a548;margin:0 6px}
+.fr-chain li>span{position:relative;display:grid;justify-items:center;align-content:center;min-width:84px;height:70px;padding:4px 10px;border-radius:14px;background:linear-gradient(#2c3438,#1d2427);border:2px solid #6c7a7e;box-shadow:0 4px 0 #0008}
+.fr-chain img{width:28px;height:24px;object-fit:contain}
+.fr-chain em{font:900 18px/24px system-ui,sans-serif;font-style:normal;color:#9fe9dc}
+.fr-chain b{font:900 21px/1 system-ui,sans-serif;color:#dfe8ea}
+.frontier-overlay .fr-chain small{font:800 10px system-ui,sans-serif;color:#9fb0b4;letter-spacing:1px}
+.fr-chain li[data-state=done]>span{border-color:#d6a548}.fr-chain li[data-state=done] b{color:#ffe6a3}
+.fr-chain li[data-state=stuck]>span{border-color:#ff7a6a;background:linear-gradient(#4a2026,#2a1418);box-shadow:0 0 0 3px #ff5a4a55,0 4px 0 #0008}
+.fr-chain li[data-state=stuck] b{color:#fff}
+.fr-chain strong{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:8px;background:#ff4a5a;color:#fff;font:900 10px/15px system-ui,sans-serif;white-space:nowrap}
+.fr-chain-chips{display:flex;gap:8px;margin:0}
+.fr-chain-chips span{padding:2px 8px;border-radius:9px;background:#0006;color:#d8e2e4;font:800 12px system-ui,sans-serif}
+.fr-cause{display:flex;align-items:center;gap:6px;margin:0;padding:4px 12px 4px 6px;border-radius:14px;background:#3a1418e6;border:2px solid #ff6a5a;color:#fff;font:900 13px system-ui,sans-serif;box-shadow:0 3px 0 #0006}
+.fr-cause img{width:24px;height:22px;object-fit:contain}
+@media(max-height:420px){.fr-chain li>span{min-width:76px;height:60px;padding:3px 8px}.fr-chain b{font-size:19px}.fr-chain img{height:20px}}
+@media(prefers-reduced-motion:reduce){.fr-chain li{animation:none}}

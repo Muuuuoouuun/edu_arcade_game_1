@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFrontier,type Frontier} from './engine.ts';
-import {clock,defeatMap,frontierResult,frontierStars} from './resultView.ts';
+import {clock,defeatMap,frontierResult,frontierStars,soloChainResult} from './resultView.ts';
 import {widestPad} from './waveView.ts';
 
 const end=(mode:Frontier['mode'],patch:Partial<Frontier>):Frontier=>({...createFrontier(mode),phase:'lost',...patch});
@@ -29,7 +29,8 @@ test('frontierResult: solo loss counts gems, kills and the way to the exit', () 
  assert.deepEqual(r.gems,[true,false,false]);
  assert.deepEqual(r.nodes,[]);
  assert.deepEqual(r.plates.map(p=>[p.k,p.value,p.hot]),[['kills','2/6',true],['crystals','1/3',true],['level','Lv2',false],['time','0:58',false]]);
- assert.match(r.tip.text,/수정 2개를 먼저/);
+ assert.match(r.tip.text,/처치 4 더/,'wolves come first, as on the in-battle chain');
+ assert.match(frontierResult(end('solo',{kills:6,crystals:[0],hero:{...s.hero,hp:0}})).tip.text,/수정 2개를 모아요/);
  assert.match(frontierResult(end('solo',{kills:3,crystals:[0,1,2],hero:{...s.hero,hp:0}})).tip.text,/처치 3 더/);
 });
 
@@ -58,4 +59,22 @@ test('defeatMap: gate losses get the next pad, a three-stop timeline and two pla
  assert.equal(defeatMap(end('defense',{coreHp:20,time:40})),null);
  assert.equal(defeatMap({...end('defense',{coreHp:0}),phase:'won'}),null);
  assert.equal(defeatMap(end('solo',{coreHp:0})),null);
+});
+
+test('soloChainResult (design loop 151 · 152): ribbon order, the stuck step and the pack round the hero', () => {
+ const s=createFrontier('solo'),hero={...s.hero,hp:0,x:0,z:0};
+ const wolf=(x:number,z:number,id:number)=>({x,z,id,hp:20,cooldown:0,path:0}) as Frontier['enemies'][number];
+ const r=soloChainResult(end('solo',{kills:0,crystals:[],level:1,time:17,hero,enemies:[wolf(1,1,1),wolf(-2,0,2),wolf(0,3.5,3),wolf(9,9,4)]}))!;
+ assert.deepEqual(r.steps.map(x=>[x.id,x.state]),[['wolf','stuck'],['gem','ahead'],['exit','ahead']]);
+ assert.equal(r.steps[0].value,'0/6');
+ assert.equal(r.cause,'늑대 ×3에게 둘러싸였어요');
+ assert.deepEqual(r.chips,['⭐ Lv1','⏱ 0:17']);
+ const gem=soloChainResult(end('solo',{kills:7,crystals:[0],hero,enemies:[wolf(1,0,1)]}))!;
+ assert.deepEqual(gem.steps.map(x=>x.state),['done','stuck','ahead']);
+ assert.equal(gem.steps[0].value,'6/6');
+ assert.equal(gem.cause,'늑대와 맞서다 쓰러졌어요');
+ assert.deepEqual(soloChainResult(end('solo',{kills:6,crystals:[0,1,2],hero,enemies:[]}))!.steps.map(x=>x.state),['done','done','stuck']);
+ assert.equal(soloChainResult(end('solo',{kills:6,crystals:[0,1,2],hero,enemies:[]}))!.cause,null);
+ assert.equal(soloChainResult(end('defense',{coreHp:0})),null);
+ assert.equal(soloChainResult({...s,phase:'won'}),null);
 });
