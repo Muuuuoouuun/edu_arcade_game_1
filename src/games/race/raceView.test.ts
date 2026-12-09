@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRace, LAP_LENGTH, LANES, METERS_PER_UNIT, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES } from './raceView.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, SLOW_COST } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -93,6 +93,7 @@ test('result: lap box track, aha card per box, podium gap and the start booster'
   assert.deepEqual(track.map(c => `${c.lap}.${c.slot}`), ['1.1', '1.2', '1.3', '2.1', '2.2', '2.3', '3.1', '3.2', '3.3']);
   assert.equal(track[0].item, g[0].reward);
   assert.equal(track[1].item, null);
+  assert.deepEqual(track.map(c => c.loss), [null, 'empty', 'miss', null, null, null, null, null, null]);
   const card = trackCard({ gates: g, reviews }, 1)!;
   assert.equal(card.where, '1바퀴 · 두 번째 상자');
   assert.equal(card.mine, reviews[1].selected);
@@ -119,4 +120,18 @@ test('box tags: within 60 m each box carries its lane number and answer, the kar
   assert.deepEqual(boxTags(at(10, LANES[0]))!.map(t => t.picked), [true, false, false]);
   assert.equal(boxTags(at(BOX_TAG_METRES))!.length, 3, 'exactly 60 m shows');
   assert.equal(boxTags({ ...s, distance: gate.at + 1 }), null, 'passed');
+});
+
+test('slow loss (design loop 153 · 154): seconds the slow boxes cost and the line under the podium gap', () => {
+  const r = (correct: boolean, outcome: 'slow' | 'empty' | 'miss' | 'boost') => ({ correct, outcome });
+  assert.ok(Math.abs(SLOW_COST - 1.344) < 1e-9);
+  assert.deepEqual(slowLoss([r(false, 'slow'), r(false, 'empty'), r(true, 'boost'), r(false, 'slow'), r(false, 'miss')]), { count: 2, seconds: 2 * SLOW_COST });
+  const podium = [{ me: false, time: 88 }, { me: false, time: 91 }, { me: false, time: 94.2 }, { me: true, time: 95.1 }];
+  assert.deepEqual(lossLine(podium, [r(false, 'slow')]), { text: '🐢 감속만 없었어도 3위!', flips: true }, '1.34 s ≥ 0.9 s gap');
+  const far = [{ me: false, time: 92 }, { me: true, time: 94.9 }];
+  assert.deepEqual(lossLine(far, [r(false, 'slow'), r(false, 'empty')]), { text: '🐢 감속 1번 ≈ 1초', flips: false });
+  assert.equal(lossLine(far, [r(false, 'empty')]), null, 'no slow box');
+  assert.equal(lossLine([{ me: true, time: 80 }, { me: false, time: 81 }], [r(false, 'slow')]), null, 'winner');
+  assert.deepEqual(lossLine([{ me: false, time: 80 }, { me: true, time: 85 }], [r(false, 'slow')]), { text: '🐢 감속 1번 ≈ 1초', flips: false }, 'shown alone past the gap tag');
+  assert.equal(lossLine([{ me: false, time: 80 }, { me: true, time: null }], [r(false, 'slow')]), null, 'unfinished');
 });

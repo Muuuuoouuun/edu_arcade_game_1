@@ -219,3 +219,11 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 @media(max-width:420px){.kr-track{gap:3px;padding:5px 6px}.kr-lap{gap:2px;padding:2px 3px}.kr-box{width:24px;height:24px;font-size:12px}.kr-lap em{width:9px}.kr-run{align-items:center}}
 .rs-main:has(.kr-aha)>:not(.kr-run){opacity:.12;filter:blur(1px);transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.kr-aha,.kr-aha-stamp{animation:none}}
+
+/* Design loop 153 · 154 · 손해 표시: what each wrong box did, and the slow-down seconds under the podium gap */
+.kr-box-loss{position:absolute;right:-7px;bottom:-8px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#fff;border:1.5px solid #c8283a;color:#c8283a;font:900 9px/1 system-ui,sans-serif;font-style:normal;box-shadow:0 1px 0 #0004;pointer-events:none}
+.kr-box-loss[data-loss=miss]{border-color:#8a7ad8;color:#5b3fc8}
+.kr-loss{display:block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#fff;color:#c8283a;font:900 11px/1.5 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #0003}
+.kr-loss[data-flips]{background:#ffd23f;color:#5a2a00}
+.kr-gap[data-alone]{padding:0;border:0;background:none;box-shadow:none}.kr-gap[data-alone]:after{display:none}.kr-gap[data-alone] .kr-loss{margin:0;border:3px solid #fff;box-shadow:0 4px 0 #9c1d30}
+@media (max-width:560px){.kr-p4 .kr-gap{translate:-74% 0}.kr-p4 .kr-gap:after{left:74%}}

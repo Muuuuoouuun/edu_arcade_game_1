@@ -19,6 +19,8 @@ export const ITEM_INFO = {
 } as const;
 export type Gate = { at: number; question: ScienceQuestion; reward: Item; penalty: 'empty' | 'slow' };
 export type Rival = { name: string; distance: number; x: number; pace: number; slow: number; finishTime: number | null };
+/** A wrong box with the slow penalty: this many seconds at this share of the speed (design loop 153 · 154 reads them). */
+export const SLOW_SECONDS = 2.8, SLOW_FACTOR = 0.52;
 export type RaceReview = { question: ScienceQuestion; selected: string | null; correct: boolean; outcome: Item | 'empty' | 'slow' | 'miss' };
 export type Notice = { id: number; kind: 'correct' | 'wrong' | 'collision'; title: string; body: string; ttl: number };
 export type RaceState = {
@@ -97,7 +99,7 @@ function collectGate(s: RaceState, gate: Gate): RaceState {
   return {
     ...s, gateIndex: s.gateIndex + 1, targetLane: null, combo, maxCombo: Math.max(s.maxCombo, combo),
     inventory: correct ? [...s.inventory, gate.reward] : s.inventory,
-    slow: outcome === 'slow' ? Math.max(s.slow, 2.8) : s.slow,
+    slow: outcome === 'slow' ? Math.max(s.slow, SLOW_SECONDS) : s.slow,
     reviews: [...s.reviews, { question: gate.question, selected, correct, outcome }],
     notice: { id: s.gateIndex + 1, kind: correct ? 'correct' : 'wrong', ttl: correct ? 2.8 : 4.2,
       title: correct ? `${ITEM_INFO[gate.reward].name} 획득!` : missed ? '상자를 놓쳤어요!' : outcome === 'slow' ? '앗! 2.8초 감속' : '꽝! 빈 상자예요',
@@ -128,7 +130,7 @@ export function stepRace(previous: RaceState, input: RaceInput, delta: number): 
   s.steering = steer || laneSteer;
   s.x = clamp(s.x + (steer * (drifting ? 1.25 : 0.95) + laneSteer) * dt - trackCurve(s.distance) * 0.035 * dt, -1.45, 1.45);
   const offRoad = Math.abs(s.x) > 1.04 && s.shield === 0;
-  const targetSpeed = (s.boost > 0 ? 145 : 100) * (s.slow > 0 ? 0.52 : 1) * (offRoad ? 0.5 : 1);
+  const targetSpeed = (s.boost > 0 ? 145 : 100) * (s.slow > 0 ? SLOW_FACTOR : 1) * (offRoad ? 0.5 : 1);
   s.speed += (targetSpeed - s.speed) * Math.min(1, dt * (targetSpeed < s.speed ? 4 : 1.8));
   s.distance = Math.min(RACE_LENGTH, s.distance + s.speed * dt);
   s.rivals = previous.rivals.map((r, i) => {

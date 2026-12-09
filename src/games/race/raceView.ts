@@ -1,4 +1,4 @@
-import { LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
+import { SLOW_FACTOR, SLOW_SECONDS, LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
 
 export type CourseDot = { id: string; name: string; at: number; me: boolean };
 
@@ -101,7 +101,7 @@ export function missCard(s: Pick<RaceState, 'notice' | 'reviews'>): { lane: numb
 
 /* Design loop 94: the race result — lap box track, aha card per box, podium gap tag, start booster. */
 
-export type TrackCell = { i: number; lap: number; slot: number; state: 'ok' | 'bad' | 'miss' | 'none'; item: Item | null };
+export type TrackCell = { i: number; lap: number; slot: number; state: 'ok' | 'bad' | 'miss' | 'none'; item: Item | null; /** What a wrong box did (design loop 153 · 154). */ loss: 'slow' | 'empty' | 'miss' | null };
 
 /** Every box of the race by lap: right (with the item it gave), wrong, missed, or never reached. */
 export function resultTrack(s: Pick<RaceState, 'gates' | 'reviews'>): TrackCell[] {
@@ -111,7 +111,8 @@ export function resultTrack(s: Pick<RaceState, 'gates' | 'reviews'>): TrackCell[
     perLap.set(lap, slot);
     const r = s.reviews[i];
     const state = !r ? 'none' : r.correct ? 'ok' : r.outcome === 'miss' ? 'miss' : 'bad';
-    return { i, lap, slot, state, item: r?.correct ? g.reward : null };
+    const loss = !r || r.correct ? null : r.outcome === 'slow' || r.outcome === 'empty' || r.outcome === 'miss' ? r.outcome : null;
+    return { i, lap, slot, state, item: r?.correct ? g.reward : null, loss };
   });
 }
 
@@ -166,4 +167,30 @@ export function boxTags(s: Pick<RaceState, 'gates' | 'gateIndex' | 'distance' | 
   if (left < 0 || left * METERS_PER_UNIT > BOX_TAG_METRES) return null;
   const on = currentLane(s.x);
   return gate.question.choices.map((text, lane) => ({ lane, text, picked: lane === on }));
+}
+
+/* Design loop 153 · 154: what the wrong boxes cost — a badge per ✕ and the slow-down seconds under the podium gap. */
+
+/** Seconds one slow box costs against full speed: SLOW_SECONDS at SLOW_FACTOR of the speed. */
+export const SLOW_COST = SLOW_SECONDS * (1 - SLOW_FACTOR);
+
+/** How many boxes slowed the kart and about how many seconds that cost (overlaps ignored). */
+export function slowLoss(reviews: Pick<RaceState['reviews'][number], 'correct' | 'outcome'>[]): { count: number; seconds: number } {
+  const count = reviews.filter(r => !r.correct && r.outcome === 'slow').length;
+  return { count, seconds: count * SLOW_COST };
+}
+
+/**
+ * The line under ‘n위까지 n초!’: ‘🐢 감속 n번 ≈ m초’, and ‘감속만 없었어도 n위!’ when the slow-downs cost
+ * at least the gap to the kart above. Shown on its own when that gap is too wide for the ‘n위까지’ tag.
+ * Null for the winner, an unfinished race or no slow box.
+ */
+export function lossLine(podium: Pick<PodiumEntry, 'me' | 'time'>[], reviews: Pick<RaceState['reviews'][number], 'correct' | 'outcome'>[]): { text: string; flips: boolean } | null {
+  const k = podium.findIndex(e => e.me), me = podium[k], above = podium[k - 1];
+  if (k <= 0 || !me || me.time === null || !above || above.time === null) return null;
+  const gap = me.time - above.time;
+  const loss = slowLoss(reviews);
+  if (!loss.count) return null;
+  const flips = loss.seconds >= gap;
+  return { text: flips ? `🐢 감속만 없었어도 ${k}위!` : `🐢 감속 ${loss.count}번 ≈ ${Math.max(1, Math.round(loss.seconds))}초`, flips };
 }
