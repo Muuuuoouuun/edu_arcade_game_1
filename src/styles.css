@@ -676,7 +676,13 @@ main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all
 .rs-pair b{position:absolute;width:50px;height:42px;border-radius:8px;border:3px solid;display:grid;place-items:center;padding:0 1px;font:800 10px/1.05 Pretendard,sans-serif;letter-spacing:-.3px;text-align:center;word-break:keep-all;overflow:hidden}
 .rs-pair .en{left:0;top:0;z-index:1;background:#fff;color:#3b2690;border-color:#8f7cf0;box-shadow:0 3px 0 #6a4fd6}
 .rs-pair .ko{left:12px;top:11px;background:#e6fbf1;color:#1d6b49;border-color:#3fcf93;box-shadow:0 3px 0 #2c9a68;transform:rotate(8deg)}
-.rs-pair.empty{width:40px;border-radius:10px;border:3px dashed #ffffff55;background:#ffffff10}
+.rs-pair:not(.empty){width:auto;height:auto;min-width:66px;display:flex;flex-direction:column;border-radius:10px;box-shadow:0 3px 0 #2c9a68,inset 0 0 0 2px #fff}
+.rs-pair:not(.empty) b{position:static;width:auto;height:auto;border:0;border-radius:0;transform:none;box-shadow:none;display:block;padding:3px 8px;white-space:nowrap;text-align:center;overflow:visible}
+.rs-pair:not(.empty) .en{border-radius:10px 10px 0 0;background:#fff;color:#3b2690;font:900 13px/1.15 Pretendard,sans-serif}
+.rs-pair:not(.empty) .ko{border-radius:0 0 10px 10px;background:#e6fbf1;color:#1d6b49;font:800 11px/1.2 Pretendard,sans-serif;border-top:2px dashed #3fcf93}
+.rs-pair.is-miss{box-shadow:0 3px 0 #2c9a68,0 0 0 3px #ffd23f}
+.rs-pair-miss{position:absolute;z-index:2;top:-13px;right:-10px;padding:0 6px;border-radius:8px;background:linear-gradient(#ff7a7a,#e0384a);color:#fff;font:900 9px/15px Pretendard,sans-serif;font-style:normal;box-shadow:0 2px 0 #8e1c28;white-space:nowrap}
+.rs-pair.empty{height:44px;width:40px;border-radius:10px;border:3px dashed #ffffff55;background:#ffffff10}
 .rs-pair.empty:after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font:18px var(--round);color:#ffffff66}
 .rs-combo{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 5px;border-radius:18px;background:#ffffff29;font:20px var(--round)}
 .rs-combo small{font:700 13px Pretendard,sans-serif;color:#e2d7fc}
@@ -696,6 +702,9 @@ main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all
 }
 @media(orientation:portrait) and (max-width:600px){
   .rs-main .rs-tray{justify-content:center;max-width:220px}
+  .rs-main .rs-tray:has(.rs-pair:not(.empty)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:280px;width:280px}
+  .rs-pair-row:has(.rs-pair:not(.empty)){flex-direction:column;gap:6px}
+  .rs-main .rs-tray .rs-pair.empty{justify-self:center}
   .rs-pair-row{justify-content:center}
   .result-stage .rs-go{max-width:250px;font-size:24px;gap:6px}
   .result-stage .rs-go svg{width:24px;height:24px}

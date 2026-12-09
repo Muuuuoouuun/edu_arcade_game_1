@@ -346,3 +346,16 @@ export function quizTopicScore(reviews: { question: { topic: string }; correct: 
   }
   return rows;
 }
+
+export type PairDomino = { en: string; ko: string; miss: number };
+
+/**
+ * 짝 도미노 on the 짝꿍 찾기 result (design loop 161 · 162): the pairs found, each with how many wrong flips it
+ * was part of. Pairs that were mixed up come first (most first); the rest keep the order they were found.
+ */
+export function pairDominoes(found: { pair: number; en: string; ko: string }[], missedPairs: number[]): PairDomino[] {
+  const count = (pair: number) => missedPairs.filter(p => p === pair).length;
+  return found.map((f, i) => ({ en: f.en, ko: f.ko, miss: count(f.pair), i }))
+    .sort((a, b) => b.miss - a.miss || a.i - b.i)
+    .map(({ en, ko, miss }) => ({ en, ko, miss }));
+}

@@ -14,17 +14,19 @@ type State = {
   remaining: number; score: number; combo: number; maxCombo: number;
   correct: number; total: number; index: number; feedback: Feedback | null;
   mistakes: string[]; flipped: number[]; matched: number[]; seen: number[];
+  /** 짝꿍 찾기: the pair of each card in a wrong flip, once per card (design loop 162). */
+  missedPairs: number[];
   reviews: { question: QuizQuestion; selected: string; correct: boolean }[];
   trail: TrailItem[];
 };
 type Action = { type: 'count' } | { type: 'skip' } | { type: 'tick'; delta: number } | { type: 'pause' } | { type: 'resume' }
   | { type: 'answer'; correct: boolean; selected: string; answer: string; explanation: string; prompt: string; choices: string[]; elapsed: number; quizQuestion?: QuizQuestion }
   | { type: 'next'; complete: boolean } | { type: 'flip'; id: number }
-  | { type: 'resolve'; match: boolean; pair: number };
+  | { type: 'resolve'; match: boolean; pair: number; other?: number };
 
 function initial(combo = 0): State {
   return { phase: 'countdown', countdown: 3, remaining: 60000, score: 0, combo, maxCombo: 0,
-    correct: 0, total: 0, index: 0, feedback: null, mistakes: [], flipped: [], matched: [], seen: [], reviews: [], trail: [] };
+    correct: 0, total: 0, index: 0, feedback: null, mistakes: [], flipped: [], matched: [], seen: [], missedPairs: [], reviews: [], trail: [] };
 }
 
 function reducer(s: State, a: Action): State {
@@ -58,7 +60,8 @@ function reducer(s: State, a: Action): State {
     const combo = a.match ? s.combo + 1 : 0;
     const matched = a.match ? [...s.matched, a.pair] : s.matched;
     const complete = matched.length === 6;
-    return { ...s, flipped: [], matched, combo, maxCombo: Math.max(s.maxCombo, combo),
+    const missedPairs = a.match ? s.missedPairs : [...s.missedPairs, a.pair, ...(a.other === undefined ? [] : [a.other])];
+    return { ...s, flipped: [], matched, missedPairs, combo, maxCombo: Math.max(s.maxCombo, combo),
       correct: s.correct + Number(a.match), total: s.total + 1,
       score: s.score + (a.match ? 300 + combo * 30 : 0) + (complete ? Math.ceil(s.remaining / 1000) * 20 : 0),
       phase: complete ? 'result' : s.phase };
@@ -115,7 +118,7 @@ export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed
     const match = isMatchingPair(first, second);
     const timer = window.setTimeout(() => {
       playSound(match ? 'correct' : 'wrong');
-      dispatch({ type: 'resolve', match, pair: first.pair });
+      dispatch({ type: 'resolve', match, pair: first.pair, other: second.pair });
     }, match ? 350 : 850);
     return () => clearTimeout(timer);
   }, [state.flipped, state.phase, cards]);

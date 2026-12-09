@@ -23,10 +23,10 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** Six sockets; each pair found sits as an EN card with its meaning tucked behind. */
-function PairTray({ pairs }: { pairs: { en: string; ko: string }[] }) {
+/** Six sockets; each pair found is a domino, word over meaning, and a mixed-up pair says so (design loop 161 · 162). */
+function PairTray({ pairs }: { pairs: { en: string; ko: string; miss?: number }[] }) {
   return <ul className="rs-tray" aria-label={`찾은 짝꿍 ${pairs.length}쌍`}>{Array.from({ length: MEMORY_PAIRS }, (_, i) => pairs[i]
-    ? <li key={i} className="rs-pair"><b className="en">{pairs[i].en}</b><b className="ko">{pairs[i].ko}</b></li>
+    ? <li key={i} className={`rs-pair${pairs[i].miss ? ' is-miss' : ''}`} aria-label={`${pairs[i].en} ${pairs[i].ko}${pairs[i].miss ? `, 헷갈림 ${pairs[i].miss}번` : ''}`}><b className="en" aria-hidden="true">{pairs[i].en}</b><b className="ko" aria-hidden="true">{pairs[i].ko}</b>{pairs[i].miss ? <i className="rs-pair-miss" aria-hidden="true">헷갈림 ✕{pairs[i].miss}</i> : null}</li>
     : <li key={i} className="rs-pair empty" aria-hidden="true"/>)}</ul>;
 }
 
@@ -46,7 +46,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
   /** A small badge on the replay button (race: the booster earned on the result screen). */
   goBadge?: ReactNode;
   /** Memory: the pairs found this round, shown as cards on a tray instead of a count. */
-  pairs?: { en: string; ko: string }[];
+  pairs?: { en: string; ko: string; miss?: number }[];
 }) {
   const reduced = useReducedMotion();
   const shown = useCountUp(score, reduced);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore, pairDominoes } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -265,4 +265,13 @@ test('quiz topic score (주제별 성적): wheel order, right/asked, one weak to
   assert.equal(tie.some(x => x.weak), false, 'a tie marks nothing');
   const perfect = quizTopicScore([r('flags', true), r('flags', true), r('flags', true), r('idioms', true), r('idioms', true), r('idioms', true)])!;
   assert.equal(perfect.some(x => x.weak), false);
+});
+
+test('짝 도미노: mixed-up pairs first with their count, the rest in found order (design loop 162)', () => {
+  const found = [{ pair: 4, en: 'star', ko: '별' }, { pair: 1, en: 'book', ko: '책' }, { pair: 2, en: 'apple', ko: '사과' }, { pair: 0, en: 'chair', ko: '의자' }];
+  const d = pairDominoes(found, [2, 5, 0, 2, 3, 2]);
+  assert.deepEqual(d.map(x => [x.en, x.miss]), [['apple', 3], ['chair', 1], ['star', 0], ['book', 0]]);
+  assert.deepEqual(d[0], { en: 'apple', ko: '사과', miss: 3 });
+  assert.deepEqual(pairDominoes(found, []).map(x => x.en), ['star', 'book', 'apple', 'chair']);
+  assert.deepEqual(pairDominoes([], [1, 2]), []);
 });
