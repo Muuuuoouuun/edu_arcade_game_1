@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, BEACON, createFrontier, CORE, distance, PATH, stepFrontier } from './engine.ts';
-import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED } from './commandView.ts';
+import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain } from './commandView.ts';
 
 const playing = () => actFrontier(createFrontier('command'), { type: 'start' });
 
@@ -99,4 +99,30 @@ test('gate alarm: an empty gate with a wolf close says how many wolves and how m
   let run = actFrontier(playing(), { type: 'move', point: RALLY }), seen = false;
   for (let i = 0; i < 400 && run.phase === 'playing' && !seen; i++) { run = stepFrontier(run, .1); seen = emptyGate(run) !== null; }
   assert.ok(seen && run.coreHp === createFrontier('command').coreHp, 'the alarm comes while the gate is still whole');
+});
+
+test('작전 사슬: build two, take the beacon, hold the gate (design loop 164)', () => {
+  const s = playing();
+  const states = (c: ReturnType<typeof commandChain>) => c!.map(k => `${k.id}:${k.state}:${k.text}`);
+  assert.deepEqual(states(commandChain(s)), ['build:now:노포 0/2', 'beacon:todo:봉화', 'gate:todo:성문'], 'start: build first');
+  const left = actFrontier(s, { type: 'move', point: RALLY });
+  const c = commandChain(left)!;
+  assert.equal(c[0].state, 'skip', 'leaving with no towers strikes the build link');
+  assert.equal(c[0].text, '노포 0');
+  assert.equal(c[1].state, 'now');
+  assert.match(c[1].text, /^봉화 \d+m$/);
+  const built = { ...s, towers: [{ pad: 0 }, { pad: 1 }] as typeof s.towers };
+  assert.deepEqual(commandChain(built)!.slice(0, 2).map(k => k.state), ['done', 'now']);
+  const capturing = { ...built, hero: { ...built.hero, x: BEACON.x - 1, z: BEACON.z, target: { x: BEACON.x - 1, z: BEACON.z } }, beacon: .4 };
+  assert.equal(commandChain(capturing)![1].text, '봉화 40%');
+  const taken = { ...capturing, beacon: 1 };
+  assert.deepEqual(commandChain(taken)!.map(k => k.state), ['done', 'done', 'now']);
+  const home = actFrontier(taken, { type: 'move', point: CORE });
+  assert.match(commandChain(home)![2].text, /^성문 \d+m$/);
+  let run = left;
+  for (let i = 0; i < 400 && !emptyGate(run); i++) run = stepFrontier(run, .1);
+  const warn = commandChain(run)![2];
+  assert.equal(warn.state, 'warn');
+  assert.equal(warn.text, `성문 ${emptyGate(run)!.seconds}초!`, 'same seconds as the empty-gate ribbon');
+  assert.equal(commandChain(createFrontier('defense')), null);
 });

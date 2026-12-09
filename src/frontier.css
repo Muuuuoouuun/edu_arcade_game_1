@@ -597,3 +597,15 @@
 .frontier-goal-flag{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#2c4a4a;border:2px solid #d6a548;color:#ffe9b8;font:900 11px/14px system-ui;font-style:normal;white-space:nowrap;z-index:3;pointer-events:none}
 .frontier-gold-goal{margin-left:3px;font:800 12px system-ui;color:#ffe48aa6}
 @media(max-height:400px){.frontier-goal-flag{top:-26px;font-size:10px}}
+
+/* Design loop 164 · 작전 사슬 on the command plate: build › beacon › gate, the link to do now lit */
+.frontier-op-chain{display:inline-flex;align-items:center;gap:3px;font:900 11px system-ui;color:#cfe3e0;white-space:nowrap}
+.frontier-op-chain>b{color:#ffffff66}
+.frontier-op-chain>i{display:inline-flex;align-items:center;gap:2px;height:18px;padding:0 6px 0 4px;border-radius:9px;background:#ffffff1f;font-style:normal}
+.frontier-op-chain svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.frontier-op-chain>i[data-state=now]{background:linear-gradient(#ffe48a,#f0b72c);color:#4a2600;box-shadow:0 2px 0 #9a6a00}
+.frontier-op-chain>i[data-state=done]{background:#3a8a4a99;color:#d6ffd9}
+.frontier-op-chain>i[data-state=skip]{background:#ffffff14;color:#ff9a8a;text-decoration:line-through}
+.frontier-op-chain>i[data-state=warn]{background:linear-gradient(#ff8a7a,#e0384a);color:#fff;box-shadow:0 2px 0 #8e1c28;animation:frontier-op-warn 1s ease-in-out infinite}
+@keyframes frontier-op-warn{50%{filter:brightness(1.25)}}
+@media (prefers-reduced-motion:reduce){.frontier-op-chain>i[data-state=warn]{animation:none}}

@@ -110,3 +110,29 @@ export function emptyGate(s: Frontier): { count: number; seconds: number } | nul
   const lead = Math.min(...live.map(gateEta));
   return lead <= EMPTY_GATE.seconds ? { count: live.length + s.remaining, seconds: Math.max(1, Math.ceil(lead)) } : null;
 }
+
+/** Towers the 작전 사슬 asks for before the squad leaves the gate (the two pads beside it at the start). */
+export const CHAIN_TOWERS = 2;
+
+export type ChainStep = { id: 'build' | 'beacon' | 'gate'; state: 'done' | 'now' | 'skip' | 'todo' | 'warn'; text: string };
+
+/**
+ * 작전 사슬 (design loop 163 · 164): the command plan as three links — build two towers, take the beacon, hold
+ * the gate — with the link to do now lit. Leaving before two towers stand strikes the build link out; an empty
+ * gate turns the gate link into its countdown (the same seconds as ‘성문이 비었어요’). Null outside command play.
+ */
+export function commandChain(s: Frontier): ChainStep[] | null {
+  if (s.mode !== 'command' || s.phase !== 'playing') return null;
+  const o = commandOrder(s), towers = s.towers.length, built = towers >= CHAIN_TOWERS;
+  const left = distance(s.hero, CORE) > EMPTY_GATE.away || s.beacon > 0 || o?.kind === 'beacon';
+  const build: ChainStep = built ? { id: 'build', state: 'done', text: `노포 ${CHAIN_TOWERS}/${CHAIN_TOWERS}` }
+    : left ? { id: 'build', state: 'skip', text: `노포 ${towers}` } : { id: 'build', state: 'now', text: `노포 ${towers}/${CHAIN_TOWERS}` };
+  const pct = Math.round(s.beacon * 100), atBeacon = distance(s.hero, BEACON) < BEACON_CAPTURE.radius;
+  const beaconText = s.beacon >= 1 ? '봉화 ✓' : atBeacon || s.beacon > 0 ? `봉화 ${pct}%` : o?.kind === 'beacon' ? `봉화 ${o.distance}m` : '봉화';
+  const beacon: ChainStep = { id: 'beacon', text: beaconText,
+    state: s.beacon >= 1 ? 'done' : build.state === 'now' || o?.kind === 'gate' ? 'todo' : 'now' };
+  const alarm = emptyGate(s);
+  const gate: ChainStep = { id: 'gate', text: alarm ? `성문 ${alarm.seconds}초!` : o?.kind === 'gate' ? `성문 ${o.distance}m` : '성문',
+    state: alarm ? 'warn' : beacon.state === 'done' || o?.kind === 'gate' ? 'now' : 'todo' };
+  return [build, beacon, gate];
+}
