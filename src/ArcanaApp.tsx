@@ -7,7 +7,7 @@ import { addRound, readSaved, saveState } from './lib/storage';
 import type { RoundRecord } from './lib/storage';
 import { playSound, setSound, unlockAudio } from './lib/sound';
 import { NATIVE_BACK } from './lib/nativeEvents';
-import { FRONTIER_SAVE_KEY, LEGION_BEST_KEY, RUSH_SAVE_KEY, frontierTitleTally, legionBest, modeCards, nextSortie, rushProgress } from './lib/titleProgress';
+import { FRONTIER_SAVE_KEY, LEGION_BEST_KEY, RUSH_SAVE_KEY, frontierTitleTally, legionBest, modeCards, nextSortie, rushProgress, titleCardOrder } from './lib/titleProgress';
 import type { ModeProgress } from './lib/titleProgress';
 
 const readRush = () => { try { return rushProgress(localStorage.getItem(RUSH_SAVE_KEY)); } catch { return null; } };
@@ -29,6 +29,8 @@ export default function ArcanaApp() {
   const cards = modeCards({ rush, cleared: campaign.cleared.length, stageCount: STAGE_COUNT, journey: hasJourney, legion, frontier });
   // A returning player without a 마을 수비 save is pointed at their nearest goal instead of ‘처음이라면’ (design loop 112).
   const sortie = rush ? null : nextSortie(legion, frontier);
+  // …and that card leads the row, taking the wide first slot (design loop 155 · 156).
+  const ordered = titleCardOrder(cards, sortie?.mode);
 
   useEffect(() => { saveState(saved); setSound(saved.sound); }, [saved]);
   const finish = useCallback((record: RoundRecord) => setSaved(previous => addRound(previous, record)), []);
@@ -74,7 +76,7 @@ export default function ArcanaApp() {
           </a> : sortie ? null : <p className="ah-bubble" aria-hidden="true">처음이라면 여기부터!</p>}
           <div className="ah-cards">
             {sortie ? <p className={`ah-bubble ah-sortie-bubble ah-sortie-${sortie.mode}`} aria-hidden="true"><span className="ah-sortie-long">{sortie.text}</span><span className="ah-sortie-short">{sortie.short}</span></p> : null}
-            {cards.map(card => {
+            {ordered.map(card => {
               const body = <>
                 <span className={`ah-scene ah-scene-${card.id}`} aria-hidden="true"/>
                 <img className="ah-hero" src={`/arcana/title/${card.id}-hero.webp`} alt="" aria-hidden="true" decoding="async"/>
@@ -84,7 +86,7 @@ export default function ArcanaApp() {
                 {card.isNew ? <span className="ah-new" aria-hidden="true">NEW</span> : null}
                 {card.id === sortie?.mode ? <span className="ah-start ah-sortie-go" aria-hidden="true">출격!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
                 {card.id === 'rush' && !rush && !sortie ? <span className="ah-start" aria-hidden="true">시작!<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span> : null}
-                <span className="ah-plate" aria-hidden="true">{card.name}</span>
+                <span className="ah-plate" aria-hidden="true">{card.name}{card.id === sortie?.mode ? <small className="ah-plate-tail">· {sortie.short}</small> : null}</span>
               </>;
               const className = `ah-card ah-card-${card.id}${card.id === sortie?.mode ? ' is-sortie' : ''}`;
               const label = card.id === sortie?.mode ? `${card.label}, 다음 출격 ${sortie.text}` : sortie && card.id === 'rush' && !rush ? card.name : card.label;

@@ -110,3 +110,12 @@ export function nextSortie(legion: number, frontier: FrontierTally): Sortie | nu
   const { mode, text, short } = options.reduce((a, b) => (b.fill > a.fill ? b : a));
   return { mode, text, short };
 }
+
+/**
+ * Title card order (design loop 155 · 156): the recommended sortie card leads, so it takes the wide first slot
+ * and is read first. Other cards keep their order; no lead (or an unknown one) leaves the list as it is.
+ */
+export function titleCardOrder<T extends { id: ModeId }>(cards: T[], lead: ModeId | null | undefined): T[] {
+  const i = lead ? cards.findIndex(card => card.id === lead) : -1;
+  return i <= 0 ? cards : [cards[i], ...cards.slice(0, i), ...cards.slice(i + 1)];
+}

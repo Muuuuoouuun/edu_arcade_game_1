@@ -124,3 +124,19 @@
   .ah-card.is-sortie .ah-next{display:none}
 }
 @media (prefers-reduced-motion:reduce){.ah-card.is-sortie{animation:none}}
+
+/* design loop 156 · title v4: the recommended sortie card leads and takes the wide first slot */
+.has-sortie.is-first .ah-card.is-sortie .ah-hero{bottom:104px;height:calc(100% - 112px)}
+.has-sortie.is-first .ah-bubble.ah-sortie-bubble{grid-column:1/2}
+.ah-plate-tail{display:none;margin-left:.35em;font:inherit;font-size:.82em;color:#ffd36a}
+@media(max-width:700px) and (orientation:portrait){
+  .has-sortie.is-first .ah-card-rush{grid-column:auto}
+  .has-sortie.is-first .ah-card-rush .ah-hero{width:100%;left:0;bottom:44px;height:calc(100% - 66px)}
+  .has-sortie.is-first .ah-card.is-sortie{grid-column:1/-1}
+  .has-sortie.is-first .ah-card.is-sortie .ah-hero{bottom:48px;height:calc(100% - 56px);width:50%;left:4%}
+  .has-sortie.is-first .ah-card-frontier.is-sortie .ah-hero{width:46%;left:auto;right:4%;height:calc(100% - 64px)}
+  .has-sortie.is-first .ah-card.is-sortie .ah-start{left:auto;right:14px;bottom:62px;transform:none;height:40px;font-size:18px;padding:0 14px}
+  .has-sortie.is-first .ah-card-frontier.is-sortie .ah-start{right:auto;left:14px}
+  .has-sortie.is-first .ah-sortie-bubble{display:none}
+  .ah-plate-tail{display:inline}
+}

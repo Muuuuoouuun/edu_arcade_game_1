@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createKingdom, latestStage, serializeKingdom } from '../rush/kingdom.ts';
-import { frontierTitleTally, legionBest, legionNextGoal, modeCards, nextSortie, rushProgress } from './titleProgress.ts';
+import { frontierTitleTally, legionBest, legionNextGoal, modeCards, nextSortie, rushProgress, titleCardOrder } from './titleProgress.ts';
 import { frontierTally, parseProgress } from '../games/frontier/progress.ts';
 
 test('no save, a broken save or an untouched kingdom shows no continue card', () => {
@@ -83,4 +83,14 @@ test('next sortie: the played mode closest to its goal gets the bubble and 출�
   assert.equal(nextSortie(37, fr(6))?.text, '군단 40까지 3!', 'an all-cleared frontier has no goal left');
   assert.equal(nextSortie(0, fr(0, false)), null);
   assert.equal(nextSortie(0, fr(6)), null);
+});
+
+test('title card order: the sortie card leads, the rest keep their order', () => {
+  const cards = modeCards({ rush: null, cleared: 0, stageCount: 12, journey: false, legion: 24 });
+  assert.deepEqual(titleCardOrder(cards, 'legion').map(c => c.id), ['legion', 'rush', 'camp', 'frontier']);
+  assert.deepEqual(titleCardOrder(cards, 'frontier').map(c => c.id), ['frontier', 'rush', 'camp', 'legion']);
+  assert.deepEqual(titleCardOrder(cards, 'rush').map(c => c.id), ['rush', 'camp', 'legion', 'frontier']);
+  assert.deepEqual(titleCardOrder(cards, null).map(c => c.id), ['rush', 'camp', 'legion', 'frontier']);
+  assert.equal(titleCardOrder(cards, null), cards);
+  assert.equal(titleCardOrder(cards, 'legion').length, 4);
 });
