@@ -360,3 +360,13 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-sheet .ls-boss-hp>i{flex:none;display:block;width:72px;height:10px;border-radius:5px;background:#0008;box-shadow:inset 0 0 0 1px #ffffff40;overflow:hidden}
 .legion-sheet .ls-boss-hp>i>i{display:block;height:100%;background:linear-gradient(#ffb06a,#e0483a)}
 .legion-sheet .ls-boss-to{color:#ff8a7a}
+
+/* Design loop 168: the running wave's node widens into a ‘남은 적’ meter (167 mockup). */
+.legion-nodes li[data-raid]{width:auto;height:24px;padding:0 9px 0 2px;border-radius:14px;display:inline-flex;gap:6px;background:#3a2c14;border-color:#e6b450;color:#ffe9b8}
+.legion-nodes li[data-raid]>span{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e6b450;color:#3d2700;font:900 11px system-ui}
+.legion-nodes li[data-raid][data-boss]>span{background:#5a1f1c}
+.legion-raid-bar{position:relative;display:block;width:58px;height:8px;border-radius:5px;background:#0007;box-shadow:inset 0 1px 0 #000a;overflow:hidden}
+.legion-raid-bar>i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(#ff8a6a,#d8402a);transition:width .3s ease-out}
+.legion-nodes li[data-raid]>b{min-width:18px;font:900 13px system-ui;color:#ffe9b8;font-variant-numeric:tabular-nums}
+.legion-nodes li[data-raid]>b small{margin-left:1px;font:800 9px system-ui;color:#e8d6a8}
+@media (prefers-reduced-motion:reduce){.legion-raid-bar>i{transition:none}}

@@ -95,3 +95,14 @@ export function populationFill(population: number, cap: number): number {
   if (!(cap > 0)) return 0;
   return Math.max(0, Math.min(1, population / cap));
 }
+
+export type RaidLeft = { left: number; total: number };
+/**
+ * ‘남은 적’ meter on the running wave's node (design loop 167 · 168): enemies still to beat (to spawn + alive)
+ * out of the whole wave. Null outside a running wave, so preparing and the end screens keep the plain node.
+ */
+export function raidLeft(s: LegionState): RaidLeft | null {
+  if (s.phase !== 'wave' || s.wave < 1 || s.wave > WAVE_COUNT) return null;
+  const total = WAVE_TOTALS[s.wave - 1];
+  return { left: Math.min(total, legionStatus(s).remaining), total };
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion, stepLegion } from './engine.ts';
 import { WAVE_COUNT, WAVE_TOTALS } from './data.ts';
-import { LEGION_TOWN_HP, cardBlock, laneForecast, legionStatus, populationFill, unitRow } from './status.ts';
+import { LEGION_TOWN_HP, cardBlock, laneForecast, legionStatus, populationFill, raidLeft, unitRow } from './status.ts';
 import type { LegionState } from './types.ts';
 
 const ready = () => actLegion(createLegion(), { type: 'deploy', kind: 'shield', point: { x: 1050, y: 450 } });
@@ -107,4 +107,21 @@ test('populationFill is clamped and safe for a zero cap', () => {
   assert.equal(populationFill(30, 24), 1);
   assert.equal(populationFill(-2, 24), 0);
   assert.equal(populationFill(3, 0), 0);
+});
+
+test('raid left: whole wave at the start, falls as enemies die, null outside a running wave (design loop 168)', () => {
+  assert.equal(raidLeft(createLegion()), null, 'preparing keeps the plain node');
+  let s = actLegion(ready(), { type: 'start' });
+  assert.deepEqual(raidLeft(s), { left: WAVE_TOTALS[0], total: WAVE_TOTALS[0] });
+  let low: number = WAVE_TOTALS[0];
+  for (let i = 0; i < 30 * 60 && s.phase === 'wave'; i++) {
+    s = stepLegion(s, 1 / 30);
+    const r = raidLeft(s);
+    if (s.phase !== 'wave') { assert.equal(r, null); break; }
+    assert.equal(r!.total, WAVE_TOTALS[0]);
+    assert.equal(r!.left, legionStatus(s).remaining);
+    assert.ok(r!.left <= low, 'never climbs back up within a wave');
+    low = r!.left;
+  }
+  assert.ok(low < WAVE_TOTALS[0], 'some enemies were beaten');
 });

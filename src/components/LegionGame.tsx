@@ -5,7 +5,7 @@ import { LANE_NAMES, legionResult, nextMove, raidFoe } from '../games/legion/res
 import type { NextMove } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
-import { cardBlock, legionStatus, unitRow } from '../games/legion/status';
+import { cardBlock, legionStatus, raidLeft, unitRow } from '../games/legion/status';
 import { bossForecast, clearedBanner, dangerPad, laneDuel, legionGate, reinforceSpot, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement } from '../games/legion/battleView';
 import type { GateInfo } from './gateView';
 import { DefenseSprite } from './DefenseBoard';
@@ -123,7 +123,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   const unit=state.units.find(u=>u.id===inspected);
   const selectedDef=UNIT_DEFS[selected];
   const status=legionStatus(state);
-  const nodes=legionWaveNodes(state),cleared=clearedBanner(state),bossCall=state.phase==='intermission'?bossForecast(state):null;
+  const nodes=legionWaveNodes(state),raid=raidLeft(state),cleared=clearedBanner(state),bossCall=state.phase==='intermission'?bossForecast(state):null;
   const hint=disabled?null:reinforceHint(state,selected,PADS,POPULATION_CAP);
   // design loop 120: with every pad on the busy lane taken, a free 증원 spot between its front and back pads
   const spot=disabled||hint?null:reinforceSpot(state,selected,PADS,POPULATION_CAP);
@@ -156,8 +156,8 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
       </header>
       <section className="legion-battlefield" aria-label="군단 배치와 자동 전투">
         <LegionBoard state={state} selected={selected} onPlace={place} pads={PADS} hintPad={hint?.pad??(state.phase==='prep'&&fixPad!==null?fixPad:duelNext?.pad??null)} hintLabel={hint?`${UNIT_DEFS[hint.kind].name} 증원!`:state.phase==='prep'&&fixPad!==null?`추천! ${UNIT_DEFS[selected].name}`:duelNext?`${duelNext.name} ${duelNext.first?'먼저':'다음'}! · ${PADS[duelNext.pad].row==='front'?'앞':'뒤'} 칸`:undefined} squads={squads} dangerPad={danger} spot={spot?{point:spot.point,label:`${PADS.filter(p=>p.row==='front').sort((a,b)=>a.point.y-b.point.y)[spot.lane]?.name??'위험 길'} 옆 빈자리에 ${UNIT_DEFS[spot.kind].name} 증원, ${UNIT_DEFS[spot.kind].cost} 골드`,onPick:()=>{if(!canAct())return;setSelected(spot.kind);setSuggest(false);setFixPad(null);dispatch({type:'deploy',kind:spot.kind,point:spot.point});}}:null} ghosts={ghosts} ghostArt={kind=><LegionPortrait kind={kind} index={UNIT_DEFS[kind].sprite}/>} padLabel={(pad,filled)=>`${pad.name}${filled?' (배치됨)':''}에 ${selectedDef.name} 배치`} onInspect={id=>{if(canAct()&&stateRef.current.phase!=='wave')setInspected(id);}} disabled={disabled} reducedMotion={reduced}/>
-        {terminal?null:<div className="legion-status legion-ribbon" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}${status.wave===status.waves?' (보스)':''}, ${status.preview?'적':'남은 적'} ${status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}, 격퇴 ${state.kills}`}>
-          <ol className="legion-nodes" aria-hidden="true">{nodes.map(n=><li key={n.n} data-mark={n.mark} data-boss={n.boss||undefined}>{n.mark==='done'?'✓':n.boss?<svg viewBox="0 0 24 24"><path d="M3 18 4 7l5 5 3-7 3 7 5-5 1 11z"/></svg>:n.n}</li>)}</ol>
+        {terminal?null:<div className="legion-status legion-ribbon" role="group" aria-label={`${status.preview?'다음 습격':'습격'} ${status.wave}/${status.waves}${status.wave===status.waves?' (보스)':''}, ${status.preview?'적':'남은 적'} ${raid?`${raid.left}/${raid.total}`:status.remaining}, 마을 체력 ${status.hp}/${status.maxHp}, 격퇴 ${state.kills}`}>
+          <ol className="legion-nodes" aria-hidden="true">{nodes.map(n=>{const face=n.mark==='done'?'✓':n.boss?<svg viewBox="0 0 24 24"><path d="M3 18 4 7l5 5 3-7 3 7 5-5 1 11z"/></svg>:n.n;return raid&&n.mark==='on'?<li key={n.n} data-mark="on" data-boss={n.boss||undefined} data-raid="true"><span>{face}</span><i className="legion-raid-bar"><i style={{width:`${raid.left/raid.total*100}%`}}/></i><b>{raid.left}<small>마리</small></b></li>:<li key={n.n} data-mark={n.mark} data-boss={n.boss||undefined}>{face}</li>;})}</ol>
           <span className="legion-status-hp" aria-hidden="true"><svg className="legion-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><i className="legion-hp-bar"><i style={{width:`${status.hp/status.maxHp*100}%`}} data-low={status.hp<=status.maxHp/4||undefined}/></i><b>{status.hp}</b></span>
           <span className="legion-kills" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3h7v7L10 21l-4-4z" fill="#e6e0cf"/><path d="M4 15l5 5M3 21l3-3" stroke="#d6a548" strokeWidth="2.6" strokeLinecap="round"/></svg><b>{state.kills}</b></span>
         </div>}
