@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRace, LAP_LENGTH, LANES, METERS_PER_UNIT, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, SLOW_COST } from './raceView.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, SLOW_COST, kartReady } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -134,4 +134,21 @@ test('slow loss (design loop 153 · 154): seconds the slow boxes cost and the li
   assert.equal(lossLine([{ me: true, time: 80 }, { me: false, time: 81 }], [r(false, 'slow')]), null, 'winner');
   assert.deepEqual(lossLine([{ me: false, time: 80 }, { me: true, time: 85 }], [r(false, 'slow')]), { text: '🐢 감속 1번 ≈ 1초', flips: false }, 'shown alone past the gap tag');
   assert.equal(lossLine([{ me: false, time: 80 }, { me: true, time: null }], [r(false, 'slow')]), null, 'unfinished');
+});
+
+test('kart ready: three how-to steps with the first box topic, laps and time chips, start place goal (design loop 170)', () => {
+  const s = createRace(7);
+  const r = kartReady(s, racePlace(s), 2210, false);
+  assert.equal(r.topic, s.gates[0].question.topic, 'the first box topic, not a made-up example');
+  assert.deepEqual(r.steps.map(x => x.title), ['문제 보고', '정답 차선!', '아이템 쓰기']);
+  assert.equal(r.steps[1].sub, '◀ ▶ 또는 1·2·3');
+  assert.deepEqual(r.items.map(x => x.name), ['부스터', '쉴드', '번개']);
+  assert.deepEqual(r.chips, ['3바퀴', '3:00']);
+  assert.equal(r.goal, `${racePlace(s)}위 출발 → 1위!`);
+  assert.equal(r.best, '넘으면 신기록');
+  const touch = kartReady(s, 1, 0, true);
+  assert.equal(touch.steps[1].sub, '◀ ▶ 버튼', 'touch screens point at the on-screen buttons');
+  assert.equal(touch.goal, '1위를 지켜!');
+  assert.equal(touch.best, null, 'no record yet: nothing to beat');
+  assert.equal(kartReady({ gates: [] }, 4, 0, false).topic, null);
 });

@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine } from '../games/race/raceView';
+import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, kartReady } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -28,6 +28,7 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
   const [pick, setPick] = useState<number | null>(null), [guess, setGuess] = useState<number | null>(null);
   const [tried, setTried] = useState(false), [boost, setBoost] = useState(false);
   const gate = activeGate(s), showChoices = choicesVisible(s);
+  const [touch] = useState(() => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   const nextGate = s.gates[s.gateIndex];
   const correct = s.reviews.filter(review => review.correct).length;
   const mistakes = s.reviews.filter(review => !review.correct);
@@ -75,7 +76,14 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       </div>
       <p className="race-help">← → 조향 · 1–3 정답 차선 · Shift 드리프트 · Space 아이템</p>
       <div className="race-progress" role="progressbar" aria-label="레이스 진행도" aria-valuenow={Math.round(s.distance / RACE_LENGTH * 100)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${s.distance / RACE_LENGTH * 100}%` }}/></div>
-      {s.phase === 'ready' ? <div className="race-ready-overlay"><button className="race-ready-back" onClick={onExit} aria-label="게임 목록으로"><Icon name="back"/></button><div className="race-ready-panel"><Art kind="race"/><div className="race-ready-body"><h2>과학으로 추월해!</h2><ul className="race-tiles"><li aria-label="3바퀴 레이스"><span className="race-tile-icon race-tile-flag"/><b>3</b><small>바퀴</small></li><li aria-label="컴퓨터 카트 3대와 대결"><span className="race-tile-icon race-tile-faces"><i/><i/><i/></span><b>3</b><small>라이벌</small></li><li aria-label="문제를 읽고 1, 2, 3 정답 차선의 상자를 통과"><span className="race-tile-icon race-tile-box">?</span><b>1·2·3</b><small>정답 차선</small></li><li aria-label="제한 시간 3분"><span className="race-tile-icon race-tile-clock"/><b>3:00</b><small>제한 시간</small></li></ul><div className="race-gems" aria-label="정답 상자를 통과하면 부스터, 쉴드, 번개 중 하나"><span>맞히면</span>{(['boost', 'shield', 'lightning'] as Item[]).map(item => <span key={item} className="race-gem" data-item={item} title={ITEM_INFO[item].short}><ItemIcon item={item}/></span>)}</div><div className="race-ready-foot">{best > 0 ? <span className="race-best" aria-label={`최고 기록 ${best.toLocaleString()}점`}><i aria-hidden="true">🏆</i>{best.toLocaleString()}</span> : null}{game.assetError ? <><p className="race-load-error">트랙 그림을 불러오지 못했어요.</p><button className="primary-button race-go" onClick={game.retry}>다시 불러오기</button></> : <button className="primary-button race-go" onClick={game.start} disabled={!game.ready}><Icon name="play"/>{game.ready ? '출발!' : '준비 중…'}</button>}</div></div></div></div> : null}
+      {s.phase === 'ready' ? <div className="race-ready-overlay"><button className="race-ready-back" onClick={onExit} aria-label="게임 목록으로"><Icon name="back"/></button><div className="race-ready-panel"><Art kind="race"/><div className="race-ready-body"><h2>과학으로 추월해!</h2>{(() => { const r = kartReady(s, racePlace(s), best, touch); return <>
+        <ol className="race-steps" aria-label="하는 법">
+          <li aria-label={`1단계 ${r.steps[0].title}${r.topic ? `, 첫 문제는 ${r.topic}` : ''}`}><span className="race-step-q" aria-hidden="true"><i>?</i>{r.topic ?? '과학'}</span><b aria-hidden="true">{r.steps[0].title}</b><small aria-hidden="true">{r.steps[0].sub}</small></li>
+          <li aria-label={`2단계 ${r.steps[1].title} 정답이 있는 1, 2, 3 차선으로, ${r.steps[1].sub}`}><span className="race-step-road" aria-hidden="true"><i>1</i><i data-on="true">2</i><i>3</i></span><b aria-hidden="true">{r.steps[1].title}</b><small aria-hidden="true">{r.steps[1].sub}</small></li>
+          <li aria-label={`3단계 ${r.steps[2].title}, 맞히면 ${r.items.map(x => x.name).join(', ')} 중 하나`}><span className="race-step-items" aria-hidden="true">{r.items.map(x => <span key={x.item}><span className="race-gem" data-item={x.item}><ItemIcon item={x.item}/></span><small>{x.name}</small></span>)}</span><b aria-hidden="true">{r.steps[2].title}</b><small aria-hidden="true">{r.steps[2].sub}</small></li>
+        </ol>
+        <div className="race-ready-chips">{r.chips.map(c => <span key={c}>{c}</span>)}<span className="race-goal">{r.goal}</span></div>
+        </>; })()}<div className="race-ready-foot">{best > 0 ? <span className="race-best" aria-label={`최고 기록 ${best.toLocaleString()}점, 넘으면 신기록`}><i aria-hidden="true">🏆</i><span><small>넘으면 신기록</small>{best.toLocaleString()}</span></span> : null}{game.assetError ? <><p className="race-load-error">트랙 그림을 불러오지 못했어요.</p><button className="primary-button race-go" onClick={game.retry}>다시 불러오기</button></> : <button className="primary-button race-go" onClick={game.start} disabled={!game.ready}><Icon name="play"/>{game.ready ? '출발!' : '준비 중…'}</button>}</div></div></div></div> : null}
       {s.phase === 'countdown' ? <div className="race-countdown" role="status"><strong>{Math.max(1, Math.ceil(s.countdown))}</strong><p>자동으로 출발해요. 준비!</p></div> : null}
     </section>
     {s.phase === 'paused' && !blocked ? <PlaySheet title="레이스 일시 정지" ribbon="피트 스톱" go="출발!" onGo={game.resume}

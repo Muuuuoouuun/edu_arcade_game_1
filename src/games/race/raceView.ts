@@ -1,4 +1,4 @@
-import { SLOW_FACTOR, SLOW_SECONDS, LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
+import { ITEM_INFO, RACE_LIMIT, SLOW_FACTOR, SLOW_SECONDS, LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
 
 export type CourseDot = { id: string; name: string; at: number; me: boolean };
 
@@ -193,4 +193,27 @@ export function lossLine(podium: Pick<PodiumEntry, 'me' | 'time'>[], reviews: Pi
   if (!loss.count) return null;
   const flips = loss.seconds >= gap;
   return { text: flips ? `🐢 감속만 없었어도 ${k}위!` : `🐢 감속 ${loss.count}번 ≈ ${Math.max(1, Math.round(loss.seconds))}초`, flips };
+}
+
+export type ReadyStep = { title: string; sub: string };
+export type KartReady = { topic: string | null; steps: [ReadyStep, ReadyStep, ReadyStep]; items: { item: Item; name: string }[]; chips: string[]; goal: string; best: string | null };
+/**
+ * Science kart ready panel (design loop 169 · 170): how to play in three numbered steps — read the question,
+ * drive into the answer lane, use the item — with the first box's real topic, small lap/time chips, the
+ * start place as a goal and the record as something to beat. Touch screens get the on-screen buttons.
+ */
+export function kartReady(s: Pick<RaceState, 'gates'>, place: number, best: number, touch: boolean): KartReady {
+  const items = (['boost', 'shield', 'lightning'] as Item[]).map(item => ({ item, name: ITEM_INFO[item].short }));
+  return {
+    topic: s.gates[0]?.question.topic ?? null,
+    steps: [
+      { title: '문제 보고', sub: '화면 위 문제' },
+      { title: '정답 차선!', sub: touch ? '◀ ▶ 버튼' : '◀ ▶ 또는 1·2·3' },
+      { title: '아이템 쓰기', sub: '맞히면 하나씩' },
+    ],
+    items,
+    chips: [`${LAPS}바퀴`, raceClock(0, RACE_LIMIT).label],
+    goal: place > 1 ? `${place}위 출발 → 1위!` : '1위를 지켜!',
+    best: best > 0 ? '넘으면 신기록' : null,
+  };
 }
