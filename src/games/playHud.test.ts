@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore, pairDominoes } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore, pairDominoes, weakOp } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -274,4 +274,13 @@ test('짝 도미노: mixed-up pairs first with their count, the rest in found or
   assert.deepEqual(d[0], { en: 'apple', ko: '사과', miss: 3 });
   assert.deepEqual(pairDominoes(found, []).map(x => x.en), ['star', 'book', 'apple', 'chair']);
   assert.deepEqual(pairDominoes([], [1, 2]), []);
+});
+
+test('weak op: worst share right, ties by more misses then later; null with no miss (design loop 166)', () => {
+  const t = (prompt: string, ok: boolean) => ({ prompt, ok });
+  assert.deepEqual(weakOp([t('3 + 4', true), t('5 + 2', false), t('9 - 3', true), t('2 × 3', false), t('4 × 2', true), t('8 - 6', true)]), { sign: '×', name: '곱셈', right: 1, total: 2 });
+  assert.deepEqual(weakOp([t('3 + 4', false), t('5 + 2', true), t('9 - 3', false), t('7 - 1', true), t('2 + 2', false), t('1 + 1', true), t('6 - 2', false), t('5 - 3', true)])?.sign, '－', 'same share and misses: the one met later');
+  assert.deepEqual(weakOp([t('3 + 4', false), t('1 + 1', false), t('9 - 3', false)])?.sign, '＋', 'more misses wins a tie on share');
+  assert.equal(weakOp([t('3 + 4', true), t('2 × 3', true)]), null);
+  assert.equal(weakOp([]), null);
 });

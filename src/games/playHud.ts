@@ -147,6 +147,23 @@ export function mathOp(prompt: string): { sign: string; name: string } {
   if (ops.length === 0) return { sign: '＝', name: '계산' };
   return { sign: ops.map(o => MATH_OPS[o].sign).join(''), name: '혼합 계산' };
 }
+export type WeakOp = { sign: string; name: string; right: number; total: number };
+/**
+ * ‘약점’ chip on the 숫자 팡팡 result (design loop 165 · 166): the operation answered worst this round —
+ * lowest share right, then more misses, then the one met later. Null when nothing was missed.
+ */
+export function weakOp(trail: { ok: boolean; prompt: string }[]): WeakOp | null {
+  const by = new Map<string, WeakOp & { last: number }>();
+  trail.forEach((t, i) => {
+    const op = mathOp(t.prompt);
+    const e = by.get(op.sign) ?? { ...op, right: 0, total: 0, last: 0 };
+    e.total++; if (t.ok) e.right++; e.last = i;
+    by.set(op.sign, e);
+  });
+  const weak = [...by.values()].filter(e => e.right < e.total)
+    .sort((a, b) => a.right / a.total - b.right / b.total || (b.total - b.right) - (a.total - a.right) || b.last - a.last)[0];
+  return weak ? { sign: weak.sign, name: weak.name, right: weak.right, total: weak.total } : null;
+}
 export function mathChip(prompt: string, level: number): string {
   const op = mathOp(prompt);
   return `${op.sign} ${op.name} · 레벨 ${Math.max(1, Math.floor(level))}`;

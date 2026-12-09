@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { REVIEW_COMBO, missedWords, reviewPick, trailView } from '../games/answerTrail';
 import type { TrailItem } from '../games/answerTrail';
-import type { QuizTopicScore } from '../games/playHud';
+import { weakOp, type QuizTopicScore } from '../games/playHud';
 import { QUIZ_TOPICS, type QuizTopic } from '../games/quizData';
 
 /**
@@ -9,8 +9,9 @@ import { QUIZ_TOPICS, type QuizTopic } from '../games/quizData';
  * that open an aha card, and the first miss can be answered once more for a combo head start.
  */
 export function AnswerTrail({ trail, math, combo, topics, words, onReview }: { trail: TrailItem[]; math: boolean; combo: number; topics?: QuizTopicScore[] | null; words?: boolean; onReview: (ok: boolean) => void }) {
-  const view = trailView(trail, topics || words ? 10 : 20), pick = reviewPick(trail, view.hidden);
-  const missed = words ? missedWords(trail, pick) : null;
+  const view = trailView(trail, topics || words || math ? 10 : 20), pick = reviewPick(trail, view.hidden);
+  const missed = words || math ? missedWords(trail, pick) : null;
+  const weak = math && missed?.words.length ? weakOp(trail) : null;
   const [open, setOpen] = useState<number | null>(null);
   const [tried, setTried] = useState<{ ok: boolean; choice: string } | null>(null);
   const item = open !== null ? trail[open] : null;
@@ -27,7 +28,13 @@ export function AnswerTrail({ trail, math, combo, topics, words, onReview }: { t
         : <button key={c.n} className={`at-c x${c.gap ? ' gap' : ''}${open === c.n - 1 ? ' on' : ''}`} aria-expanded={open === c.n - 1} aria-label={`${c.n}번째 문제, 틀림, ${c.n - 1 === pick && !tried ? '다시 풀기' : '정답 보기'}`} onClick={() => setOpen(open === c.n - 1 ? null : c.n - 1)}>✕</button>)}
     </div>
     {topics ? <div className="at-topics" role="list" aria-label="주제별 성적">{topics.map(t => <span key={t.topic} role="listitem" className="at-topic" data-topic={t.topic} data-weak={t.weak || undefined} aria-label={`${QUIZ_TOPICS[t.topic as QuizTopic]?.label ?? t.glyph} ${t.total}문제 중 ${t.right}개${t.weak ? ', 약점' : ''}`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><i aria-hidden="true"><i style={{ width: `${Math.round(t.right / t.total * 100)}%` }}/></i></span>)}</div> : null}
-    {missed && missed.words.length ? <div className="at-words" role="group" aria-label="놓친 단어"><em aria-hidden="true">놓친 단어</em>
+    {math && missed && missed.words.length ? <div className="at-words at-eqs" role="group" aria-label="틀린 식">
+      {weak ? <span className="at-weak" data-op={weak.sign} aria-label={`약점 ${weak.name}, ${weak.total}문제 중 ${weak.right}개 맞힘`}><b aria-hidden="true">{weak.sign}</b><span aria-hidden="true">{weak.right}/{weak.total}</span><i aria-hidden="true">약점</i></span> : <em aria-hidden="true">틀린 식</em>}
+      {missed.words.map(w => { const re = w.review && !tried; return <button key={w.index} className={`at-w at-eq${re ? ' re' : ''}${open === w.index ? ' on' : ''}`} aria-expanded={open === w.index} aria-label={re ? `틀린 식 ${w.prompt}, 다시 풀면 콤보 ${REVIEW_COMBO}` : `틀린 식 ${w.prompt} = ${w.answer}, 내 답 ${w.selected}`} onClick={() => setOpen(open === w.index ? null : w.index)}>
+        <small>{w.prompt} =</small><b>{re ? '?' : w.answer}</b>{re ? <i aria-hidden="true">다시! 🔥{REVIEW_COMBO}</i> : w.selected ? <s aria-hidden="true">{w.selected}</s> : null}</button>; })}
+      {missed.more ? <span className="at-wmore" aria-label={`틀린 식 ${missed.more}개 더, 오답에서 보기`}>+{missed.more}</span> : null}
+    </div> : null}
+    {!math && missed && missed.words.length ? <div className="at-words" role="group" aria-label="놓친 단어"><em aria-hidden="true">놓친 단어</em>
       {missed.words.map(w => { const re = w.review && !tried; return <button key={w.index} className={`at-w${re ? ' re' : ''}${open === w.index ? ' on' : ''}`} aria-expanded={open === w.index} aria-label={`놓친 단어 ${w.prompt} ${w.answer}${re ? `, 다시 풀면 콤보 ${REVIEW_COMBO}` : ', 정답 보기'}`} onClick={() => setOpen(open === w.index ? null : w.index)}>
         <small>{w.prompt}</small><b>{w.answer}</b>{re ? <i aria-hidden="true">다시! 🔥{REVIEW_COMBO}</i> : null}</button>; })}
       {missed.more ? <span className="at-wmore" aria-label={`놓친 단어 ${missed.more}개 더, 오답에서 보기`}>+{missed.more}</span> : null}

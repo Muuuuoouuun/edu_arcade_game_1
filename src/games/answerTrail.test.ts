@@ -43,4 +43,6 @@ test('missed words: review word first, then newest misses, each word once (desig
   assert.equal(none.words.some(x => x.review), false);
   assert.equal(none.more, 0);
   assert.deepEqual(missedWords([w(true, '책', 'book')], -1), { words: [], more: 0 });
+  const eq = missedWords([{ ok: false, prompt: '7 + 4', answer: '11', selected: '12' }, { ok: true, prompt: '2 × 3', answer: '6', selected: '6' }, { ok: false, prompt: '9 - 5', answer: '4', selected: '3' }], 0);
+  assert.deepEqual(eq.words.map(x => [x.prompt, x.answer, x.selected, x.review]), [['7 + 4', '11', '12', true], ['9 - 5', '4', '3', false]], 'equations keep my answer for the red tag');
 });
