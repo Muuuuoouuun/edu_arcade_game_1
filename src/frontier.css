@@ -587,3 +587,13 @@
 .fr-cause img{width:24px;height:22px;object-fit:contain}
 @media(max-height:420px){.fr-chain li>span{min-width:76px;height:60px;padding:3px 8px}.fr-chain b{font-size:19px}.fr-chain img{height:20px}}
 @media(prefers-reduced-motion:reduce){.fr-chain li{animation:none}}
+
+/* Design loop 160 · 다음 목표: when nothing is affordable, one pad is the goal and the rest step back */
+.frontier .frontier-pads button[data-dim]{opacity:.72;scale:.86}
+.frontier .frontier-pads button[data-dim] .frontier-ring-need{display:none}
+.frontier .frontier-pads button[data-goal]{filter:drop-shadow(0 0 10px #ffd23f)}
+.frontier .frontier-pads button[data-goal] .frontier-ring-need{scale:1.2;background:linear-gradient(#ffe48a,#f0b72c);color:#4a2600;box-shadow:0 2px 0 #9a6a00}
+.frontier-goal-verb{font:inherit}
+.frontier-goal-flag{position:absolute;left:50%;top:-30px;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#2c4a4a;border:2px solid #d6a548;color:#ffe9b8;font:900 11px/14px system-ui;font-style:normal;white-space:nowrap;z-index:3;pointer-events:none}
+.frontier-gold-goal{margin-left:3px;font:800 12px system-ui;color:#ffe48aa6}
+@media(max-height:400px){.frontier-goal-flag{top:-26px;font-size:10px}}

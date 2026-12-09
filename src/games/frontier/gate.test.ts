@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, PADS, TOWER_COST } from './engine.ts';
-import { padInfo, padSaving, padVisible, tapPad } from './gate.ts';
+import { nextGoal, padInfo, padSaving, padVisible, tapPad } from './gate.ts';
 
 test('two taps build: the first only selects, the second spends exactly what the engine charges', () => {
   let s = createFrontier('defense');
@@ -59,4 +59,25 @@ test('저금 고리: the ring fills with gold toward the next build or upgrade, 
   for (let i = 0; i < TOWER_COST.maxLevel; i++) max = actFrontier(max, { type: 'build', pad: 2 });
   assert.equal(padSaving(max, 2), null, 'nothing left to buy');
   assert.equal(padSaving({ ...createFrontier('command'), gold: 40 }, 0), null, 'only 성문 방어');
+});
+
+test('다음 목표: one pad to save for when nothing is affordable (design loop 160)', () => {
+  const s = createFrontier('defense');
+  s.phase = 'playing';
+  s.gold = TOWER_COST.build;
+  assert.equal(nextGoal(s), null, 'a build is affordable: no goal');
+  s.towers = [0, 1, 2].map(pad => ({ pad, level: 1 })) as typeof s.towers;
+  s.gold = 28;
+  const g = nextGoal(s)!;
+  assert.deepEqual([g.pad, g.need, g.cost, g.verb], [3, TOWER_COST.build - 28, TOWER_COST.build, '짓기'], 'the empty pad needs least');
+  assert.equal(nextGoal(s, 1)!.pad, 1, 'a preferred short pad wins');
+  assert.equal(nextGoal(s, 1)!.verb, '업');
+  assert.equal(nextGoal(s, 7)!.pad, 3, 'a hidden or unknown preference falls back');
+  s.towers = [0, 1, 2, 3].map(pad => ({ pad, level: 1 })) as typeof s.towers;
+  assert.equal(nextGoal(s)!.pad, 0, 'ties go to the lower pad');
+  s.phase = 'won';
+  assert.equal(nextGoal(s), null);
+  const c = createFrontier('command');
+  c.phase = 'playing'; c.gold = 0;
+  assert.equal(nextGoal(c), null, 'only 성문 방어');
 });

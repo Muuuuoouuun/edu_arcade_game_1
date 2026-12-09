@@ -59,3 +59,24 @@ export function padSaving(s: Pick<Frontier, 'mode' | 'hero' | 'towers' | 'gold'>
   const ready = info.short === 0;
   return { level: info.level, fill: Math.min(1, Math.max(0, s.gold) / info.cost), need: info.short, ready, tag: ready ? (info.level ? '업!' : '짓기!') : `${info.short} 더` };
 }
+
+export type PadGoal = { pad: number; need: number; cost: number; verb: '짓기' | '업' };
+
+/**
+ * 다음 목표 (design loop 159 · 160): in 성문 방어, when no pad can be bought right now, the one pad the gold is
+ * being saved for — `prefer` (the widest empty pad) when it is short, else the pad with the least gold
+ * missing (ties to the lower number). Null when something is already affordable, nothing is left to
+ * buy, or outside 성문 방어 play.
+ */
+export function nextGoal(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'towers' | 'gold'>, prefer: number | null = null): PadGoal | null {
+  if (s.mode !== 'defense' || s.phase !== 'playing') return null;
+  const short: PadGoal[] = [];
+  for (let pad = 0; pad < PADS.length; pad++) {
+    if (!padVisible(s.mode, pad)) continue;
+    const sv = padSaving(s, pad);
+    if (!sv) continue;
+    if (sv.ready) return null;
+    short.push({ pad, need: sv.need, cost: padInfo(s, pad).cost, verb: sv.level ? '업' : '짓기' });
+  }
+  return short.find(g => g.pad === prefer) ?? short.reduce<PadGoal | null>((a, g) => (!a || g.need < a.need ? g : a), null);
+}
