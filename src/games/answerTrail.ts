@@ -28,6 +28,27 @@ export function reviewPick(trail: Pick<TrailItem, 'ok'>[], from = 0): number {
   return trail.findIndex((t, i) => i >= from && !t.ok);
 }
 
+export type MissedWord = { index: number; prompt: string; answer: string; review: boolean };
+
+/**
+ * ‘놓친 단어’ chips on the 워드 캐치 result (design loop 157 · 158): the word offered for review first, then
+ * the other misses newest first. A word missed twice shows once (at its review or latest miss);
+ * `more` counts the distinct missed words left out.
+ */
+export function missedWords(trail: Pick<TrailItem, 'ok' | 'prompt' | 'answer'>[], pick = -1, n = 3): { words: MissedWord[]; more: number } {
+  const order = trail.map((t, index) => ({ t, index })).filter(({ t }) => !t.ok)
+    .sort((a, b) => (a.index === pick ? -1 : b.index === pick ? 1 : b.index - a.index));
+  const seen = new Set<string>();
+  const all: MissedWord[] = [];
+  for (const { t, index } of order) {
+    const key = `${t.prompt}\u0000${t.answer}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    all.push({ index, prompt: t.prompt, answer: t.answer, review: index === pick });
+  }
+  return { words: all.slice(0, n), more: Math.max(0, all.length - n) };
+}
+
 /** Combo the next round starts from after a review answered right. FEVER comes at 5. */
 export const REVIEW_COMBO = 3;
 export function startCombo(boost: boolean): number {

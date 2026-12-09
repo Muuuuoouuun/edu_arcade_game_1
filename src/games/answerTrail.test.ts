@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { REVIEW_COMBO, reviewPick, startCombo, trailView } from './answerTrail.ts';
+import { REVIEW_COMBO, missedWords, reviewPick, startCombo, trailView } from './answerTrail.ts';
 
 test('answer trail: cells in order with gaps every five, folded head, first miss for review', () => {
   const trail = Array.from({ length: 21 }, (_, i) => ({ ok: i % 4 !== 3 }));
@@ -30,4 +30,17 @@ test('review pick skips misses folded out of view (design loop 150)', () => {
   const trail = [{ ok: false }, { ok: true }, { ok: false }, { ok: true }];
   assert.equal(reviewPick(trail, 1), 2);
   assert.equal(reviewPick(trail, 3), -1);
+});
+
+test('missed words: review word first, then newest misses, each word once (design loop 158)', () => {
+  const w = (ok: boolean, prompt: string, answer: string) => ({ ok, prompt, answer });
+  const trail = [w(false, '별', 'star'), w(true, '책', 'book'), w(false, '숲', 'forest'), w(false, '별', 'star'), w(false, '섬', 'island'), w(true, '꿈', 'dream'), w(false, '춤추다', 'dance')];
+  const r = missedWords(trail, 2);
+  assert.deepEqual(r.words.map(x => [x.index, x.answer, x.review]), [[2, 'forest', true], [6, 'dance', false], [4, 'island', false]]);
+  assert.equal(r.more, 1, 'star (missed twice) is one word left out');
+  const none = missedWords(trail, -1, 5);
+  assert.deepEqual(none.words.map(x => x.index), [6, 4, 3, 2]);
+  assert.equal(none.words.some(x => x.review), false);
+  assert.equal(none.more, 0);
+  assert.deepEqual(missedWords([w(true, '책', 'book')], -1), { words: [], more: 0 });
 });
