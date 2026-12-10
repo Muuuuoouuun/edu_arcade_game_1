@@ -35,7 +35,7 @@ test('with everything cleared the least-cleared mode is offered',()=>{
  let p={};
  for(const [m,n] of [['defense',2],['command',1],['solo',3]] as const)for(let i=0;i<n;i++)p=recordFrontier(p,'forest',m,'clear');
  assert.deepEqual(lobbyCards(p,'forest').map(c=>c.next),[false,true,false]);
- assert.deepEqual(p,{forest:{defense:{plays:2,clears:2},command:{plays:1,clears:1},solo:{plays:3,clears:3}}});
+ assert.deepEqual(p,{forest:{defense:{plays:2,clears:2,stars:1},command:{plays:1,clears:1,stars:1},solo:{plays:3,clears:3,stars:1}}},'a clear without a grade keeps one star');
 });
 
 test('objective chips come from the engine',()=>{
@@ -51,9 +51,9 @@ test('objective chips carry a short name for the card',()=>{
 });
 
 test('lobby tally and map dots count cleared map × mode pairs only',()=>{
- assert.deepEqual(frontierTally({}),{cleared:0,total:6});
+ assert.deepEqual(frontierTally({}),{cleared:0,total:6,stars:0,maxStars:18});
  const p={forest:{defense:{plays:2,clears:1},command:{plays:3,clears:0}},frost:{defense:{plays:1,clears:2},solo:{plays:1,clears:0}}};
- assert.deepEqual(frontierTally(p),{cleared:2,total:6});
+ assert.deepEqual(frontierTally(p),{cleared:2,total:6,stars:2,maxStars:18});
  assert.deepEqual(modeMapClears(p,'defense'),[{theme:'forest',cleared:true},{theme:'frost',cleared:true}]);
  assert.deepEqual(modeMapClears(p,'command').map(x=>x.cleared),[false,false]);
  assert.deepEqual(mapModeClears(p,'forest'),[true,false,false]);
@@ -83,10 +83,30 @@ test('map tab: clears per mode on that map, n/3 label, NEW until a mode was play
 
 test('card star: this map\'s star for the mode, earned only by a clear on this map',()=>{
  const p={forest:{defense:{plays:3,clears:2},command:{plays:2,clears:0}}};
- assert.deepEqual(cardStar(p,'forest','defense'),{earned:true,text:'받았어요',label:'이 지도 별 받음'});
- assert.deepEqual(cardStar(p,'frost','defense'),{earned:false,text:'돌파하면 ★ +1',label:'돌파하면 별 1개'},'a clear on another map does not count here');
+ assert.deepEqual(cardStar(p,'forest','defense'),{earned:true,stars:1,text:'★ 1/3',label:'이 지도 별 1개, 다음 별은 성문 90+ 지키기',next:'성문 90+ 지키기'});
+ assert.deepEqual(cardStar(p,'frost','defense'),{earned:false,stars:0,text:'돌파하면 ★',label:'돌파하면 별',next:null},'a clear on another map does not count here');
  assert.equal(cardStar(p,'forest','command').earned,false,'played, not cleared');
  assert.equal(cardStar({},'forest','solo').earned,false);
  const stars=(['forest','frost'] as const).flatMap(th=>(['defense','command','solo'] as const).map(m=>cardStar(p,th,m).earned)).filter(Boolean).length;
- assert.equal(stars,frontierTally(p).cleared,'card stars add up to the header tally');
+ assert.equal(stars,frontierTally(p).cleared,'cleared cards add up to the header tally');
+});
+
+test('best stars per map × mode: kept from the win, never lowered, read back, added up in the header (design loop 180)', () => {
+ let p=recordFrontier({},'forest','defense','clear',2);
+ assert.equal(p.forest!.defense!.stars,2);
+ p=recordFrontier(p,'forest','defense','clear',1);
+ assert.equal(p.forest!.defense!.stars,2,'a weaker win keeps the best');
+ assert.equal(p.forest!.defense!.clears,2);
+ p=recordFrontier(p,'forest','solo','clear',3);
+ p=recordFrontier(p,'frost','command','play');
+ assert.deepEqual(frontierTally(p),{cleared:2,total:6,stars:5,maxStars:18});
+ assert.deepEqual(parseProgress(JSON.stringify(p)),p,'stars survive storage');
+ assert.equal(parseProgress(JSON.stringify({forest:{defense:{plays:1,clears:1}}})).forest!.defense!.stars,undefined);
+ assert.equal(cardStar(parseProgress(JSON.stringify({forest:{defense:{plays:1,clears:1}}})),'forest','defense').stars,1,'an old clear counts as one star');
+ assert.equal(parseProgress(JSON.stringify({forest:{defense:{plays:1,clears:1,stars:9}}})).forest!.defense!.stars,3);
+ assert.equal(cardStar(p,'forest','defense').next,'성문 159+ 지키기','two stars: the 88% step next');
+ const solo=cardStar(p,'forest','solo');
+ assert.equal(solo.next,null);
+ assert.equal(solo.label,'이 지도 별 3개, 별 모두 모음');
+ assert.match(cardStar(recordFrontier({},'frost','solo','clear',1),'frost','solo').next!,/^체력 \d+\+ 남기기$/);
 });

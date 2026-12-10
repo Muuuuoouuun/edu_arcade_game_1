@@ -32,7 +32,7 @@ export function FrontierLobby({theme,progress,onTheme,onChoose}:{theme:FrontierT
   <div className="fl-bar">
    <a className="fl-sq" href="/" aria-label="아르카나로 돌아가기">{svg(<path className="fl-back" d="M15 5l-7 7 7 7"/>)}</a>
    <h1 className="fl-crest"><i aria-hidden="true">{EMBLEM.defense}</i>변경 전장</h1>
-   <p className="fl-tally" aria-label={`돌파 ${tally.cleared}/${tally.total}`}><b aria-hidden="true">★</b><span aria-hidden="true">{tally.cleared}/{tally.total}</span></p>
+   <p className="fl-tally" aria-label={`모은 별 ${tally.maxStars}개 중 ${tally.stars}개, 돌파 ${tally.cleared}/${tally.total}`}><b aria-hidden="true">★</b><span aria-hidden="true">{tally.stars}/{tally.maxStars}</span></p>
    <div className="fl-maps" role="group" aria-label="전장 지도">{(Object.keys(FRONTIER_THEMES) as FrontierTheme[]).map(id=>{const tab=mapTab(progress,id);return <button key={id} className="fl-map" aria-pressed={theme===id} aria-label={`${FRONTIER_THEMES[id].name}, ${tab.label}${tab.fresh?', 처음':''}`} onClick={()=>onTheme(id)}><img src={`/frontier/${id}-defense.jpg`} alt="" draggable={false}/><span className="fl-map-text" aria-hidden="true"><b>{FRONTIER_THEMES[id].name}</b><small><u className="fl-mdots">{tab.clears.map((on,i)=><i key={i} data-on={on||undefined}/>)}</u>{tab.label}</small></span>{tab.fresh?<em className="fl-map-new" aria-hidden="true">NEW</em>:null}</button>;})}</div>
   </div>
   <ul className="fl-cards">{cards.map(c=>{const m=MODES[c.mode],chips=modeObjectives(c.mode),star=cardStar(progress,theme,c.mode);return <li key={c.mode}>
@@ -42,7 +42,7 @@ export function FrontierLobby({theme,progress,onTheme,onChoose}:{theme:FrontierT
     <span className="fl-fx" aria-hidden="true"><i/><i/><i/><i/></span>
     <span className="fl-ctl" aria-hidden="true">{CONTROL[c.mode].icon}{CONTROL[c.mode].text}</span>
     {c.isNew?<span className="fl-new" aria-hidden="true">NEW</span>:null}
-    <span className="fl-star" data-earned={star.earned||undefined} data-new={c.isNew||undefined} aria-hidden="true"><i>{star.earned?'★':'☆'}</i>{star.text}</span>
+    <span className="fl-star" data-earned={star.earned||undefined} data-new={c.isNew||undefined} aria-hidden="true">{star.earned?<span className="fl-stars">{[0,1,2].map(k=><b key={k} data-on={k<star.stars||undefined}>★</b>)}</span>:<><i>☆</i>{star.text}</>}{star.next?<span className="fl-next">다음 ★ <b>{star.next}</b></span>:null}</span>
     {c.next&&first?<span className="fl-bubble" aria-hidden="true">처음이라면 여기부터!</span>:null}
     <span className="fl-body" aria-hidden="true">
      <span className="fl-id"><i className="fl-emb">{EMBLEM[c.mode]}</i><b>{m.name}</b>{c.next?null:<i className="fl-pl">{PLAY}</i>}</span>

@@ -18,7 +18,7 @@ import {NATIVE_BACK,NATIVE_BACKGROUND} from './lib/nativeEvents';
 import {startNativeRuntime} from './lib/nativeRuntime';
 import {FrontierBriefing,FrontierLobby} from './games/frontier/FrontierLobby';
 import {FRONTIER_PROGRESS_KEY,briefingView,lobbyCards,parseProgress,recordFrontier,type FrontierProgress} from './games/frontier/progress';
-import {clock,defeatMap,frontierResult} from './games/frontier/resultView';
+import {clock,defeatMap,frontierResult,frontierStars} from './games/frontier/resultView';
 const ORDER_ICON={rally:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h11l-3 4 3 4H6"/></svg>,gate:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"/></svg>,skill:<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M5.5 7.5a8 8 0 0 0 0 9M18.5 7.5a8 8 0 0 1 0 9"/></svg>};
 const readProgress=()=>{try{return parseProgress(localStorage.getItem(FRONTIER_PROGRESS_KEY));}catch{return {};}};
 void startNativeRuntime().catch(()=>{/* Browser controls remain available if a plugin fails. */});
@@ -27,7 +27,7 @@ function App(){
  const portraitRef=useRef(portrait);portraitRef.current=portrait;
  const [mode,setMode]=useState<Mode>('defense'),[menu,setMenu]=useState(true),[state,setState]=useState(()=>createFrontier('defense')),[notice,setNotice]=useState(''),[overview,setOverview]=useState(false),[generation,setGeneration]=useState(0),[armed,setArmed]=useState<number|null>(null),[missAt,setMissAt]=useState(-99);
  const [progress,setProgress]=useState<FrontierProgress>(readProgress),lastPhase=useRef(state.phase);
- useEffect(()=>{const was=lastPhase.current;lastPhase.current=state.phase;if(was===state.phase||menu)return;const event=was==='ready'&&state.phase==='playing'?'play':state.phase==='won'?'clear':null;if(!event)return;setProgress(p=>{const next=recordFrontier(p,theme,state.mode,event);try{localStorage.setItem(FRONTIER_PROGRESS_KEY,JSON.stringify(next));}catch{/* progress is a convenience */}return next;});},[state.phase,state.mode,theme,menu]);
+ useEffect(()=>{const was=lastPhase.current;lastPhase.current=state.phase;if(was===state.phase||menu)return;const event=was==='ready'&&state.phase==='playing'?'play':state.phase==='won'?'clear':null;if(!event)return;setProgress(p=>{const next=recordFrontier(p,theme,state.mode,event,event==='clear'?frontierStars(state):1);try{localStorage.setItem(FRONTIER_PROGRESS_KEY,JSON.stringify(next));}catch{/* progress is a convenience */}return next;});},[state.phase,state.mode,theme,menu]);
  const live=useRef<Frontier>(state),host=useRef<HTMLDivElement>(null),scene=useRef<FrontierScene|null>(null),viewZoom=useRef(1),axis=useRef({x:0,z:0}),keys=useRef(new Set<string>());
  const dispatch=(a:Command)=>{if(portraitRef.current)return;live.current=actFrontier(live.current,a);setState(live.current);};
  const choose=(next:Mode)=>{live.current=createFrontier(next);setState(live.current);setMode(next);setMenu(false);setOverview(false);viewZoom.current=1;setNotice('');axis.current={x:0,z:0};keys.current.clear();setGeneration(n=>n+1);};

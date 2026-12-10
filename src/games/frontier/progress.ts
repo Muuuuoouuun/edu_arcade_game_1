@@ -1,8 +1,10 @@
 import {SOLO_EXIT,createFrontier,type Mode} from './engine.ts';
 import type {FrontierTheme} from './themes';
+import {STAR_SHARES} from './resultView.ts';
 
 /** Per map × mode training record for the frontier lobby (clear stamp, NEW, which card to offer next). */
-export type FrontierEntry={plays:number;clears:number};
+/** `stars`: best win grade 1–3 (design loop 179 · 180); a clear stored before stars were kept reads as 1. */
+export type FrontierEntry={plays:number;clears:number;stars?:number};
 export type FrontierProgress=Partial<Record<FrontierTheme,Partial<Record<Mode,FrontierEntry>>>>;
 export const FRONTIER_PROGRESS_KEY='arcana.frontier.progress.v1';
 export const LOBBY_MODES:Mode[]=['defense','command','solo'];
@@ -17,14 +19,17 @@ export function parseProgress(raw:string|null):FrontierProgress{
  const out:FrontierProgress={};
  for(const theme of THEMES){const t=(data as Record<string,unknown>)[theme];if(!t||typeof t!=='object')continue;
   for(const mode of LOBBY_MODES){const e=(t as Record<string,unknown>)[mode] as Record<string,unknown>|undefined;if(!e||typeof e!=='object')continue;
-   const plays=count(e.plays),clears=count(e.clears);if(plays||clears)(out[theme]??={})[mode]={plays:Math.max(plays,clears),clears};}}
+   const plays=count(e.plays),clears=count(e.clears),stars=Math.min(3,count(e.stars));if(plays||clears)(out[theme]??={})[mode]=clears&&stars?{plays:Math.max(plays,clears),clears,stars}:{plays:Math.max(plays,clears),clears};}}
  return out;
 }
 
-/** A round started (`play`) or won (`clear`) on this map and mode. Returns a new object. */
-export function recordFrontier(p:FrontierProgress,theme:FrontierTheme,mode:Mode,event:'play'|'clear'):FrontierProgress{
+/** Best stars kept for a map × mode: 0 until cleared, at least 1 once cleared. */
+export function entryStars(e:FrontierEntry|undefined):number{return e&&e.clears>0?Math.max(1,Math.min(3,e.stars??1)):0;}
+
+/** A round started (`play`) or won (`clear`, with the win's 1–3 stars) on this map and mode. Returns a new object. */
+export function recordFrontier(p:FrontierProgress,theme:FrontierTheme,mode:Mode,event:'play'|'clear',stars=1):FrontierProgress{
  const prev=p[theme]?.[mode]??{plays:0,clears:0};
- const next=event==='play'?{...prev,plays:prev.plays+1}:{plays:Math.max(prev.plays,prev.clears+1),clears:prev.clears+1};
+ const next=event==='play'?{...prev,plays:prev.plays+1}:{plays:Math.max(prev.plays,prev.clears+1),clears:prev.clears+1,stars:Math.max(entryStars(prev),Math.max(1,Math.min(3,Math.floor(stars))))};
  return {...p,[theme]:{...p[theme],[mode]:next}};
 }
 
@@ -42,10 +47,11 @@ export function lobbyCards(p:FrontierProgress,theme:FrontierTheme):LobbyCard[]{
  return LOBBY_MODES.map(mode=>({mode,cleared:entry(mode).clears>0,isNew:!playedAnywhere(mode),next:mode===next}));
 }
 
-/** Lobby tally (design-loop 68): cleared map × mode pairs out of all of them, for the header ‘★ 돌파 n/6’. */
+/** Lobby tally (design-loop 68 · 180): cleared map × mode pairs, and best stars out of 3 per pair for the header ‘★ n/18’. */
 export function frontierTally(p:FrontierProgress){
- let cleared=0;for(const t of THEMES)for(const m of LOBBY_MODES)if((p[t]?.[m]?.clears??0)>0)cleared++;
- return {cleared,total:THEMES.length*LOBBY_MODES.length};
+ let cleared=0,stars=0;for(const t of THEMES)for(const m of LOBBY_MODES){const s=entryStars(p[t]?.[m]);if(s){cleared++;stars+=s;}}
+ const total=THEMES.length*LOBBY_MODES.length;
+ return {cleared,total,stars,maxStars:total*3};
 }
 /** Which maps a mode has been cleared on, in map order — the dots on a lobby card. */
 export function modeMapClears(p:FrontierProgress,mode:Mode){return THEMES.map(t=>({theme:t,cleared:(p[t]?.[mode]?.clears??0)>0}));}
@@ -82,9 +88,15 @@ export function briefingView(s:{mode:Mode;phase:'ready'|'playing'|'won'|'lost';p
  return {kind,title,action,blocked,message:blocked?notice:kind==='ready'?'':s.message,hint:kind==='ready'&&!blocked?HINT[s.mode]:'',objectives:kind==='ready'?modeObjectives(s.mode):[]};
 }
 
-export type CardStar={earned:boolean;text:string;label:string};
-/** Lobby card star (design loop 135 · 136): this map's star for this mode — the same ★ the header counts. */
+export type CardStar={earned:boolean;stars:number;text:string;label:string;next:string|null};
+/**
+ * Lobby card star (design loop 135 · 136 · 179 · 180): this map's best stars for this mode — the same ★ the header counts —
+ * and, short of three, what the next one asks for, in the result screen's words (성문 / 체력 kept, see starGoals).
+ */
 export function cardStar(p:FrontierProgress,theme:FrontierTheme,mode:Mode):CardStar{
- const earned=(p[theme]?.[mode]?.clears??0)>0;
- return earned?{earned,text:'받았어요',label:'이 지도 별 받음'}:{earned,text:'돌파하면 ★ +1',label:'돌파하면 별 1개'};
+ const stars=entryStars(p[theme]?.[mode]);
+ if(!stars)return {earned:false,stars,text:'돌파하면 ★',label:'돌파하면 별',next:null};
+ let next:string|null=null;
+ if(stars<3){const s=createFrontier(mode),solo=mode==='solo',need=Math.ceil((solo?Math.max(1,s.hero.maxHp):s.coreHp)*STAR_SHARES[stars-1]);next=solo?`체력 ${need}+ 남기기`:`성문 ${need}+ 지키기`;}
+ return {earned:true,stars,text:`★ ${stars}/3`,label:`이 지도 별 ${stars}개${next?`, 다음 별은 ${next}`:', 별 모두 모음'}`,next};
 }

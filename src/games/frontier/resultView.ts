@@ -20,7 +20,7 @@ export const clock=(t:number)=>{const s=Math.max(0,Math.floor(t));return `${Math
 const GATE_MAX=createFrontier('defense').coreHp;
 
 export type StarGoal={label:string;on:boolean;short:string|null};
-const STAR_SHARES=[.5,.88] as const;
+export const STAR_SHARES=[.5,.88] as const;
 /**
  * The star row on a win (design loop 171 · 172): ★ cleared, ★ half the gate (or hero) hp kept, ★ 88% kept —
  * the same cut-offs as frontierStars. The first star not earned carries how much hp was missing. Null on a loss.

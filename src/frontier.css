@@ -625,3 +625,13 @@
 @keyframes fr-star-pop{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
 @media (max-height:430px){.fr-stars svg{width:34px;height:34px}.fr-stars li:nth-child(2) svg{width:44px;height:44px}.fr-stars em{top:18px}}
 @media (prefers-reduced-motion:reduce){.fr-stars li[data-on] svg{animation:none}}
+
+/* Design loop 180: the card badge keeps the best 1–3 stars, with what the next star asks for (179 mockup). */
+.fl-star[data-earned]{padding:0 10px 0 8px;gap:6px}
+.fl-stars{display:flex;gap:1px;font-size:16px;letter-spacing:-1px}
+.fl-stars b{color:#a8742a66}
+.fl-stars b[data-on]{color:#d56a00;text-shadow:0 1px 0 #fff8}
+.fl-next{position:absolute;right:-2px;top:calc(100% + 5px);display:flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:11px;background:#1b2a2ee6;color:#ffe7a3;font:900 11px/1 Pretendard,system-ui,sans-serif;white-space:nowrap;border:1.5px solid #ffd36a88;box-shadow:none}
+.fl-next b{color:#fff}
+@media (orientation:portrait){.fl-next{right:auto;left:-2px;top:auto;bottom:calc(100% + 5px)}}
+@media (min-width:1000px) and (min-height:620px){.fl-next{height:26px;font-size:13px;padding:0 10px}}
