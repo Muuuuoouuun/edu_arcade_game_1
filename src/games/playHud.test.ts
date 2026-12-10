@@ -209,12 +209,14 @@ test('caught pairs: count and the last three caught words, misses left out, fres
   const trail = [t(true, '숲', 'forest'), t(true, '별', 'star'), t(false, '로켓', 'rocket'), t(true, '미래', 'future'), t(true, '밝은', 'bright')];
   const v = caughtPairs(trail)!;
   assert.equal(v.count, 4);
-  assert.deepEqual(v.recent.map(p => `${p.ko}=${p.en}`), ['별=star', '미래=future', '밝은=bright'], 'oldest first, the miss is skipped');
-  assert.deepEqual(v.recent.map(p => p.fresh), [false, false, true]);
+  assert.deepEqual(v.recent.map(p => `${p.ko}=${p.en}`), ['밝은=bright', '미래=future', '별=star'], 'newest first, the miss is skipped');
+  assert.deepEqual(v.recent.map(p => p.fresh), [true, false, false]);
   const after = caughtPairs([...trail, t(false, '의자', 'chair')])!;
   assert.equal(after.count, 4);
   assert.ok(after.recent.every(p => !p.fresh), 'after a miss nothing is fresh');
   assert.equal(caughtPairs(trail, 1)!.recent.length, 1);
+  assert.deepEqual(caughtPairs(trail, 2)!.recent.map(p => p.en), ['bright', 'future'], 'a two-pair strip (short landscape) keeps the newest two');
+  assert.equal(caughtPairs(trail, 2)!.recent[0].fresh, true);
 });
 
 test('mathLevelSteps follows the engine levels and previews only new operations', () => {

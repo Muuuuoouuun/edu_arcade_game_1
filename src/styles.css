@@ -1271,3 +1271,7 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .hub-goal em.hub-goal-medal.tr-gold{background:linear-gradient(#ffe27a,#f0b232);box-shadow:0 3px 0 #a26a00}
 .hub-goal em.hub-goal-medal.tr-diamond{background:linear-gradient(#bff1ff,#5cc8f0);box-shadow:0 3px 0 #1f7aa8;color:#0b4a66}
 .hub-goal-nums u{text-decoration:none;color:#ffe066}
+
+/* Design loop 182: newest caught pair first (gold); the older ones step back (181 mockup). */
+.game-word .word-pair:not([data-fresh]){opacity:.72}
+.game-word .word-pair:first-of-type:not([data-fresh]){opacity:1}

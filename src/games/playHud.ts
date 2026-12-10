@@ -310,8 +310,9 @@ export function caughtPairs(trail: { ok: boolean; prompt: string; answer: string
   const caught = trail.filter(t => t.ok);
   if (!caught.length) return null;
   const lastOk = trail[trail.length - 1]?.ok ?? false;
-  const recent = caught.slice(-Math.max(1, max));
-  return { count: caught.length, recent: recent.map((t, i) => ({ ko: t.prompt, en: t.answer, fresh: lastOk && i === recent.length - 1 })) };
+  // Newest first (design loop 181 · 182): the pair just caught sits beside the count, so a narrow strip drops the oldest, never it.
+  const recent = caught.slice(-Math.max(1, max)).reverse();
+  return { count: caught.length, recent: recent.map((t, i) => ({ ko: t.prompt, en: t.answer, fresh: lastOk && i === 0 })) };
 }
 
 /* Design loop 145 · 146: 짝 연결 줄 — the two cards of a pair just matched, joined by a gold rope with ‘en = ko’ at its middle. */
