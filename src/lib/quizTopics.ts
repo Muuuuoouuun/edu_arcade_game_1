@@ -51,3 +51,18 @@ export function rouletteSteps(target: number, n: number, laps = 2): { at: number
   const count = laps * n + target + 1;
   return Array.from({ length: count }, (_, i) => ({ at: i % n, wait: Math.round(40 + 120 * (i / Math.max(1, count - 1)) ** 2) }));
 }
+
+/** ‘★ 5/15’ on the topic picker (design loop 173 · 174): best stars summed over every mode, out of three per mode. */
+export function starCollection(stats: Record<QuizMode, TopicStat>): { got: number; max: number } {
+  return { got: QUIZ_MODES.reduce((n, m) => n + stats[m].stars, 0), max: QUIZ_MODES.length * 3 };
+}
+
+/**
+ * What the next star asks for, in the result stage's terms (resultStars: ⅓ · ⅔ · all right).
+ * Null for a topic never played (it shows its question count instead); ‘완성!’ once it has three stars.
+ */
+export function nextStarHint(stat: TopicStat): { text: string; done: boolean } | null {
+  if (!stat.plays) return null;
+  if (stat.stars >= 3) return { text: '★ 완성!', done: true };
+  return { text: stat.stars === 2 ? '다 맞히기' : stat.stars === 1 ? '3개 중 2개' : '3개 중 1개', done: false };
+}

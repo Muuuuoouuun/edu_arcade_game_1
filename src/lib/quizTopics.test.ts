@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { quizPick, quizTopicStats, rouletteSteps } from './quizTopics.ts';
+import { nextStarHint, quizPick, quizTopicStats, rouletteSteps, starCollection } from './quizTopics.ts';
 import type { RoundRecord } from './storage.ts';
 
 const q = (quizMode: RoundRecord['quizMode'], score: number, correct: number, total: number): RoundRecord => ({ game: 'quiz', quizMode, score, correct, total, combo: 1, date: '2026-12-01T09:00:00.000Z' });
@@ -30,4 +30,15 @@ test('quiz topic picker v2: per-topic stars, owl pick and roulette path', () => 
   const total = path.reduce((t, p) => t + p.wait, 0);
   assert.ok(total > 700 && total < 1500, `about a second (${total}ms)`);
   assert.deepEqual(rouletteSteps(5, 5), []);
+});
+
+test('star shelf and next-star hint on the topic picker (design loop 174)', () => {
+  const stats = quizTopicStats([q('mixed', 1450, 11, 14), q('flags', 1880, 14, 15), q('korean-history', 620, 5, 11), q('idioms', 900, 9, 9)]);
+  assert.deepEqual(starCollection(stats), { got: 2 + 2 + 1 + 3, max: 15 });
+  assert.deepEqual(starCollection(quizTopicStats([])), { got: 0, max: 15 });
+  assert.deepEqual(nextStarHint(stats.flags), { text: '다 맞히기', done: false });
+  assert.deepEqual(nextStarHint(stats['korean-history']), { text: '3개 중 2개', done: false });
+  assert.deepEqual(nextStarHint(stats.idioms), { text: '★ 완성!', done: true });
+  assert.equal(nextStarHint(stats['world-history']), null, 'never played: the card keeps its question count');
+  assert.deepEqual(nextStarHint({ plays: 1, best: 0, stars: 0 }), { text: '3개 중 1개', done: false });
 });

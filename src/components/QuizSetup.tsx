@@ -4,7 +4,7 @@ import type { QuizMode } from '../games/quizData';
 import { Art } from './Art';
 import { Icon } from './Icon';
 import { Trophy } from './HubBar';
-import { quizPick, quizTopicStats, rouletteSteps } from '../lib/quizTopics';
+import { nextStarHint, quizPick, quizTopicStats, rouletteSteps, starCollection } from '../lib/quizTopics';
 import type { RoundRecord } from '../lib/storage';
 
 /** Small picture for each topic token. Decorative: the token's name is the accessible label. */
@@ -28,7 +28,7 @@ export function QuizSetup({ initialMode, rounds, best, sound, onSound, onStart, 
   const timers = useRef<number[]>([]);
   const stop = () => { timers.current.forEach(t => clearTimeout(t)); timers.current = []; setLit(null); };
   useEffect(() => () => timers.current.forEach(t => clearTimeout(t)), []);
-  const stats = quizTopicStats(rounds), pick = quizPick(stats);
+  const stats = quizTopicStats(rounds), pick = quizPick(stats), shelf = starCollection(stats);
   const count = quizQuestionCount(mode);
   const choose = (m: QuizMode) => { stop(); setLanded(null); setMode(m); };
   const spin = () => {
@@ -44,7 +44,8 @@ export function QuizSetup({ initialMode, rounds, best, sound, onSound, onStart, 
     <header className="hub-bar qs-bar">
       <button className="hub-sq" onClick={onExit} aria-label="게임 목록으로"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="hub-back"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 className="hub-logo qs-title">상식 팡팡<small>60초 · 4지선다</small></h1>
-      {best > 0 ? <span className="hub-stars qs-best" role="img" aria-label={`최고 기록 ${best}점`}><Trophy size={18}/><b aria-hidden="true">{best.toLocaleString('ko-KR')}</b></span> : null}
+      {shelf.got > 0 ? <span className="hub-stars qs-shelf" role="img" aria-label={`모은 별 ${shelf.max}개 중 ${shelf.got}개`}><i aria-hidden="true">★</i><b aria-hidden="true">{shelf.got}<small>/{shelf.max}</small></b></span> : null}
+      {best > 0 ? <span className={`hub-stars qs-best${shelf.got > 0 ? ' qs-best-side' : ''}`} role="img" aria-label={`최고 기록 ${best}점`}><Trophy size={18}/><b aria-hidden="true">{best.toLocaleString('ko-KR')}</b></span> : null}
       <button className="hub-sq" onClick={onSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/></button>
     </header>
     <section className="qs-host" aria-label="안내">
@@ -59,11 +60,12 @@ export function QuizSetup({ initialMode, rounds, best, sound, onSound, onStart, 
     <div className="qs-topics" role="group" aria-label="퀴즈 주제 선택">
       {QUIZ_MODES.map((m, i) => {
         const st = stats[m], rec = pick?.mode === m && lit === null && !landed, n = quizQuestionCount(m);
-        const said = st.plays ? `별 ${st.stars}개, 최고 ${st.best}점` : '처음';
+        const hint = nextStarHint(st);
+        const said = st.plays ? `별 ${st.stars}개, 최고 ${st.best}점${hint ? hint.done ? ', 별 모두 모음' : `, 다음 별은 ${hint.text}` : ''}` : '처음';
         return <button key={m} className={`qs-tk qs-tk-${m}${rec ? ' qs-rec' : ''}${lit === i ? ' qs-lit' : ''}`} aria-pressed={mode === m} aria-label={`${quizModeLabel(m)}, ${n}문제, ${said}${rec ? ', 부엉이 추천' : ''}`} onClick={() => choose(m)}>
           <span className="qs-ic"><TopicArt mode={m}/></span>
           <span className="qs-nm">{quizModeLabel(m)}</span>
-          {st.plays ? <span className="qs-st" aria-hidden="true"><span className="qs-stars">{[0, 1, 2].map(k => <i key={k} className={k < st.stars ? 'on' : ''}>★</i>)}</span><span className="qs-hi">최고 {st.best.toLocaleString('ko-KR')}</span></span>
+          {st.plays ? <span className="qs-st" aria-hidden="true"><span className="qs-stars">{[0, 1, 2].map(k => <i key={k} className={k < st.stars ? 'on' : ''}>★</i>)}</span>{hint ? <span className={`qs-next${hint.done ? ' done' : ''}`}>{hint.done ? hint.text : <>다음 ★ <b>{hint.text}</b></>}</span> : null}</span>
             : <span className="qs-q" aria-hidden="true"><b>?</b>{n}문제</span>}
           {!st.plays ? <span className="qs-new" aria-hidden="true">처음!</span> : null}
           {rec ? <span className="qs-rec-tag" aria-hidden="true">부엉이 추천</span> : null}
