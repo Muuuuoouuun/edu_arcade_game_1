@@ -186,6 +186,8 @@ export type PausePlan = {
   kind: UnitKind | null;
   squads: number;
   coins: number;
+  /** Every pad of the row is taken, so the squads go to the map's '+' 증원 spot on this lane (design loop 191 · 192). */
+  spot: { lane: number; name: string } | null;
 };
 
 const LANE_NAMES = ['위쪽 길', '가운데 길', '아래쪽 길'];
@@ -207,7 +209,14 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
     const empty = pads.filter(p => p.row === row && !padFilled(s.units, p.point)).length;
     squads = Math.max(0, Math.min(Math.floor(s.coins / d.cost), Math.floor(Math.max(0, cap - s.units.length) / d.count), empty));
   }
-  return { lane, boss: raidBoss(s), kind: squads > 0 ? kind : null, squads, coins: s.coins };
+  // design loop 191 · 192: with the pads full the raid still takes squads off the pads — the same '+' spot the map shows
+  const free = squads > 0 ? null : reinforceSpot(s, selected, pads, cap);
+  if (free) {
+    const d = UNIT_DEFS[free.kind];
+    const more = Math.min(Math.floor(s.coins / d.cost), Math.floor(Math.max(0, cap - s.units.length) / d.count));
+    return { lane, boss: raidBoss(s), kind: free.kind, squads: more, coins: s.coins, spot: { lane: free.lane, name: LANE_NAMES[free.lane] ?? `${free.lane + 1}번 길` } };
+  }
+  return { lane, boss: raidBoss(s), kind: squads > 0 ? kind : null, squads, coins: s.coins, spot: null };
 }
 
 export type DuelState = 'open' | 'thin' | 'safe';

@@ -387,3 +387,6 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-room{margin-left:5px;display:inline-flex;align-items:center;padding:1px 7px;border-radius:9px;background:#ffd877;color:#3a2408;font:900 10.5px/1.3 system-ui,sans-serif;font-style:normal;white-space:nowrap}
 .legion-game .legion-start .legion-start-stack{display:grid;justify-items:center;line-height:1.05}
 .legion-game .legion-start .legion-start-stack .legion-start-left{color:#7a4a10;font-size:11px;font-weight:800}
+/* Design loop 191 · 192: pads full — the pause sheet sends the squads to the map's '+' spot */
+.legion-sheet .ls-spot-to{color:#ff8a7a}
+.legion-sheet .ls-plus{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 2px;border-radius:50%;background:#ffe39a;color:#3a2408;font-size:13px;line-height:1;box-shadow:0 2px 0 #0005;vertical-align:-3px}

@@ -64,7 +64,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   },[publish]);
   const place=(point:Point)=>{setSuggest(false);setFixPad(null);dispatch({type:'deploy',kind:selected,point});};
   const resume=()=>{if(blockedRef.current||document.hidden)return;pauseRef.current=null;setPauseReason(null);setResetArmed(false);resetClock.current=true;};
-  const reinforceFromPause=(kind:UnitKind)=>{resume();setSelected(kind);setInspected(null);setMessage(`${UNIT_DEFS[kind].name}: 빛나는 빈 칸을 눌러 증원`);};
+  const reinforceFromPause=(kind:UnitKind,spot=false)=>{resume();setSelected(kind);setInspected(null);setMessage(spot?`${UNIT_DEFS[kind].name}: 지도의 ‘+’ 자리를 눌러 증원`:`${UNIT_DEFS[kind].name}: 빛나는 빈 칸을 눌러 증원`);};
   const closeHelp=()=>{helpRef.current=false;setHelp(false);resetClock.current=true;};
   /** From the pause screen: swap the pause for the picture help, which also keeps the battle stopped. */
   const helpFromPause=()=>{helpRef.current=true;setHelp(true);pauseRef.current=null;setPauseReason(null);setResetArmed(false);};
@@ -195,11 +195,11 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         return <><div className="ls-plan" role="group" aria-label="지금 작전">
           <div className="ls-plan-rows">
             {plan.boss?<p className="ls-plan-row ls-boss-row"><span className="ls-boss-chip"><i aria-hidden="true">👑</i>{plan.boss.name} 보스</span>{plan.boss.coming?<span>곧 나와요 · 뚫리면 <b>❤20 전부</b></span>:<span className="ls-boss-hp"><i aria-hidden="true"><i style={{width:`${Math.round(plan.boss.hp*100)}%`}}/></i>체력 {Math.round(plan.boss.hp*100)}% · 뚫리면 <b>❤20 전부</b></span>}</p>:null}
-            {plan.lane&&plan.lane.index!==plan.boss?.lane?<p className="ls-plan-row"><span className="ls-lane"><i aria-hidden="true">▲</i>{plan.lane.name} ×{plan.lane.count}</span><span>{plan.lane.hot?<><b>가장 위험!</b>{plan.kind?' 지도에 빨간 고리':''}</>:'적이 가장 많아요'}</span></p>:null}
-            <p className="ls-plan-row">{plan.kind&&d?<><span className="ls-tok" aria-hidden="true"><LegionPortrait kind={plan.kind} index={d.sprite}/></span><span>금화 <b>{plan.coins}G</b> → {plan.boss?<><b className="ls-boss-to">{plan.boss.name}</b>에 {d.name} <b>{plan.squads}부대</b>!</>:<>{d.name} <b>{plan.squads}부대</b> 더 세울 수 있어요</>}</span></>:<span>금화 <b>{plan.coins}G</b> · 다음 보급까지 버텨요</span>}</p>
+            {plan.lane&&plan.lane.index!==plan.boss?.lane?<p className="ls-plan-row"><span className="ls-lane"><i aria-hidden="true">▲</i>{plan.lane.name} ×{plan.lane.count}</span><span>{plan.lane.hot?<><b>가장 위험!</b>{plan.spot?.lane===plan.lane.index?<> 지도 <b className="ls-plus">+</b> 자리</>:plan.kind?' 지도에 빨간 고리':''}</>:'적이 가장 많아요'}</span></p>:null}
+            <p className="ls-plan-row">{plan.kind&&d?<><span className="ls-tok" aria-hidden="true"><LegionPortrait kind={plan.kind} index={d.sprite}/></span><span>금화 <b>{plan.coins}G</b> → {plan.boss?<><b className="ls-boss-to">{plan.boss.name}</b>에 {d.name} <b>{plan.squads}부대</b>!</>:plan.spot?<><b className="ls-spot-to">{plan.spot.name}</b> 빈자리에 {d.name} <b>{plan.squads}부대</b>!</>:<>{d.name} <b>{plan.squads}부대</b> 더 세울 수 있어요</>}</span></>:<span>금화 <b>{plan.coins}G</b> · 다음 보급까지 버텨요</span>}</p>
             {!plan.boss&&tip.startsWith('마지막')?<p className="ls-plan-row ls-plan-boss"><span>{tip}</span></p>:null}
           </div>
-          <div className="ls-plan-btns">{plan.kind&&d?<button className="ls-sq ls-add" onClick={()=>reinforceFromPause(plan.kind!)} aria-label={`${d.name} 증원하러 가기`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>증원하러</span></button>:null}{go}</div>
+          <div className="ls-plan-btns">{plan.kind&&d?<button className="ls-sq ls-add" onClick={()=>reinforceFromPause(plan.kind!,!!plan.spot)} aria-label={plan.spot?`${plan.spot.name} 빈자리에 ${d.name} 증원하러 가기`:`${d.name} 증원하러 가기`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>증원하러</span></button>:null}{go}</div>
         </div></>;})()}
       <nav className="ls-corner ls-left" aria-label="다른 행동">
         <button className="ls-sq" onClick={onExit} aria-label={exitLabel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>나가기</span></button>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, rosterTone, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -214,6 +214,13 @@ test('reinforceSpot: with the danger pad taken, a free spot between its front an
   assert.equal(reinforceSpot(raid(0, 80), 'shield', SIX, 24), null, 'no card can be bought');
   assert.equal(reinforceSpot(raid(0, 300), 'shield', SIX, 18), null, 'no army room');
   assert.equal(reinforceSpot(createLegion(), 'shield', SIX, 24), null, 'only during a raid');
+  // design loop 191 · 192: the pause sheet follows the same spot instead of '버텨요' when the pads are full
+  const plan = pausePlan(raid(0, 300), 'shield', SIX, 24)!;
+  assert.equal(plan.kind, 'shield');
+  assert.deepEqual(plan.spot, { lane: 0, name: '위쪽 길' });
+  assert.equal(plan.squads, Math.min(Math.floor(300 / UNIT_DEFS.shield.cost), Math.floor(6 / UNIT_DEFS.shield.count)), 'gold and army room, like the 증원 count');
+  assert.equal(pausePlan(raid(0, 80), 'shield', SIX, 24)!.kind, null, 'nothing to buy: hold on');
+  assert.equal(pausePlan(raid(0, 300), 'shield', SIX, 18)!.spot, null, 'no army room');
   const open = started();
   assert.equal(reinforceSpot({ ...open, coins: 300, spawned: 1e6, enemies: raid(1, 300).enemies }, 'shield', SIX, 24), null, 'the danger pad is still empty: the pad itself is the place');
 });
