@@ -337,12 +337,6 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 
 /* Design loop 139 · 140: boss breach — 👑 pin and callout on the boss lane, ‘뚫리면 ❤20 전부’ on the foe chip, a why-strip under the map (outside it, so no pin is covered). */
 .lr-pin[data-boss]{background:radial-gradient(#ff6a5a,#b8202c);border-color:#ffe08a;box-shadow:0 0 0 3px #ffd23f88,0 0 14px #ff3a2a;font-size:15px}
-.lr-foe-heart{margin-left:3px;padding:1px 7px;border-radius:9px;background:#fff0f0;color:#c8283a;font-style:normal;font-weight:900}
-.lr-why{grid-column:2;grid-row:3;justify-self:center;display:flex;align-items:center;gap:8px;margin:0;padding:5px 12px 5px 6px;border-radius:14px;background:linear-gradient(#3a1018,#250a10);border:2px solid #ff6a5a;color:#fff;font:800 13px/1.25 system-ui,sans-serif;box-shadow:0 4px 0 #12040a,0 8px 18px #0008;white-space:nowrap;animation:lr-stamp .3s 1.5s cubic-bezier(.2,1.6,.4,1) both}
-.lr-why i{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:radial-gradient(#ff8a6a,#b8202c);font-style:normal;font-size:15px;border:2px solid #ffe08a}
-.lr-why small{display:block;font-size:11px;color:#ffc9c0;font-weight:700}
-@media(max-height:540px){.lr-body:has(.lr-why) .lr-map{grid-row:1;height:116px}.lr-why{grid-row:2;padding:3px 10px 3px 4px;font-size:12px}.lr-why i{width:24px;height:24px;font-size:13px}.lr-why small{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.lr-why{animation:none}}
 
 /* Design loop 143 · 144: 보스 예고 — between raids 3 and 4, a lasting callout under the cleared banner; the board rings the boss lane's chip and its gauge reads 보스 위험!. */
 .legion-boss-call{position:absolute;z-index:5;left:50%;top:calc(22% + 92px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;padding:5px 14px 5px 6px;border-radius:16px;background:linear-gradient(#5a1420,#300a12);border:2px solid #ff6a5a;color:#fff;font:900 15px/1.15 system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 0 #12040a,0 0 0 3px #ffd23f55,0 10px 20px #0008;pointer-events:none;animation:legion-boss-call .35s 1.2s cubic-bezier(.2,1.6,.4,1) both}
@@ -373,3 +367,17 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 
 /* Design loop 176: the selected card's cost beside the gold while placing (175 mockup). */
 .legion-funds .legion-spend-pick{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;background:#c94a52;color:#fff;font-size:11px;font-weight:900;line-height:16px;vertical-align:middle}
+
+/* Design loop 184: one plan, last-raid cue, rule tab on the map */
+.lr-waves li.lr-goal span{background:radial-gradient(circle at 40% 35%,#5a4a24,#2a2210);border-color:#8a7440;font-size:14px;filter:saturate(.5)}
+.lr-waves li.lr-goal[data-won] span{background:radial-gradient(circle at 40% 35%,#fff1b0,#e0a02a 70%,#8a5a10);border-color:#fff3c4;filter:none;box-shadow:0 0 0 3px #f0bc4f55,0 0 14px #f0bc4f}
+.dialog.legion-result.tone-record .lr-waves li.lr-goal span,.dialog.legion-result:has(.lr-final) .lr-waves li.lr-goal span{background:radial-gradient(circle at 40% 35%,#fff1b0,#e0a02a 70%,#8a5a10);border-color:#fff3c4;filter:none;box-shadow:0 0 0 3px #f0bc4f55,0 0 14px #f0bc4f}
+.lr-waves li[data-mark=fell]+li.lr-goal:before{background:repeating-linear-gradient(90deg,#f0bc4f 0 4px,transparent 4px 7px)}
+.lr-foe{left:calc(50% + 118px)}
+@media(max-height:540px){.lr-foe{left:calc(50% + 100px)}}
+.lr-foe.lr-final{background:linear-gradient(#ffe39a,#f0bc4f);border-color:#fff3c4;color:#3a2408;font-size:13px;padding:3px 11px 3px 4px;box-shadow:0 3px 0 #6d4510,0 0 16px #f0bc4f88}
+.lr-foe.lr-final i{display:grid;place-items:center;width:20px;height:20px;background:#c8283a;color:#fff;font:900 11px/1 system-ui,sans-serif;font-style:normal}
+.lr-rule{position:absolute;right:8px;top:6px;z-index:3;display:flex;align-items:center;gap:8px;padding:3px 10px 3px 6px;border-radius:12px;background:#250a10e6;border:2px solid #ff6a5a;color:#fff;font:900 12px/1.2 system-ui,sans-serif;white-space:nowrap}
+.lr-rule i{font-style:normal;font-size:13px}.lr-rule s{text-decoration:none;opacity:.7}
+.dialog.legion-result .lr-btn-main span:has(small){display:grid;justify-items:center;line-height:1.05}
+.dialog.legion-result .lr-btn-main small{font:800 11px system-ui,sans-serif;color:#6a4310}

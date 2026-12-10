@@ -240,7 +240,7 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
   const flagAt=r.newRecord?Math.min(.9,prevBest/Math.max(1,state.kills)):1;
   const hot=r.hotLane===null?null:LANES[r.hotLane][1];
   const crestMark=r.tone==='won'?<path d="m21 36 8 8 15-17" className="lr-crest-mark"/>:r.tone==='record'?<path d="M32 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" className="lr-crest-star"/>:<path d="m22 24 20 22M42 24 22 46" className="lr-crest-mark"/>;
-  const retryBtn=(main:boolean)=><button key="retry" className={`lr-btn ${main?'lr-btn-main':'lr-btn-sub'}`} onClick={onRetrySame} aria-label={r.won?'같은 배치로 한 번 더':'같은 배치로 재도전'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 7"/><path d="M20 3v6h-6"/></svg><span>{r.won?'한 번 더':'재도전'}</span></button>;
+  const retryBtn=(main:boolean)=><button key="retry" className={`lr-btn ${main?'lr-btn-main':'lr-btn-sub'}`} onClick={onRetrySame} aria-label={r.won?'같은 배치로 한 번 더':`같은 배치로 재도전${main&&r.promise?`: ${r.promise}`:''}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 7"/><path d="M20 3v6h-6"/></svg><span>{r.won?'한 번 더':'재도전'}{main&&r.promise?<small>{r.promise}</small>:null}</span></button>;
   const resetBtn=(main:boolean)=><button key="reset" className={`lr-btn ${main?'lr-btn-main':'lr-btn-sub'}`} onClick={onReset} aria-label="다른 조합으로 새로 배치"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13v7M13 16.5h7"/></svg><span>새 편성</span></button>;
   const fixBtn=(m:NextMove)=><button key="fix" className="lr-btn lr-btn-main lr-btn-fix" onClick={()=>onFix(m)} aria-label={`이 편성 고치기: 같은 배치에 ${UNIT_DEFS[m.kind].name} 추천 칸 표시`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg><span>이 편성 고치기<small>추천 자리 표시</small></span></button>;
   const lead=r.primary==='reset'||!r.canRetrySame;
@@ -249,8 +249,8 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
     <header className="lr-banner">
       <div className="lr-crest" aria-hidden="true"><svg viewBox="0 0 64 72"><path d="M32 3 59 13v22c0 17-12 29-27 34C17 64 5 52 5 35V13z" className="lr-crest-shield"/><path d="M32 10 52 17v18c0 12-8 21-20 25-12-4-20-13-20-25V17z" className="lr-crest-inner"/>{crestMark}</svg></div>
       <div className="lr-ribbon"><h2>{r.title}</h2><p>{r.subtitle}</p></div>
-      {foe?<span className="lr-foe" aria-label={`무너진 습격: ${foe.text}${r.bossLane!==null&&foe.kind==='boss'?', 뚫리면 마을 체력 20 전부':''}`}><i aria-hidden="true"/>{foe.text}{r.bossLane!==null&&foe.kind==='boss'?<em className="lr-foe-heart" aria-hidden="true">뚫리면 ❤20 전부</em>:null}</span>:null}
-      <ol className="lr-waves" aria-label={r.won?'습격 4번 모두 방어':`습격 ${r.fellAt}번째에서 실패`}>{r.waves.map((w,i)=><li key={i} data-mark={w}><span>{w==='cleared'?'✓':w==='fell'?'✕':i+1}</span></li>)}</ol>
+      {r.toWin===1?<span className="lr-foe lr-final" aria-label="마지막 습격에서 졌어요. 승리까지 1습격"><i aria-hidden="true">1</i>승리까지 1습격!</span>:foe?<span className="lr-foe" aria-label={`무너진 습격: ${foe.text}`}><i aria-hidden="true"/>{foe.text}</span>:null}
+      <ol className="lr-waves" aria-label={r.won?'습격 4번 모두 방어':`습격 ${r.fellAt}번째에서 실패`}>{r.waves.map((w,i)=><li key={i} data-mark={w}><span>{w==='cleared'?'✓':w==='fell'?'✕':i+1}</span></li>)}<li className="lr-goal" data-won={r.won||undefined} aria-hidden="true"><span>🏆</span></li></ol>
     </header>
     <section className="lr-body">
       <div className="lr-score">
@@ -258,17 +258,17 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         <span className="lr-label">격퇴</span>
         <strong className="lr-kills">{kills}</strong>
         {r.newRecord&&prevBest>0?<span className="lr-stamp">{state.kills>=prevBest*1.5?`BEST ×${(state.kills/prevBest).toFixed(1)}`:'NEW RECORD'}</span>:null}
-        <div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/>{prevBest>0?<em className="lr-flag" style={{left:`${Math.round(flagAt*100)}%`}}>{r.newRecord?'이전':'최고'} {prevBest}</em>:null}</div><span>{r.newRecord?(prevBest>0?<>신기록 <b>+{r.overBest}</b></>:<b>첫 기록!</b>):<><b>{r.toBest}</b>마리 더!</>}</span></div>
+        <div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/>{prevBest>0?<em className="lr-flag" style={{left:`${Math.round(flagAt*100)}%`}}>{r.newRecord?'이전':'최고'} {prevBest}</em>:null}</div>{r.newRecord&&prevBest>0?<span className="lr-sr">신기록 +{r.overBest}</span>:<span>{r.newRecord?<b>첫 기록!</b>:<><b>{r.toBest}</b>마리 더!</>}</span>}</div>
       </div>
       <figure className="lr-map" aria-label={`뚫린 적, 진입로별: ${r.breaches.map((n,i)=>`${LANE_NAMES[i]} ${n}`).join(', ')}`}>
         <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">{LANE_PATHS.map((d,i)=><polyline key={i} points={d} className="lr-lane" data-hot={r.hotLane===i||undefined}/>)}</svg>
         {r.breaches.map((n,i)=>{const p=LANES[i][1];return <span key={i} className="lr-pin" data-hot={r.hotLane===i||undefined} data-boss={r.bossLane===i||undefined} data-zero={n===0&&r.bossLane!==i||undefined} style={{left:`${p.x/WORLD.width*100}%`,top:`${p.y/WORLD.height*100}%`}}>{r.bossLane===i?<span aria-hidden="true">👑</span>:n===0?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>:n}</span>;})}
+        {r.heartRule?<span className="lr-rule" aria-label={`보스 1마리는 마을 체력 20, 일반 몬스터는 1`}><i aria-hidden="true">👑</i><span aria-hidden="true">{r.heartRule[0]}</span><s aria-hidden="true">·</s><span aria-hidden="true">{r.heartRule[1]}</span></span>:null}
         <span className="lr-village" aria-hidden="true" style={{left:`${LANES[1][5].x/WORLD.width*100}%`,top:`${LANES[1][5].y/WORLD.height*100}%`}}/>
         {hot&&r.laneCall?<span className="lr-call" aria-hidden="true" style={{left:`${hot.x/WORLD.width*100}%`,top:`${hot.y/WORLD.height*100}%`}}>{r.laneCall}</span>:null}
         {move&&gp?<><span className="lr-ghost" aria-hidden="true" style={{left:`${gp.x/WORLD.width*100}%`,top:`${gp.y/WORLD.height*100}%`}}><LegionPortrait kind={move.kind} index={UNIT_DEFS[move.kind].sprite}/><b>+</b></span><span className="lr-next" aria-hidden="true" style={{left:`${gp.x/WORLD.width*100}%`,top:`${gp.y/WORLD.height*100}%`}}>다음엔 여기! {UNIT_DEFS[move.kind].name}</span></>:null}
         <figcaption>뚫린 적</figcaption>
       </figure>
-      {r.why?<p className="lr-why"><i aria-hidden="true">👑</i><span>{r.why[0]}<small>{r.why[1]}</small></span></p>:null}
       <div className="lr-squad" data-kind={r.hintKind}>
         <span className="lr-squad-t" aria-hidden="true">출전</span>
         {r.squad.map(u=><span key={u.kind} className="lr-tok" aria-hidden="true"><LegionPortrait kind={u.kind} index={UNIT_DEFS[u.kind].sprite}/><b>×{u.n}</b></span>)}

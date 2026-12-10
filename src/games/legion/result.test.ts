@@ -85,6 +85,8 @@ test('legionResult v2: record defeat, primary button, squad strip, lane callout 
   assert.equal(won.primary, 'retry');
   assert.equal(won.laneCall, '위 길을 막으면 ★3');
   assert.equal(won.say, '★3은 마을 18 이상');
+  assert.equal(won.toWin, null);
+  assert.equal(won.promise, null, 'a win promises no fix');
   const perfect = legionResult({ phase: 'won', wave: 4, kills: 300, breaches: [0, 0, 0], opening: mixed, hp: 20 }, 37);
   assert.equal(perfect.stars, 3);
   assert.equal(perfect.laneCall, null);
@@ -132,15 +134,20 @@ test('legionResult: a boss breach points at the boss lane and explains the ❤20
   assert.equal(r.laneCall, '보스가 위 길로!');
   assert.equal(r.say, '위 길 방패 2겹!');
   assert.match(r.hint, /❤20/);
-  assert.deepEqual(r.why, ['보스 1마리가 마을 ❤20을 한 번에!', '일반 몬스터는 ❤1 · 보스 길엔 방패 2겹']);
+  assert.deepEqual(r.heartRule, ['보스 ❤20', '일반 ❤1']);
+  assert.equal(r.toWin, 1, 'fell on the last raid');
+  assert.equal(r.promise, '위 길 방패 2겹!', 'the retry button carries the lane plan');
   const plain = legionResult({ phase: 'lost', wave: 3, kills: 90, breaches: [1, 3, 0], opening: mixed }, 37);
   assert.equal(plain.bossLane, null);
-  assert.equal(plain.why, null);
+  assert.equal(plain.heartRule, null);
+  assert.equal(plain.toWin, 2);
+  assert.equal(plain.promise, '가운데 길에 전열!');
   assert.equal(plain.laneCall, '가운데 길로 3마리!');
   const squad = legionResult({ phase: 'lost', wave: 4, kills: 200, breaches: [1, 0, 0], opening: { ...mixed, coins: 300 }, bossLane: 0 }, 37);
   assert.equal(squad.hintKind, 'squad', 'unspent gold still comes first');
   assert.equal(squad.laneCall, '보스가 위 길로!');
-  assert.ok(squad.why);
+  assert.ok(squad.heartRule);
+  assert.equal(squad.promise, null, 'a squad fix is not a lane plan');
 });
 
 test('engine records the boss lane on a boss breach', () => {
