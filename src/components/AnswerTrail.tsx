@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { REVIEW_COMBO, missedWords, reviewPick, trailView } from '../games/answerTrail';
 import type { TrailItem } from '../games/answerTrail';
-import { weakOp, type QuizTopicScore } from '../games/playHud';
+import { quizDrill, weakOp, type QuizTopicScore } from '../games/playHud';
 import { QUIZ_TOPICS, type QuizTopic } from '../games/quizData';
 
 /**
  * Result trail for 숫자 · 워드 · 상식 (design loop 101 · 102): every answer in order, misses are buttons
  * that open an aha card, and the first miss can be answered once more for a combo head start.
  */
-export function AnswerTrail({ trail, math, combo, topics, words, onReview }: { trail: TrailItem[]; math: boolean; combo: number; topics?: QuizTopicScore[] | null; words?: boolean; onReview: (ok: boolean) => void }) {
+export function AnswerTrail({ trail, math, combo, topics, words, onReview, onDrill }: { trail: TrailItem[]; math: boolean; combo: number; topics?: QuizTopicScore[] | null; words?: boolean; onReview: (ok: boolean) => void; onDrill?: (topic: QuizTopic) => void }) {
   const view = trailView(trail, topics || words || math ? 10 : 20), pick = reviewPick(trail, view.hidden);
   const missed = words || math ? missedWords(trail, pick) : null;
   const weak = math && missed?.words.length ? weakOp(trail) : null;
   const [open, setOpen] = useState<number | null>(null);
+  const pills = quizDrill(topics ?? null), drill = onDrill ? pills.drill : null;
+  const topicName = (t: QuizTopicScore) => QUIZ_TOPICS[t.topic as QuizTopic]?.label ?? t.glyph;
   const [tried, setTried] = useState<{ ok: boolean; choice: string } | null>(null);
   const item = open !== null ? trail[open] : null;
   const retry = open !== null && open === pick && !tried;
@@ -27,7 +29,10 @@ export function AnswerTrail({ trail, math, combo, topics, words, onReview }: { t
         ? <i key={c.n} className={`at-c ok${c.gap ? ' gap' : ''}`} aria-hidden="true">✓</i>
         : <button key={c.n} className={`at-c x${c.gap ? ' gap' : ''}${open === c.n - 1 ? ' on' : ''}`} aria-expanded={open === c.n - 1} aria-label={`${c.n}번째 문제, 틀림, ${c.n - 1 === pick && !tried ? '다시 풀기' : '정답 보기'}`} onClick={() => setOpen(open === c.n - 1 ? null : c.n - 1)}>✕</button>)}
     </div>
-    {topics ? <div className="at-topics" role="list" aria-label="주제별 성적">{topics.map(t => <span key={t.topic} role="listitem" className="at-topic" data-topic={t.topic} data-weak={t.weak || undefined} aria-label={`${QUIZ_TOPICS[t.topic as QuizTopic]?.label ?? t.glyph} ${t.total}문제 중 ${t.right}개${t.weak ? ', 약점' : ''}`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><i aria-hidden="true"><i style={{ width: `${Math.round(t.right / t.total * 100)}%` }}/></i></span>)}</div> : null}
+    {topics ? <div className="at-topics" role="list" aria-label="주제별 성적" data-drill={drill ? true : undefined}>{(drill ? pills.rows : topics).map(t => t === drill
+      // design loop 193 · 194: the weak pill starts a round of that topic only
+      ? <span key={t.topic} role="listitem"><button className="at-topic at-drill" data-topic={t.topic} data-weak onClick={() => onDrill!(t.topic as QuizTopic)} aria-label={`약점 ${topicName(t)}, ${t.total}문제 중 ${t.right}개. ${topicName(t)}만 다시 풀기`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><em aria-hidden="true"><span className="at-drill-long">{topicName(t)}만</span><span className="at-drill-short">연습</span> ▶</em></button></span>
+      : <span key={t.topic} role="listitem" className="at-topic" data-topic={t.topic} data-weak={t.weak || undefined} aria-label={`${topicName(t)} ${t.total}문제 중 ${t.right}개${t.weak ? ', 약점' : ''}`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><i aria-hidden="true"><i style={{ width: `${Math.round(t.right / t.total * 100)}%` }}/></i></span>)}</div> : null}
     {math && missed && missed.words.length ? <div className="at-words at-eqs" role="group" aria-label="틀린 식">
       {weak ? <span className="at-weak" data-op={weak.sign} aria-label={`약점 ${weak.name}, ${weak.total}문제 중 ${weak.right}개 맞힘`}><b aria-hidden="true">{weak.sign}</b><span aria-hidden="true">{weak.right}/{weak.total}</span><i aria-hidden="true">약점</i></span> : <em aria-hidden="true">틀린 식</em>}
       {missed.words.map(w => { const re = w.review && !tried; return <button key={w.index} className={`at-w at-eq${re ? ' re' : ''}${open === w.index ? ' on' : ''}`} aria-expanded={open === w.index} aria-label={re ? `틀린 식 ${w.prompt}, 다시 풀면 콤보 ${REVIEW_COMBO}` : `틀린 식 ${w.prompt} = ${w.answer}, 내 답 ${w.selected}`} onClick={() => setOpen(open === w.index ? null : w.index)}>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, pairDominoes, weakOp } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, weakOp } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -267,6 +267,20 @@ test('quiz topic score (주제별 성적): wheel order, right/asked, one weak to
   assert.equal(tie.some(x => x.weak), false, 'a tie marks nothing');
   const perfect = quizTopicScore([r('flags', true), r('flags', true), r('flags', true), r('idioms', true), r('idioms', true), r('idioms', true)])!;
   assert.equal(perfect.some(x => x.weak), false);
+});
+
+test('약점 연습 (design loop 194): the weak topic leads as the drill, a valid quiz mode; none without a weak topic', async () => {
+  const { isQuizMode } = await import('./quizData.ts');
+  const r = (topic: string, correct: boolean) => ({ question: { topic }, correct });
+  const rows = quizTopicScore([r('flags', true), r('flags', false), r('flags', false), r('idioms', true), r('idioms', true), r('idioms', false), r('korean-history', true)]);
+  const { drill, rows: order } = quizDrill(rows);
+  assert.equal(drill?.topic, 'flags');
+  assert.ok(isQuizMode(drill!.topic), 'starts a round of that topic');
+  assert.deepEqual(order.map(x => x.glyph), ['국', '한', '사']);
+  const tie = quizDrill(quizTopicScore([r('flags', false), r('flags', true), r('flags', true), r('idioms', true), r('idioms', false), r('idioms', true)]));
+  assert.equal(tie.drill, null);
+  assert.deepEqual(tie.rows.map(x => x.glyph), ['국', '사'], 'wheel order kept');
+  assert.deepEqual(quizDrill(null), { drill: null, rows: [] });
 });
 
 test('짝 도미노: mixed-up pairs first with their count, the rest in found order (design loop 162)', () => {

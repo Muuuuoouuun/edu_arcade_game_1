@@ -11,7 +11,7 @@ import { ResultStage } from './ResultStage';
 import { quizModeLabel } from '../games/quizData';
 import { AnswerTrail } from './AnswerTrail';
 import { REVIEW_COMBO } from '../games/answerTrail';
-import type { QuizMode } from '../games/quizData';
+import type { QuizMode, QuizTopic } from '../games/quizData';
 import { caughtPairs, pairDominoes, comboHint, pairRope, ROPE_MIN, memorySeen, seenCue, CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathLevelSteps, mathPicture, mathSlot, quizWheel, quizBeads, quizTopicScore, cardTilt, pairWords, stampCard, FEVER_COMBO } from '../games/playHud';
 import type { PairRope } from '../games/playHud';
 
@@ -19,7 +19,7 @@ const FIRE = <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 
 
 const SHORT_LAND = '(orientation: landscape) and (max-height: 500px)';
 
-export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onToggleSound, onExit, onFinish, onReplay, onChangeTopic }: { id: GameId; best: number; quizMode?: QuizMode; startCombo?: number; sound: boolean; onToggleSound: () => void; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: (boost?: boolean) => void; onChangeTopic: () => void }) {
+export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onToggleSound, onExit, onFinish, onReplay, onChangeTopic, onPlayTopic }: { id: GameId; best: number; quizMode?: QuizMode; startCombo?: number; sound: boolean; onToggleSound: () => void; onExit: () => void; onFinish: (record: RoundRecord) => void; onReplay: (boost?: boolean) => void; onChangeTopic: () => void; onPlayTopic?: (topic: QuizTopic) => void }) {
   const [seed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0]);
   const { state: s, question, quizQuestion, quizTopics, advance, cards, answer, flip, pause, resume, skip } = useRound(id, seed, quizMode, startCombo);
   // design loop 102: answering the first miss again on the result starts the next round with a combo
@@ -126,7 +126,7 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }, ...(id === 'quiz' ? [{ icon: TOPICS, label: '주제', aria: '다른 주제 고르기', onClick: onChangeTopic }] : [])]}
       right={[{ icon: <Icon name={sound ? 'sound' : 'muted'} size={22}/>, label: '소리', aria: sound ? '효과음 끄기' : '효과음 켜기', onClick: onToggleSound, pressed: sound }]}/> : null}
     {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={() => onReplay(boost)}
-      chips={id !== 'memory' && s.trail.length ? <AnswerTrail trail={s.trail} math={id === 'math'} combo={s.maxCombo} topics={id === 'quiz' && quizMode === 'mixed' ? quizTopicScore(s.reviews) : null} words={id === 'word'} onReview={setBoost}/> : undefined}
+      chips={id !== 'memory' && s.trail.length ? <AnswerTrail trail={s.trail} math={id === 'math'} combo={s.maxCombo} topics={id === 'quiz' && quizMode === 'mixed' ? quizTopicScore(s.reviews) : null} words={id === 'word'} onReview={setBoost} onDrill={onPlayTopic}/> : undefined}
       goBadge={boost ? <span className="at-badge" aria-label={`, 콤보 ${REVIEW_COMBO}부터 출발`}>🔥{REVIEW_COMBO} 들고 출발</span> : undefined} onExit={onExit} onChangeTopic={onChangeTopic} pairs={id === 'memory' ? pairDominoes(s.matched.map(p => ({ pair: p, en: cards.find(c => c.id === p * 2)?.label ?? '', ko: cards.find(c => c.id === p * 2 + 1)?.label ?? '' })), s.missedPairs) : undefined}/> : null}
   </main>;
 }

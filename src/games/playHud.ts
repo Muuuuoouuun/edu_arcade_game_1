@@ -405,6 +405,16 @@ export function quizTopicScore(reviews: { question: { topic: string }; correct: 
   return rows;
 }
 
+/**
+ * 약점 연습 (design loop 193 · 194): the weak topic pill turns into a button that starts a round of that topic
+ * only, and leads the row. Null when no topic is weak; `rows` then keeps the wheel order.
+ */
+export function quizDrill(rows: QuizTopicScore[] | null): { drill: QuizTopicScore | null; rows: QuizTopicScore[] } {
+  if (!rows) return { drill: null, rows: [] };
+  const drill = rows.find(r => r.weak) ?? null;
+  return { drill, rows: drill ? [drill, ...rows.filter(r => r !== drill)] : rows };
+}
+
 export type PairDomino = { en: string; ko: string; miss: number };
 
 /**
