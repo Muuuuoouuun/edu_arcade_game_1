@@ -1287,3 +1287,15 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .math-dots i[data-cross]{background:#d8d0d8}
 .math-dots i[data-cross]:after{content:"";position:absolute;left:-1px;right:-1px;top:calc(50% - 1px);height:2px;background:#c8283a;transform:rotate(-40deg)}
 @media (min-width:1000px) and (min-height:600px){.math-pic{--dot:12px;gap:8px;font-size:15px}.math-pic b{font-size:16px}}
+
+/* Design loop 189 · 190: seen side on the 봤어요 tag, opposite-side candidates, ‘짝 찾기’ on the open card */
+.memory-card[data-seen] .mc-seen b{display:inline-grid;place-items:center;min-width:22px;height:16px;padding:0 4px;margin-right:3px;border-radius:6px;background:#fff;font:900 10px/1 system-ui,sans-serif}
+.memory-card[data-seen=en] .mc-seen{background:#3a8af0;border-color:#fff;color:#fff;box-shadow:0 2px 0 #1f5aa8}
+.memory-card[data-seen=en] .mc-seen b{color:#2a6ad0}
+.memory-card[data-seen=ko] .mc-seen{background:#ff9a3a;border-color:#fff;color:#fff;box-shadow:0 2px 0 #b8620f}
+.memory-card[data-seen=ko] .mc-seen b{color:#d86a10}
+.memory-card[data-cue=cand]{outline:4px solid #ffb347;outline-offset:-2px;box-shadow:0 0 18px #ffb347aa}
+.memory-card[data-cue=dim]{opacity:.55;filter:saturate(.6)}
+.mc-find{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:2px 8px;border-radius:8px;background:#fff1dc;color:#b85a00;font:900 11px/1.3 system-ui,sans-serif;font-style:normal;white-space:nowrap;pointer-events:none}
+.mc-find b{font-weight:900}
+@media (prefers-reduced-motion:reduce){.memory-card[data-cue]{transition:none}}

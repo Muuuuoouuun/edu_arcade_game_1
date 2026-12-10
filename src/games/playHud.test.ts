@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore, pairDominoes, weakOp } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, pairDominoes, weakOp } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -314,4 +314,16 @@ test('mathPicture draws why the answer is right, and steps aside for big or mixe
     const drawn = pic.groups.reduce((s, g) => s + g.n - g.cross, 0);
     assert.equal(String(pic.kind === 'mul' || pic.kind === 'div' ? Number(pic.label.match(/(\d+)$/)?.[1]) : drawn), q.answer, q.prompt);
   }
+});
+
+test('seenCue: with one card up, seen cards on the other side are candidates and same-side ones are dimmed', () => {
+  const seen = [1, 2, 4, 7];
+  assert.equal(seenCue(1, seen, [6]), 'cand', 'an English card (6) is up: the seen meaning card (1) can be its pair');
+  assert.equal(seenCue(7, seen, [6]), 'cand');
+  assert.equal(seenCue(2, seen, [6]), 'dim', 'another English card cannot be');
+  assert.equal(seenCue(4, seen, [3]), 'cand', 'a meaning card (3) is up: seen English cards are candidates');
+  assert.equal(seenCue(1, seen, [3]), 'dim');
+  assert.equal(seenCue(5, seen, [6]), null, 'not seen');
+  assert.equal(seenCue(1, seen, []), null, 'nothing up');
+  assert.equal(seenCue(1, seen, [6, 8]), null, 'two up: the turn is resolving');
 });

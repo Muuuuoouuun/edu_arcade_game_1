@@ -314,6 +314,15 @@ export function memorySeen(cards: { id: number; pair: number }[], seen: number[]
   return { ids: down.filter(c => seen.includes(c.id)).map(c => c.id), fresh: down.filter(c => !seen.includes(c.id)).length };
 }
 
+/**
+ * 봤어요 쪽 표시 (design loop 189 · 190): with one card face up, a seen face-down card on the other side
+ * (English ↔ meaning) can be its pair — 'cand'; one on the same side cannot — 'dim'. Null otherwise.
+ */
+export function seenCue(id: number, seenIds: number[], flipped: number[]): 'cand' | 'dim' | null {
+  if (flipped.length !== 1 || !seenIds.includes(id)) return null;
+  return cardSide(id) === cardSide(flipped[0]) ? 'dim' : 'cand';
+}
+
 /* Design loop 125 · 126: quiz 정답 구슬 — a bead per answered question under the question card. */
 
 export type QuizBead = { glyph: string; ok: boolean };
