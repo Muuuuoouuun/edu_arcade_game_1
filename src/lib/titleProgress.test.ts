@@ -94,3 +94,13 @@ test('title card order: the sortie card leads, the rest keep their order', () =>
   assert.equal(titleCardOrder(cards, null), cards);
   assert.equal(titleCardOrder(cards, 'legion').length, 4);
 });
+
+test('title cards v5 (design loop 196): in portrait 출격! sits at the nameplate end on every featured card', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../arcana-shell.css', import.meta.url), 'utf8');
+  const portrait = css.slice(css.indexOf('@media(max-width:700px) and (orientation:portrait){\n  .has-sortie'));
+  const block = portrait.slice(0, portrait.indexOf('\n}'));
+  assert.match(block, /\.is-sortie \.ah-start\{left:auto;right:10px;bottom:10px;/, 'right end of the plate');
+  assert.match(block, /\.is-sortie \.ah-plate\{justify-content:flex-start;height:46px;padding:0 124px 0 16px\}/, 'the plate leaves room for it');
+  assert.doesNotMatch(block, /ah-card-frontier\.is-sortie \.ah-start/, 'no per-card exception');
+});
