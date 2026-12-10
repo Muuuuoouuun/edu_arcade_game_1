@@ -259,13 +259,27 @@ export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'b
 export type ReinforceSpot = { point: Point; kind: UnitKind; lane: number; text: string };
 
 /**
+ * Between raids (design loop 187 · 188): the front pad of the lane the next raid tests hardest — the boss lane when
+ * the boss comes next, else the lane the duel gauge rates weakest (not ‘safe’). Null when every lane holds.
+ */
+export function breakPad(s: LegionState, pads: { point: Point; row: 'front' | 'back' }[]): number | null {
+  if (s.phase !== 'intermission') return null;
+  const front = pads.map((p, i) => ({ i, p })).filter(x => x.p.row === 'front').sort((a, b) => a.p.point.y - b.p.point.y);
+  const boss = bossForecast(s);
+  if (boss) return front[boss.lane]?.i ?? null;
+  const weak = laneDuel(s, pads).lanes.map((l, i) => ({ l, i })).filter(x => x.l.state !== 'safe')
+    .sort((a, b) => a.l.share - b.l.share || b.l.enemy - a.l.enemy || a.i - b.i)[0];
+  return weak ? front[weak.i]?.i ?? null : null;
+}
+
+/**
  * 증원 빈자리 (design loop 119 · 120): during a raid, when the front pad facing the busiest lane is already taken,
  * a free spot between that row's front and back pads where a squad can still be summoned — the engine accepts any
  * clear point in the deployment zone, the board just never showed one. The selected card if it can be bought,
  * otherwise the cheapest one that can. Null outside a raid, when that pad is still empty, or when nothing fits.
  */
 export function reinforceSpot(s: LegionState, selected: UnitKind, pads: { point: Point; row: 'front' | 'back' }[], cap: number): ReinforceSpot | null {
-  const danger = dangerPad(s, pads);
+  const danger = s.phase === 'intermission' ? breakPad(s, pads) : dangerPad(s, pads);
   if (danger === null || !padFilled(s.units, pads[danger].point)) return null;
   const buyable = (k: UnitKind) => !cardBlock(s.coins, s.units.length, cap, UNIT_DEFS[k]);
   const kind = buyable(selected) ? selected : [...ORDER].filter(buyable).sort((a, b) => UNIT_DEFS[a].cost - UNIT_DEFS[b].cost)[0];
@@ -277,7 +291,8 @@ export function reinforceSpot(s: LegionState, selected: UnitKind, pads: { point:
     const point = { x: mid.x, y: mid.y + dy };
     if (!deploymentIssue(s, kind, point)) {
       const d = UNIT_DEFS[kind];
-      return { point, kind, lane, text: `${LANE_NAMES[lane] ?? '길'}이 밀려요 · ${d.name} ${d.cost}G → 빈자리` };
+      const boss = s.phase === 'intermission' && bossForecast(s)?.lane === lane;
+      return { point, kind, lane, text: s.phase === 'intermission' ? `${boss ? '보스 길' : LANE_NAMES[lane] ?? '길'} · ${d.name} ${d.cost}G` : `${LANE_NAMES[lane] ?? '길'}이 밀려요 · ${d.name} ${d.cost}G → 빈자리` };
     }
   }
   return null;

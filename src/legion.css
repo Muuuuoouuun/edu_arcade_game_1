@@ -381,3 +381,9 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .lr-rule i{font-style:normal;font-size:13px}.lr-rule s{text-decoration:none;opacity:.7}
 .dialog.legion-result .lr-btn-main span:has(small){display:grid;justify-items:center;line-height:1.05}
 .dialog.legion-result .lr-btn-main small{font:800 11px system-ui,sans-serif;color:#6a4310}
+
+/* Design loop 187 · 188: reinforce spot between raids, room chip, gold left on the start button */
+.legion-game .legion-board-wrap .legion-spot[data-tag]:after{content:attr(data-tag);position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);padding:4px 10px;border-radius:11px;background:#ffe39a;color:#3a2408;font:900 12px system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 #0005;pointer-events:none}
+.legion-room{margin-left:5px;display:inline-flex;align-items:center;padding:1px 7px;border-radius:9px;background:#ffd877;color:#3a2408;font:900 10.5px/1.3 system-ui,sans-serif;font-style:normal;white-space:nowrap}
+.legion-game .legion-start .legion-start-stack{display:grid;justify-items:center;line-height:1.05}
+.legion-game .legion-start .legion-start-stack .legion-start-left{color:#7a4a10;font-size:11px;font-weight:800}

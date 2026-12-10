@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, rosterTone, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, rosterTone, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -275,4 +275,31 @@ test('roster badge tone: one gold empty lane to fill first, quiet empty lanes, g
   assert.equal(rosterTone(v1, v1.next!.lane), 'next', 'the gold badge moves to the next open lane');
   assert.equal([0, 1, 2].filter(i => rosterTone(v1, i) === 'next').length, 1);
   assert.equal(rosterTone({ lanes: [], heavy: null, next: null }, 0), 'empty', 'no duel view (raid running): nothing to point at');
+});
+
+test('reinforceSpot between raids: the boss lane before the boss raid, else the weakest lane; tagged for the board', () => {
+  const SIX = [
+    { point: { x: 970, y: 300 }, row: 'front' as const }, { point: { x: 970, y: 450 }, row: 'front' as const }, { point: { x: 970, y: 610 }, row: 'front' as const },
+    { point: { x: 1210, y: 300 }, row: 'back' as const }, { point: { x: 1210, y: 450 }, row: 'back' as const }, { point: { x: 1210, y: 610 }, row: 'back' as const },
+  ];
+  let s: LegionState = { ...createLegion(), coins: 5000 };
+  SIX.forEach((p, i) => { s = actLegion(s, { type: 'deploy', kind: i < 3 ? 'shield' : 'archer', point: p.point }); });
+  const brk = (wave: number, coins: number): LegionState => ({ ...s, phase: 'intermission', wave, coins });
+  const boss = bossForecast(brk(3, 1067))!;
+  assert.equal(breakPad(brk(3, 1067), SIX), boss.lane, 'front pad of the boss lane (front pads are 0..2 top to bottom)');
+  const spot = reinforceSpot(brk(3, 1067), 'shield', SIX, 24)!;
+  assert.equal(spot.lane, boss.lane);
+  assert.equal(spot.point.x, 1090, 'between the front and back pads, as during a raid');
+  assert.equal(spot.text, `보스 길 · ${UNIT_DEFS.shield.name} ${UNIT_DEFS.shield.cost}G`);
+  assert.equal(actLegion(brk(3, 1067), { type: 'deploy', kind: spot.kind, point: spot.point }).units.length, s.units.length + UNIT_DEFS.shield.count, 'the engine takes the squad there between raids');
+  const early = brk(1, 300), weak = breakPad(early, SIX);
+  const duel = laneDuel(early, SIX).lanes;
+  if (weak === null) assert.ok(duel.every(l => l.state === 'safe'), 'no spot when every lane holds');
+  else {
+    assert.notEqual(duel[weak].state, 'safe');
+    assert.match(reinforceSpot(early, 'shield', SIX, 24)!.text, /^(위쪽|가운데|아래쪽) 길 · 방패병 100G$/);
+  }
+  assert.equal(reinforceSpot(brk(3, 80), 'shield', SIX, 24), null, 'no card can be bought');
+  assert.equal(reinforceSpot(brk(3, 1067), 'shield', SIX, s.units.length), null, 'no army room');
+  assert.equal(breakPad({ ...s, phase: 'prep' }, SIX), null, 'not before the first raid');
 });
