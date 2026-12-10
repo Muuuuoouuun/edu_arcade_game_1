@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, rosterTone, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -262,4 +262,17 @@ test('raid boss (보스 길): coming in the last raid, alive with its health sha
   assert.equal(pausePlan(s, 'archer', PADS, 24)!.boss!.lane, 1);
   assert.equal(raidBoss({ ...s, enemies: [] }), null, 'fallen boss');
   assert.equal(raidBoss({ ...s, phase: 'intermission' }), null);
+});
+
+test('roster badge tone: one gold empty lane to fill first, quiet empty lanes, green lanes with troops (design loop 176)', () => {
+  const s = createLegion();
+  const v = laneDuel(s, SIX);
+  const lane = v.next!.lane;
+  assert.deepEqual([0, 1, 2].map(i => rosterTone(v, i)), [0, 1, 2].map(i => i === lane ? 'next' : 'empty'));
+  const one = actLegion(s, { type: 'deploy', kind: 'shield', point: SIX[lane].point });
+  const v1 = laneDuel(one, SIX);
+  assert.equal(rosterTone(v1, lane), 'full');
+  assert.equal(rosterTone(v1, v1.next!.lane), 'next', 'the gold badge moves to the next open lane');
+  assert.equal([0, 1, 2].filter(i => rosterTone(v1, i) === 'next').length, 1);
+  assert.equal(rosterTone({ lanes: [], heavy: null, next: null }, 0), 'empty', 'no duel view (raid running): nothing to point at');
 });

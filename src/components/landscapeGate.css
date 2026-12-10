@@ -29,3 +29,6 @@
 .landscape-gate .lg-hint{margin:0;font-size:13px;font-weight:700;color:#b9c9cf}
 @media(max-height:560px){.landscape-gate{gap:8px;padding-top:70px}.lg-phone{width:96px;height:96px}.lg-emblem{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){.lg-turn{animation:none;transform:rotate(90deg)}.lg-arrow{animation:none;opacity:.25}}
+
+/* Design loop 176: three chips (습격 · 체력 · 금화) fit a 390px-wide phone held upright (175 mockup). */
+@media (max-width:440px){.landscape-gate .lg-chips{max-width:calc(100vw - 24px);gap:5px}.landscape-gate .lg-chips>li{height:32px;padding:0 10px 0 7px;font-size:13.5px;gap:4px}.landscape-gate .lg-chips .lg-bar{width:44px}}

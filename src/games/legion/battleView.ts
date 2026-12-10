@@ -313,3 +313,15 @@ export function bossForecast(s: Pick<LegionState, 'phase' | 'wave'>): { lane: nu
   const lane = laneForecast(wave).findIndex(l => l.kinds.some(k => k.kind === 'boss'));
   return lane < 0 ? null : { lane, wave, name: (['위', '가운데', '아래'] as const)[lane] ?? `${lane + 1}번` };
 }
+
+export type RosterTone = 'full' | 'next' | 'empty';
+/**
+ * How the ‘우리’ badge beside a lane's duel gauge is drawn (design loop 175 · 176): green with faces when the lane
+ * has troops, gold ‘＋ 여기 먼저!’ on the empty lane the prep hint points at, a quiet dashed ‘우리 0’ otherwise —
+ * so an empty lane says ‘무방비’ once (the gauge), not twice in red.
+ */
+export function rosterTone(view: DuelView, lane: number): RosterTone {
+  const d = view.lanes[lane];
+  if (d && d.roster.length) return 'full';
+  return view.next?.lane === lane ? 'next' : 'empty';
+}

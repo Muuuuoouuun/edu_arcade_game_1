@@ -370,3 +370,6 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-nodes li[data-raid]>b{min-width:18px;font:900 13px system-ui;color:#ffe9b8;font-variant-numeric:tabular-nums}
 .legion-nodes li[data-raid]>b small{margin-left:1px;font:800 9px system-ui;color:#e8d6a8}
 @media (prefers-reduced-motion:reduce){.legion-raid-bar>i{transition:none}}
+
+/* Design loop 176: the selected card's cost beside the gold while placing (175 mockup). */
+.legion-funds .legion-spend-pick{display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;background:#c94a52;color:#fff;font-size:11px;font-weight:900;line-height:16px;vertical-align:middle}
