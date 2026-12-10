@@ -111,3 +111,16 @@ export function dailyRotation(now: number, today: GameId): DailyRotation {
   const n = DAILY_GAMES.length, day = dayIndex(now) + 1;
   return { order: DAILY_GAMES, today, tomorrow: DAILY_GAMES[((day % n) + n) % n] };
 }
+
+export type DailyLadder = { medal: Medal; at: number; star: number; fill: number };
+/**
+ * The daily bar as a ladder (design loop 177 · 178): when the game's next medal sits above today's star goal, the bar
+ * runs on to that medal — ★ at goal/at, today's best filling toward the medal — so the panel says what comes after the
+ * star. Null (the bar ends at the ★ as before) for a first round, a game without medals or a medal no higher than the goal.
+ */
+export function dailyLadder(daily: DailyChallenge, best: number): DailyLadder | null {
+  if (daily.first || daily.goal <= 0) return null;
+  const step = plaqueStep(daily.game, Math.max(best, daily.today));
+  if (!step || !step.next || step.nextAt <= daily.goal) return null;
+  return { medal: step.next, at: step.nextAt, star: daily.goal / step.nextAt, fill: Math.min(1, daily.today / step.nextAt) };
+}

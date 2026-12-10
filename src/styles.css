@@ -1257,3 +1257,17 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .qs-next.done{background:linear-gradient(#ffe27a,#f5b423);color:#4a2600}
 @media (orientation:portrait){.qs-best-side{display:none}.qs-v2 .qs-st{align-items:center}}
 @media (min-width:1000px) and (min-height:620px){.qs-v2 .qs-st{align-items:center}.qs-next{height:24px;font-size:12.5px;padding:0 10px}}
+
+/* Design loop 178: the daily panel's game is flagged on its shelf card, and its bar runs on to the next medal (177 mockup). */
+.hub-today{position:absolute;z-index:3;right:8px;top:8px;display:flex;align-items:center;gap:3px;height:24px;padding:0 9px 0 7px;border-radius:12px 12px 3px 12px;background:linear-gradient(#9b6bff,#6a3fe0);color:#fff;font:400 13px var(--round);white-space:nowrap;box-shadow:0 3px 0 #3d1f9a,0 0 0 2px #fff}
+.hub-today i{font-style:normal;color:#ffe066}
+.hub-card.is-hot .hub-today{top:22px}
+.hub-card.is-today:not(.is-hot){box-shadow:0 0 0 3px #8a5cf6,0 6px 0 var(--hub-edge)}
+.hub-goal-star{position:absolute;top:-9px;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;background:#c9b6f0;border:2px solid #fff;color:#fff;font-size:15px;box-shadow:0 3px 0 #4a24a8}
+.hub-goal-star.is-on{background:#ffd23f;box-shadow:0 3px 0 #a86a00}
+.hub-goal em.hub-goal-medal{font:400 12px var(--round);color:#4a3a1a}
+.hub-goal em.hub-goal-medal.tr-bronze{background:linear-gradient(#f0b98a,#c07a45);box-shadow:0 3px 0 #7a4520}
+.hub-goal em.hub-goal-medal.tr-silver{background:linear-gradient(#e9eef5,#aab6c6);box-shadow:0 3px 0 #5a6577}
+.hub-goal em.hub-goal-medal.tr-gold{background:linear-gradient(#ffe27a,#f0b232);box-shadow:0 3px 0 #a26a00}
+.hub-goal em.hub-goal-medal.tr-diamond{background:linear-gradient(#bff1ff,#5cc8f0);box-shadow:0 3px 0 #1f7aa8;color:#0b4a66}
+.hub-goal-nums u{text-decoration:none;color:#ffe066}

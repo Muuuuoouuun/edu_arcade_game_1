@@ -2,7 +2,7 @@ import type React from 'react';
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { dailyChallenge, dailyRotation, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
+import { dailyChallenge, dailyLadder, dailyRotation, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
 import { MEDAL_LABEL, type Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { Icon } from './Icon';
@@ -22,6 +22,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
 }) {
   const daily = dailyChallenge(now, stats, rounds);
   const rotation = dailyRotation(now, daily.game);
+  const ladder = dailyLadder(daily, stats[daily.game]?.best ?? 0);
   const stars = starTotal(rounds);
   const info = GAME_INFO[daily.game];
   const cards = hubCards(stats, CARDS), shelf = medalShelf(cards);
@@ -36,10 +37,11 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
       <div className="hub-daily-copy">
         <h2 id="hub-daily-title">{info.title}</h2>
         {goalText ? <p className="hub-goal-text">{goalText}</p> : <p className="hub-goal-text">오늘 <b>{daily.goal.toLocaleString('ko-KR')}점</b> 넘기면 ★ 1개</p>}
-        {daily.first ? null : <div className="hub-goal" role="img" aria-label={`오늘 최고 ${daily.today.toLocaleString('ko-KR')}점, 목표 ${daily.goal.toLocaleString('ko-KR')}점`}>
-          <i style={{ width: `${daily.fill * 100}%` }}/><em aria-hidden="true">★</em>
+        {daily.first ? null : <div className={`hub-goal${ladder ? ' is-ladder' : ''}`} role="img" aria-label={`오늘 최고 ${n(daily.today)}점, 목표 ${n(daily.goal)}점${ladder ? `, 더 가면 ${MEDAL_LABEL[ladder.medal]} 메달 ${n(ladder.at)}점` : ''}`}>
+          {ladder ? <><i style={{ width: `${ladder.fill * 100}%` }}/><span className={`hub-goal-star${daily.done ? ' is-on' : ''}`} style={{ left: `${ladder.star * 100}%` }} aria-hidden="true">★</span><em className={`hub-goal-medal tr-${ladder.medal}`} aria-hidden="true">{MARK[ladder.medal]}</em></>
+            : <><i style={{ width: `${daily.fill * 100}%` }}/><em aria-hidden="true">★</em></>}
         </div>}
-        {daily.first ? null : <p className="hub-goal-nums" aria-hidden="true">오늘 <b>{n(daily.today)}</b>점<s> · 내 최고 {n(stats[daily.game]?.best ?? 0)}점</s></p>}
+        {daily.first ? null : <p className="hub-goal-nums" aria-hidden="true">오늘 <b>{n(daily.today)}</b>점{ladder ? <s> · <u>{MEDAL_LABEL[ladder.medal]} 메달 {n(ladder.at)}</u></s> : <s> · 내 최고 {n(stats[daily.game]?.best ?? 0)}점</s>}</p>}
         <div className="hub-days" aria-label={`도전 순서 ${rotation.order.map(g => GAME_INFO[g].title).join(', ')}. 내일은 ${GAME_INFO[rotation.tomorrow].title}`}>
           {rotation.order.map(g => <span key={g} className={g === rotation.today ? 'is-today' : g === rotation.tomorrow ? 'is-next' : undefined} aria-hidden="true">{SHORT[g]}</span>)}
           <em aria-hidden="true">내일은 {GAME_INFO[rotation.tomorrow].title} ▸</em>
@@ -53,7 +55,9 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
           const id = c.game, game = GAME_INFO[id], st = c.step;
           const label = !c.played ? `${game.title}, 새 게임${st ? `, ${MEDAL_LABEL[st.next]} ${n(st.nextAt)}점 도전` : ''}`
             : `${game.title}, 최고 ${n(c.best)}점${c.medal ? `, ${MEDAL_LABEL[c.medal]} 메달` : ''}${st ? `, ${MEDAL_LABEL[st.next]}까지 ${n(st.toNext)}점` : c.maxed ? ', 최고 단계' : ''}${c.hot ? ', 가장 가까운 메달' : ''}`;
-          return <li key={id}><button className={`hub-card hub-c-${game.color}${c.hot ? ' is-hot' : ''}${st || c.maxed ? ' has-step' : ''}`} onClick={() => onPlay(id)} aria-label={label}>
+          const today = id === daily.game && !daily.newPlayer;
+          return <li key={id}><button className={`hub-card hub-c-${game.color}${c.hot ? ' is-hot' : ''}${today ? ' is-today' : ''}${st || c.maxed ? ' has-step' : ''}`} onClick={() => onPlay(id)} aria-label={today ? `${label}, 오늘의 도전` : label}>
+            {today ? <span className="hub-today" aria-hidden="true"><i>★</i>오늘</span> : null}
             {c.played && id !== 'defense' ? c.medal || st ? <span className={`hub-medal hub-nx-${st ? st.next : 'diamond'}`} style={{ '--fill': st ? st.fill : 1 } as React.CSSProperties} aria-hidden="true"><i className={c.medal ? `tr-medal tr-${c.medal}` : 'tr-medal tr-none'}>{c.medal ? MARK[c.medal] : '?'}</i><b>{n(c.best)}</b></span>
               : <span className="hub-best" aria-hidden="true"><Trophy/>{n(c.best)}</span> : null}
             {!c.played ? <span className="hub-new" aria-hidden="true">NEW</span> : null}

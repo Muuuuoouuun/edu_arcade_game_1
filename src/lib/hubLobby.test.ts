@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyRotation, hubCards, medalShelf, starTotal } from './hubLobby.ts';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyLadder, dailyRotation, hubCards, medalShelf, starTotal } from './hubLobby.ts';
 import type { GameStats, RoundRecord } from './storage.ts';
 
 const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
@@ -108,4 +108,19 @@ test('daily rotation: tomorrow is the game the next day\'s challenge will pick, 
     assert.deepEqual(r.order, DAILY_GAMES);
   }
   assert.ok(!dailyRotation(at(2026, 12, 3), 'math').order.includes('defense'));
+});
+
+test('daily ladder: the bar runs on to the next medal above the star goal (design loop 178)', () => {
+  const day = { game: 'memory' as const, goal: 850, today: 0, fill: 0, done: false, first: false, newPlayer: false };
+  const l = dailyLadder(day, 900)!;
+  assert.equal(l.medal, 'silver');
+  assert.equal(l.at, 1200);
+  assert.ok(Math.abs(l.star - 850 / 1200) < 1e-9);
+  assert.equal(l.fill, 0);
+  assert.equal(dailyLadder({ ...day, today: 600, fill: 600 / 850 }, 900)!.fill, 0.5, "today's best fills toward the medal");
+  assert.equal(dailyLadder({ ...day, today: 1300, fill: 1, done: true }, 1300)!.medal, 'gold', 'a medal won today moves the end to the next one');
+  assert.equal(dailyLadder({ ...day, game: 'math', goal: 3000 }, 3293)!.medal, 'diamond');
+  assert.equal(dailyLadder({ ...day, game: 'math', goal: 4700 }, 5200), null, 'every medal won: the bar ends at the ★');
+  assert.equal(dailyLadder({ ...day, game: 'race', goal: 2000 }, 2210), null, 'science kart has no medals');
+  assert.equal(dailyLadder({ ...day, goal: 0, first: true }, 0), null, 'first round: no bar at all');
 });
