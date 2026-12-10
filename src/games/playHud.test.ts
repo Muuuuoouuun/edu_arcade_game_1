@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore, pairDominoes, weakOp } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, quizBeads, quizTopicScore, pairDominoes, weakOp } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -285,4 +285,33 @@ test('weak op: worst share right, ties by more misses then later; null with no m
   assert.deepEqual(weakOp([t('3 + 4', false), t('1 + 1', false), t('9 - 3', false)])?.sign, '＋', 'more misses wins a tie on share');
   assert.equal(weakOp([t('3 + 4', true), t('2 × 3', true)]), null);
   assert.equal(weakOp([]), null);
+});
+
+test('mathPicture draws why the answer is right, and steps aside for big or mixed sums', () => {
+  const add = mathPicture('8 + 4');
+  assert.equal(add?.kind, 'add');
+  assert.deepEqual(add?.groups.map(g => [g.n, g.cols, g.tone]), [[8, 5, 'a'], [4, 4, 'b']]);
+  assert.equal(add?.sep, '+');
+  assert.equal(add?.label, '= 12개');
+  assert.equal(mathPicture('3 + 0')?.groups.length, 1, 'an empty group is not drawn');
+  const sub = mathPicture('7 - 3');
+  assert.deepEqual(sub?.groups, [{ n: 7, cols: 5, tone: 'a', cross: 3 }]);
+  assert.equal(sub?.label, '7개에서 3개 빼면 4');
+  const mul = mathPicture('3 × 6');
+  assert.deepEqual(mul?.groups, [{ n: 18, cols: 6, tone: 'a', cross: 0 }], 'three rows of six');
+  assert.equal(mul?.label, '3줄 × 6개 = 18');
+  const div = mathPicture('12 ÷ 3');
+  assert.deepEqual(div?.groups, [{ n: 12, cols: 4, tone: 'a', cross: 0 }], 'three rows of four');
+  assert.equal(div?.label, '3줄로 나누면 한 줄에 4');
+  assert.equal(mathPicture('6 × 7'), null, '42 dots is too many');
+  assert.equal(mathPicture('25 + 9'), null);
+  assert.equal(mathPicture('3 + 4 × 2'), null, 'mixed prompts keep the line');
+  assert.equal(mathPicture('7 ÷ 2'), null);
+  assert.equal(mathPicture('0 × 5'), null);
+  for (let i = 0; i < 60; i += 1) {
+    const q = makeQuestion('math', 7, i), pic = mathPicture(q.prompt);
+    if (!pic) continue;
+    const drawn = pic.groups.reduce((s, g) => s + g.n - g.cross, 0);
+    assert.equal(String(pic.kind === 'mul' || pic.kind === 'div' ? Number(pic.label.match(/(\d+)$/)?.[1]) : drawn), q.answer, q.prompt);
+  }
 });

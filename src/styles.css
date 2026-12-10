@@ -1275,3 +1275,15 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 /* Design loop 182: newest caught pair first (gold); the older ones step back (181 mockup). */
 .game-word .word-pair:not([data-fresh]){opacity:.72}
 .game-word .word-pair:first-of-type:not([data-fresh]){opacity:1}
+
+/* Design loop 185 · 186: miss picture on 숫자 팡팡 */
+.question-cloud .level-label:has(.math-pic){padding:4px 10px;background:#fff4f0;border:2px solid #ffc9b8;border-radius:12px;color:#7a3a2a}
+.math-pic{display:inline-flex;align-items:center;gap:6px;font:900 13px/1 system-ui,sans-serif;white-space:nowrap;--dot:9px}
+.math-pic b{color:#c8283a;font-size:14px}
+.math-pic-op{font-size:15px;color:#9a5a4a}
+.math-dots{display:inline-grid;grid-template-columns:repeat(var(--cols),var(--dot));gap:2px}
+.math-dots i{width:var(--dot);height:var(--dot);border-radius:50%;background:#ff6a8a;box-shadow:inset 0 -2px #0002;position:relative}
+.math-dots[data-tone=b] i{background:#4a8af0}
+.math-dots i[data-cross]{background:#d8d0d8}
+.math-dots i[data-cross]:after{content:"";position:absolute;left:-1px;right:-1px;top:calc(50% - 1px);height:2px;background:#c8283a;transform:rotate(-40deg)}
+@media (min-width:1000px) and (min-height:600px){.math-pic{--dot:12px;gap:8px;font-size:15px}.math-pic b{font-size:16px}}

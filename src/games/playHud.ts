@@ -195,6 +195,37 @@ export function mathSlot(answer: string, feedback: { correct: boolean; selected?
   return feedback.correct ? { text: answer, solved: true, missed: false } : { text: answer, solved: false, missed: true, ...(feedback.selected ? { picked: feedback.selected } : {}) };
 }
 
+export type MathDots = { n: number; cols: number; tone: 'a' | 'b'; cross: number };
+export type MathPicture = { kind: 'add' | 'sub' | 'mul' | 'div'; groups: MathDots[]; sep: string | null; label: string; text: string };
+/** Most dots a miss picture draws; bigger sums keep the plain ‘아하! 정답은 n’ line. */
+export const MATH_PICTURE_MAX = 30;
+/**
+ * Miss picture on 숫자 팡팡 (design loop 185 · 186): why the answer is what it is, drawn as dots —
+ * ＋ two groups in two colours, － the first group with the taken ones struck, × a rows × cols grid, ÷ the dots laid in rows.
+ * Null for mixed prompts, more than MATH_PICTURE_MAX dots, or a division that does not come out even.
+ */
+export function mathPicture(prompt: string): MathPicture | null {
+  const m = prompt.trim().match(/^(\d+)\s*([+\-×÷])\s*(\d+)$/);
+  if (!m) return null;
+  const a = Number(m[1]), op = m[2], b = Number(m[3]);
+  const row = (n: number) => Math.max(1, Math.min(5, n));
+  if (op === '+') {
+    if (a + b === 0 || a + b > MATH_PICTURE_MAX) return null;
+    const groups: MathDots[] = [{ n: a, cols: row(a), tone: 'a' as const, cross: 0 }, { n: b, cols: row(b), tone: 'b' as const, cross: 0 }].filter(g => g.n > 0);
+    return { kind: 'add', groups, sep: groups.length > 1 ? '+' : null, label: `= ${a + b}개`, text: `${a}개와 ${b}개를 모으면 ${a + b}개` };
+  }
+  if (op === '-') {
+    if (a === 0 || a > MATH_PICTURE_MAX || b > a) return null;
+    return { kind: 'sub', groups: [{ n: a, cols: row(a), tone: 'a', cross: b }], sep: null, label: `${a}개에서 ${b}개 빼면 ${a - b}`, text: `${a}개에서 ${b}개 빼면 ${a - b}개` };
+  }
+  if (op === '×') {
+    if (a * b === 0 || a * b > MATH_PICTURE_MAX) return null;
+    return { kind: 'mul', groups: [{ n: a * b, cols: b, tone: 'a', cross: 0 }], sep: null, label: `${a}줄 × ${b}개 = ${a * b}`, text: `${b}개씩 ${a}줄이면 ${a * b}개` };
+  }
+  if (b === 0 || a === 0 || a > MATH_PICTURE_MAX || a % b) return null;
+  return { kind: 'div', groups: [{ n: a, cols: a / b, tone: 'a', cross: 0 }], sep: null, label: `${b}줄로 나누면 한 줄에 ${a / b}`, text: `${a}개를 ${b}줄로 나누면 한 줄에 ${a / b}개` };
+}
+
 /** Math pop miss (design loop 117 · 118): the filled aha slot stays up as long as the word catch pair. */
 export const MATH_AHA_MS = 1100;
 
