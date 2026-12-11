@@ -581,10 +581,20 @@
 .fr-chain li[data-state=stuck]>span{border-color:#ff7a6a;background:linear-gradient(#4a2026,#2a1418);box-shadow:0 0 0 3px #ff5a4a55,0 4px 0 #0008}
 .fr-chain li[data-state=stuck] b{color:#fff}
 .fr-chain strong{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:8px;background:#ff4a5a;color:#fff;font:900 10px/15px system-ui,sans-serif;white-space:nowrap}
-.fr-chain-chips{display:flex;gap:8px;margin:0}
-.fr-chain-chips span{padding:2px 8px;border-radius:9px;background:#0006;color:#d8e2e4;font:800 12px system-ui,sans-serif}
-.fr-cause{display:flex;align-items:center;gap:6px;margin:0;padding:4px 12px 4px 6px;border-radius:14px;background:#3a1418e6;border:2px solid #ff6a5a;color:#fff;font:900 13px system-ui,sans-serif;box-shadow:0 3px 0 #0006}
-.fr-cause img{width:24px;height:22px;object-fit:contain}
+/* Design loop 207 · 208: the solo loss — cause · Lv · time in the ribbon, a ‘N마리만 더!’ stamp on a near miss, two tactic cards drawn like the HUD buttons. */
+.fr-chain strong[data-near]{background:linear-gradient(#ffcf6b,#f0a020);color:#4a2a00}
+.fr-tactics{display:flex;gap:10px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin:2px 0 4px;padding:0;list-style:none}
+.fr-tactic{display:flex;align-items:center;gap:9px;padding:7px 14px 7px 8px;border-radius:16px;background:linear-gradient(#2b3a44,#1b262d);border:2px solid #d6a548;box-shadow:0 4px 0 #6b5220;color:#f4ead2;font:800 13px/1.25 system-ui,sans-serif;text-align:left}
+.fr-tactic b{display:block;color:#ffcf6b;font-size:14px}
+.fr-tactic-btn{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ff9a5a,#d4532a);border:3px solid #ffe2a0;box-shadow:0 3px 0 #7a2e12}
+.fr-tactic[data-icon=dash] .fr-tactic-btn,.fr-tactic[data-icon=exit] .fr-tactic-btn{background:radial-gradient(circle at 40% 30%,#6fd3ff,#2a7fb8);box-shadow:0 3px 0 #164a6b}
+.fr-tactic[data-icon=gem] .fr-tactic-btn,.fr-tactic[data-icon=use] .fr-tactic-btn{background:radial-gradient(circle at 40% 30%,#7ff0dc,#1f9e8c);box-shadow:0 3px 0 #0f5a50}
+.fr-tactic-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fr-tactic[data-icon=use] .fr-tactic-btn svg{fill:#fff;stroke-width:1.5}
+.fr-tactic[data-icon=gem] .fr-tactic-btn svg{stroke-width:3}
+.fr-tactic-btn kbd{position:absolute;right:-8px;bottom:-6px;padding:0 4px;border-radius:5px;background:#f4ead2;color:#1b262d;font:900 10px/15px system-ui,sans-serif}
+@media (pointer:coarse){.fr-tactic-btn kbd{display:none}}
+@media (max-width:420px){.fr-tactic{padding:6px 10px 6px 6px;font-size:12px}.fr-tactic b{font-size:13px}.fr-tactic-btn{width:36px;height:36px}}
 @media(max-height:420px){.fr-chain li>span{min-width:76px;height:60px;padding:3px 8px}.fr-chain b{font-size:19px}.fr-chain img{height:20px}}
 @media(prefers-reduced-motion:reduce){.fr-chain li{animation:none}}
 

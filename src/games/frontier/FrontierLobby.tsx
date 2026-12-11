@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {MODES,type Mode} from './engine';
 import {FRONTIER_THEMES,type FrontierTheme} from './themes';
 import {cardStar,firstVisit,frontierTally,lobbyCards,mapTab,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
-import type {FrontierResult} from './resultView';
+import {ACT_ICON_PATH,type FrontierResult,type Tactic} from './resultView';
 
 const svg=(children:ReactNode)=><svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
 const EMBLEM:Record<Mode,ReactNode>={
@@ -88,6 +88,11 @@ export function FrontierBriefing({view,result,map,plan,mapLabel,speed,overview,o
  </div>;
 }
 
+/** One tactic card under a solo loss (design loop 207 · 208): the in-battle button's round icon (key cap on desktop), a bold line and how. */
+function TacticCard({t}:{t:Tactic}){
+ return <li className="fr-tactic" data-icon={t.icon} aria-label={`${t.head}, ${t.body}${t.key?` (${t.key})`:''}`}><span className="fr-tactic-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ACT_ICON_PATH[t.icon]}/></svg>{t.key?<kbd>{t.key}</kbd>:null}</span><span aria-hidden="true"><b>{t.head}</b>{t.body}</span></li>;
+}
+
 const RETRY=svg(<><path className="fl-stroke" d="M19 8a8 8 0 1 0 1 7"/><path className="fl-stroke" d="M20 3v6h-6"/></>);
 /** Win/loss card (design-loop 59): cause ribbon + crest, wave nodes or gem slots, four stat plates (the problem ones glow red), one tip, a gold main button between two squares. */
 function FrontierResultCard({r,map,plan,mapLabel,onRetry,onNext,onModes,onMap}:{r:FrontierResult;map?:ReactNode;plan?:string[]|null;mapLabel:string;onRetry:()=>void;onNext?:(mode:Mode)=>void;onModes:()=>void;onMap:()=>void}){
@@ -102,10 +107,9 @@ function FrontierResultCard({r,map,plan,mapLabel,onRetry,onNext,onModes,onMap}:{
    {r.goals?<ol className="fr-stars" aria-label={`별 ${r.stars}개, ${r.goals.map(g=>`${g.label} ${g.on?'달성':g.short?`${g.short} 필요`:'못 얻음'}`).join(', ')}`}>{r.goals.map((g,i)=><li key={i} data-on={g.on||undefined} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z"/></svg>{g.short?<em>{g.short}</em>:null}<span>{g.label}</span></li>)}</ol>
    :r.nodes.length?<ol className="fr-nodes" aria-label={r.won?'웨이브 모두 방어':`웨이브 ${r.nodes.indexOf('x')+1}에서 실패`}>{r.nodes.map((n,i)=><li key={i} data-n={n}><span>{n==='ok'||n==='gold'?'✓':n==='x'?'✕':i+1}</span></li>)}</ol>:null}
    {r.gems.length&&!r.chain&&!r.goals?<p className="fr-gems" aria-label={`수정 ${r.gems.filter(Boolean).length}/${r.gems.length}`}>{r.gems.map((on,i)=><svg key={i} viewBox="0 0 18 22" data-on={on||undefined} aria-hidden="true"><path d="M9 1 16 8 9 21 2 8Z"/></svg>)}</p>:null}
-   {r.chain?<><ol className="fr-chain" aria-label={`원정 사슬, ${r.chain.steps.map(x=>`${x.label} ${x.value}${x.state==='stuck'?' 여기서 막힘':x.state==='done'?' 완료':''}`).join(', ')}`}>{r.chain.steps.map((x,i)=><li key={x.id} data-step={x.id} data-state={x.state} aria-hidden="true">{i?<i className="fr-chain-arrow">›</i>:null}<span>{x.id==='wolf'?<img src="/defense/models/frost-wolf.png" alt=""/>:<em>{x.id==='gem'?'◆':'⇢'}</em>}<b>{x.value}</b><small>{x.label}</small>{x.state==='stuck'?<strong>여기서 막힘</strong>:null}</span></li>)}</ol>
-    <p className="fr-chain-chips" aria-hidden="true">{r.chain.chips.map(c=><span key={c}>{c}</span>)}</p>
-    {r.chain.cause?<p className="fr-cause"><img src="/defense/models/frost-wolf.png" alt="" aria-hidden="true"/>{r.chain.cause}</p>:null}</>:<ul className="fr-plates">{r.plates.map(p=><li key={p.k} data-k={p.k} data-hot={p.hot||undefined} aria-label={`${p.label} ${p.value}`}><span aria-hidden="true">{p.k==='gold'?<i className="frontier-coin"/>:p.icon}</span><b aria-hidden="true">{p.value}</b><small aria-hidden="true">{p.label}</small></li>)}</ul>}
-   {plan?.length?<div className="fr-plan"><b>다음 판 작전 · 지도에 표시</b><ol>{plan.map((line,i)=><li key={i}>{line}</li>)}</ol></div>:<p className="fr-tip"><span className="fr-chip" aria-hidden="true">{r.tip.chip}</span>{r.tip.text}</p>}
+   {r.chain?<><ol className="fr-chain" aria-label={`원정 사슬, ${r.chain.steps.map(x=>`${x.label} ${x.value}${x.state==='stuck'?` ${r.chain!.near?.text??'여기서 막힘'}`:x.state==='done'?' 완료':''}`).join(', ')}`}>{r.chain.steps.map((x,i)=><li key={x.id} data-step={x.id} data-state={x.state} aria-hidden="true">{i?<i className="fr-chain-arrow">›</i>:null}<span>{x.id==='wolf'?<img src="/defense/models/frost-wolf.png" alt=""/>:<em>{x.id==='gem'?'◆':'⇢'}</em>}<b>{x.value}</b><small>{x.label}</small>{x.state==='stuck'?<strong data-near={r.chain!.near?true:undefined}>{r.chain!.near?.text??'여기서 막힘'}</strong>:null}</span></li>)}</ol>
+    <ul className="fr-tactics" aria-label="다음 판 전술">{r.chain.tactics.map(t=><TacticCard key={t.head} t={t}/>)}</ul></>:<ul className="fr-plates">{r.plates.map(p=><li key={p.k} data-k={p.k} data-hot={p.hot||undefined} aria-label={`${p.label} ${p.value}`}><span aria-hidden="true">{p.k==='gold'?<i className="frontier-coin"/>:p.icon}</span><b aria-hidden="true">{p.value}</b><small aria-hidden="true">{p.label}</small></li>)}</ul>}
+   {plan?.length?<div className="fr-plan"><b>다음 판 작전 · 지도에 표시</b><ol>{plan.map((line,i)=><li key={i}>{line}</li>)}</ol></div>:r.chain?null:<p className="fr-tip"><span className="fr-chip" aria-hidden="true">{r.tip.chip}</span>{r.tip.text}</p>}
    <nav className="fr-actions" aria-label="다음 행동">
     {next?<button className="fr-sq" onClick={onRetry} aria-label="같은 모드 한 번 더">{RETRY}<span>한 번 더</span></button>:modes}
     <button className="fb-go fr-go" onClick={next?()=>onNext!(next):onRetry} autoFocus>{next?<span className="fr-flag" aria-hidden="true">⚑</span>:RETRY}{r.primary.label}{plan?.length&&!next?<small className="fr-go-sub">추천 자리 짓기부터</small>:null}</button>

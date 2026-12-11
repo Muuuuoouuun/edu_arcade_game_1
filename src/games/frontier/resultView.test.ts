@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFrontier,type Frontier} from './engine.ts';
-import {clock,defeatMap,frontierResult,frontierStars,soloChainResult,starGoals} from './resultView.ts';
+import {ACT_ICON_PATH,clock,defeatMap,frontierResult,frontierStars,soloChainResult,soloTactics,starGoals} from './resultView.ts';
+import {readFileSync} from 'node:fs';
 import {widestPad} from './waveView.ts';
 
 const end=(mode:Frontier['mode'],patch:Partial<Frontier>):Frontier=>({...createFrontier(mode),phase:'lost',...patch});
@@ -25,7 +26,8 @@ test('frontierResult: solo loss counts gems, kills and the way to the exit', () 
  const s=createFrontier('solo');
  const r=frontierResult(end('solo',{kills:2,crystals:[0],time:58,level:2,hero:{...s.hero,hp:0,x:23,z:15}}));
  assert.equal(r.title,'영웅 쓰러짐');
- assert.equal(r.subtitle,'수정 1/3 · 출구까지 38m');
+ assert.equal(r.subtitle,soloChainResult(end('solo',{kills:2,crystals:[0],time:58,level:2,hero:{...s.hero,hp:0,x:23,z:15}}))!.sub,'design loop 208: the ribbon says why, the chain says how far');
+ assert.match(r.subtitle,/Lv2 · 0:58$/);
  assert.deepEqual(r.gems,[true,false,false]);
  assert.deepEqual(r.nodes,[]);
  assert.deepEqual(r.plates.map(p=>[p.k,p.value,p.hot]),[['kills','2/6',true],['crystals','1/3',true],['level','Lv2',false],['time','0:58',false]]);
@@ -90,4 +92,34 @@ test('star goals: cleared, half and 88% of the gate kept; the first missed star 
  assert.deepEqual(starGoals({...s,phase:'won',hero:{...s.hero,hp:s.hero.maxHp*.6}})!.map(g=>g.label.split(' ')[0]),['탈출','체력','체력']);
  assert.equal(starGoals({...won(0),phase:'lost'}),null);
  assert.equal(frontierResult(won(132)).goals!.length,3);
+});
+
+test('soloChainResult (design loop 207 · 208): cause subtitle, near-miss stamp and tactics that follow the stuck step', () => {
+ const s=createFrontier('solo'),hero={...s.hero,hp:0,x:0,z:0};
+ const wolf=(x:number,z:number,id:number)=>({x,z,id,hp:20,cooldown:0,path:0}) as Frontier['enemies'][number];
+ const at=(kills:number,crystals:number[],enemies:Frontier['enemies']=[])=>soloChainResult(end('solo',{kills,crystals,level:2,time:20,hero,enemies}))!;
+ const pack=at(1,[],[wolf(1,1,1),wolf(-2,0,2),wolf(0,3,3),wolf(1,-1,4)]);
+ assert.equal(pack.sub,'늑대 ×4에게 둘러싸임 · Lv2 · 0:20');
+ assert.equal(pack.near,null,'five short is not a near miss');
+ assert.deepEqual(pack.tactics.map(t=>[t.icon,t.key]),[['attack','Q'],['dash','Space']]);
+ assert.equal(at(3,[]).near,null);
+ assert.deepEqual(at(4,[]).near,{n:2,text:'2마리만 더!'});
+ assert.deepEqual(at(5,[],[wolf(1,0,1)]).near,{n:1,text:'1마리만 더!'});
+ assert.equal(at(5,[],[wolf(1,0,1)]).sub,'늑대와 맞서다 · Lv2 · 0:20');
+ assert.equal(at(6,[]).sub,'Lv2 · 0:20','no wolf near: just level and time');
+ assert.equal(at(6,[]).near,null,'0 of 3 gems is not close');
+ assert.deepEqual(at(8,[0,2]).near,{n:1,text:'1개만 더!'});
+ assert.deepEqual(at(8,[0]).tactics.map(t=>[t.icon,t.key]),[['gem',null],['use','F']]);
+ const exit=at(6,[0,1,2]);
+ assert.equal(exit.near,null);
+ assert.deepEqual(exit.tactics.map(t=>t.icon),['exit','dash']);
+ assert.match(exit.tactics[0].head,/^출구까지 \d+m$/);
+ assert.deepEqual(soloTactics('wolf',0).map(t=>t.head),['1마리면 강타','2마리부터 돌진']);
+});
+
+test('tactic cards reuse the in-battle button icons (design loop 208)', () => {
+ const hud=readFileSync(new URL('../../frontier.tsx',import.meta.url),'utf8');
+ for(const k of ['attack','dash','use'] as const)assert.ok(hud.includes(`d="${ACT_ICON_PATH[k]}"`),`${k} icon matches the HUD button`);
+ const lobby=readFileSync(new URL('./FrontierLobby.tsx',import.meta.url),'utf8');
+ assert.ok(!lobby.includes('fr-chain-chips')&&!lobby.includes('fr-cause'),'the solo loss no longer stacks chip and cause lines');
 });

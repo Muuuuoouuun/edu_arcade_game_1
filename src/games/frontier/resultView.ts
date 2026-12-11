@@ -45,7 +45,24 @@ export function frontierStars(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):0
 }
 
 export type ChainStep={id:'wolf'|'gem'|'exit';value:string;label:string;state:'done'|'stuck'|'ahead'};
-export type SoloChainResult={steps:ChainStep[];cause:string|null;chips:string[]};
+export type Tactic={icon:'attack'|'dash'|'gem'|'use'|'exit';key:'Q'|'Space'|'F'|null;head:string;body:string};
+export type SoloChainResult={
+ steps:ChainStep[];cause:string|null;chips:string[];
+ /** Design loop 207 · 208: how many wolves/gems the stuck step was short when that is 1-2 (the ‘N마리만 더!’ stamp), else null. */
+ near:{n:number;text:string}|null;
+ /** Ribbon subtitle: why the hero fell · Lv · time — the chain already says the counts. */
+ sub:string;
+ /** Two cards that follow the stuck step, drawn with the in-battle button icons. */
+ tactics:[Tactic,Tactic];
+};
+/** The HUD buttons' icon paths (frontier.tsx), shared so a tactic card looks like the button it means. */
+export const ACT_ICON_PATH={attack:'M5 19 19 5M13 5h6v6M8 13l3 3',dash:'M3 12h11M10 6l6 6-6 6M19 5v14',use:'M12 3l5 6-5 12-5-12z',gem:'M3 21h.01M7 17h.01M11 13h.01M17 3l4 4.5-4 5.5-4-5.5z',exit:'M4 12h12M12 6l6 6-6 6M20 4v16'} as const;
+/** The cards per stuck step: wolves → strike/dash, gems → follow the ◆ trail / pick up, exit → run / dash. */
+export function soloTactics(step:ChainStep['id'],metres:number):[Tactic,Tactic]{
+ if(step==='wolf')return [{icon:'attack',key:'Q',head:'1마리면 강타',body:'고리 안에 들어오면 쾅'},{icon:'dash',key:'Space',head:'2마리부터 돌진',body:'뚫고 빠져서 다시 1:1'}];
+ if(step==='gem')return [{icon:'gem',key:null,head:'◆ 점선 따라가기',body:'화면 끝 ◆ 표시가 방향'},{icon:'use',key:'F',head:'옆에 서서 줍기',body:'버튼이 빛나면 누르기'}];
+ return [{icon:'exit',key:null,head:`출구까지 ${metres}m`,body:'⇢ 표시 쪽으로 달리기'},{icon:'dash',key:'Space',head:'막히면 돌진',body:'늑대는 뚫고 지나가기'}];
+}
 /** Wolves this close to the fallen hero count as the pack that brought it down (2.6 m hammer reach + a step). */
 export const SURROUND_METRES=4;
 
@@ -62,7 +79,12 @@ export function soloChainResult(s:Pick<Frontier,'mode'|'phase'|'kills'|'crystals
  const steps=raw.map((x,i)=>({...x,state:i===stuck?'stuck':met[i]?'done':'ahead'} as ChainStep));
  const near=s.enemies.filter(e=>Math.hypot(e.x-s.hero.x,e.z-s.hero.z)<=SURROUND_METRES).length;
  const cause=near>=2?`늑대 ×${near}에게 둘러싸였어요`:near===1?'늑대와 맞서다 쓰러졌어요':null;
- return {steps,cause,chips:[`⭐ Lv${s.level}`,`⏱ ${clock(s.time)}`]};
+ const short=stuck===0?SOLO_EXIT.kills-s.kills:stuck===1?SOLO_EXIT.crystals-s.crystals.length:0;
+ const why=near>=2?`늑대 ×${near}에게 둘러싸임`:near===1?'늑대와 맞서다':null;
+ return {steps,cause,chips:[`⭐ Lv${s.level}`,`⏱ ${clock(s.time)}`],
+  near:short>=1&&short<=2?{n:short,text:`${short}${stuck===0?'마리':'개'}만 더!`}:null,
+  sub:[why,`Lv${s.level}`,clock(s.time)].filter(Boolean).join(' · '),
+  tactics:soloTactics(steps[stuck].id,metres)};
 }
 
 /** Everything the result overlay shows, read from the finished battle. */
@@ -77,7 +99,7 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
  if(s.mode==='solo'){
   const left=Math.max(0,SOLO_EXIT.kills-s.kills),gemsLeft=SOLO_EXIT.crystals-s.crystals.length,metres=Math.round(Math.hypot(s.hero.x-EXIT.x,s.hero.z-EXIT.z));
   plates=[kills,{k:'crystals',icon:'◆',value:`${s.crystals.length}/${SOLO_EXIT.crystals}`,label:'수정',hot:!won&&gemsLeft>0},won?{k:'level',icon:'⭐',value:`Lv${s.level}`,label:'영웅',hot:false}:{k:'level',icon:'⭐',value:`Lv${s.level}`,label:'영웅',hot:false},time];
-  subtitle=won?MODES.solo.name:`수정 ${s.crystals.length}/${SOLO_EXIT.crystals} · 출구까지 ${metres}m`;
+  subtitle=won?MODES.solo.name:soloChainResult(s)?.sub??`수정 ${s.crystals.length}/${SOLO_EXIT.crystals} · 출구까지 ${metres}m`;
   tip=won?(stars<3?{chip:'★3 작전',text:'몰리면 대시로 빠지며 · 체력을 지켜요'}:{chip:'★3',text:'완벽한 원정!'})
    :left>0?{chip:'💨',text:`고리 안에 한 마리만 · 몰리면 돌진! 처치 ${left} 더`}
    :gemsLeft>0?{chip:'◆',text:`빛나는 수정 ${gemsLeft}개를 모아요`}
