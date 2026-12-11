@@ -662,3 +662,27 @@
 @keyframes frontier-here{50%{translate:0 -3px}}
 .frontier-gold-can{margin-left:6px;padding:1px 8px;border-radius:9px;background:#2fbf6a;border:2px solid #e1ffe9;color:#fff;font:900 12px/16px system-ui;font-style:normal;box-shadow:0 2px 0 #13703a;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.frontier .frontier-pads button[data-here] .frontier-ring-need{animation:none}}
+
+/* Design loop 215 · 216 — 변경 지휘 v6: the 작전 사슬 becomes one big 작전 칩 (number · verb · value) plus numbered dots for the other links; the first buildable pad says ‘＋ 여기 짓기!’ before any tower; on desktop the battle UI grows ×1.4–1.45. */
+.frontier-commander:has(.frontier-op){height:58px;padding-right:10px}
+.frontier-op{display:inline-flex;align-items:center;gap:6px}
+.frontier-op-step{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 3px;border-radius:14px;background:linear-gradient(#ffe48a,#f0b53a);box-shadow:0 3px 0 #9a6410,inset 0 2px 0 #fff8;color:#4a2a00;font:900 14px/1 system-ui;white-space:nowrap;animation:frontier-op-in .25s ease-out}
+.frontier-op-step>i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#4a2a00;color:#ffe48a;font:900 12px/1 system-ui;font-style:normal}
+.frontier-op-step small{font:800 11px/1 system-ui;opacity:.78}
+.frontier-op-step[data-state=warn]{background:linear-gradient(#ff8a6a,#e8432a);box-shadow:0 3px 0 #8a1c0c,inset 0 2px 0 #fff6;color:#fff;animation:frontier-op-bounce .6s ease-in-out infinite alternate}
+.frontier-op-step[data-state=warn]>i{background:#fff;color:#e8432a}
+.frontier-op-step[data-state=done]{background:linear-gradient(#9cecb0,#3fbf6a);box-shadow:0 3px 0 #1d7a3c;color:#0d3a1c}
+.frontier-op-dots{display:inline-flex;gap:4px}
+.frontier-op-dots b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff40;color:#fff3d4;font:900 10px/1 system-ui}
+.frontier-op-dots b[data-state=done]{background:#3fbf6a;border-color:#bff5c9;color:#fff}
+.frontier-op-dots b[data-state=skip]{background:#7a3a2a;border-color:#ff8a6a;color:#ffd0c4;text-decoration:line-through}
+@keyframes frontier-op-in{from{transform:scale(.7);opacity:0}}
+@keyframes frontier-op-bounce{to{transform:scale(1.06)}}
+.frontier .frontier-pads .frontier-here-tag{position:absolute;left:50%;bottom:calc(100% + 8px);translate:-50% 0;display:flex;align-items:center;gap:4px;height:24px;padding:0 10px 0 4px;border-radius:12px;background:linear-gradient(#ffe48a,#f0b72c);color:#4a2600;font:900 13px system-ui;font-style:normal;white-space:nowrap;box-shadow:0 3px 0 #9a6a00,0 0 14px #ffd23f99;pointer-events:none;animation:frontier-here 1s ease-in-out infinite}
+.frontier .frontier-pads .frontier-here-tag::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#f0b72c;border-bottom:0}
+@media (min-width:1000px) and (min-height:640px){
+  .frontier[data-mode=command] .frontier-ribbon,.frontier[data-mode=command] .frontier-gate-alarm{zoom:1.4}
+  .frontier[data-mode=command] .frontier-commander,.frontier[data-mode=command] .frontier-orders,.frontier[data-mode=command] .frontier-pause{zoom:1.45}
+  .frontier[data-mode=command] .frontier-pads .frontier-here-tag{zoom:1.25}
+}
+@media(prefers-reduced-motion:reduce){.frontier-op-step,.frontier-op-step[data-state=warn],.frontier .frontier-pads .frontier-here-tag{animation:none}}

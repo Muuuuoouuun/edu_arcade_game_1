@@ -1,4 +1,5 @@
-import { BEACON, CORE, PATH, distance, travel, type Frontier, type Point } from './engine.ts';
+import { BEACON, CORE, PADS, PATH, distance, travel, type Frontier, type Point } from './engine.ts';
+import { padInfo, padVisible } from './gate.ts';
 import { WOOD_ATTACK } from './woodAttack.ts';
 import { BEACON_CAPTURE } from './beacon.ts';
 
@@ -135,4 +136,33 @@ export function commandChain(s: Frontier): ChainStep[] | null {
   const gate: ChainStep = { id: 'gate', text: alarm ? `성문 ${alarm.seconds}초!` : o?.kind === 'gate' ? `성문 ${o.distance}m` : '성문',
     state: alarm ? 'warn' : beacon.state === 'done' || o?.kind === 'gate' ? 'now' : 'todo' };
   return [build, beacon, gate];
+}
+
+export type OpStep = { n: number; id: ChainStep['id']; state: ChainStep['state']; verb: string; value: string; rest: { n: number; id: ChainStep['id']; state: ChainStep['state'] }[] };
+
+/**
+ * The commander card's 작전 칩 (design loop 215 · 216): the chain's live link as one big chip — a warning first, then the
+ * current step, else the first one still to do — with its number, a verb and the link's value; the other links shrink to numbered dots.
+ */
+export function opStep(chain: ChainStep[] | null): OpStep | null {
+  if (!chain?.length) return null;
+  const at = [chain.findIndex(k => k.state === 'warn'), chain.findIndex(k => k.state === 'now'), chain.findIndex(k => k.state === 'todo')].find(i => i >= 0) ?? chain.length - 1;
+  const k = chain[at];
+  const verb = k.state === 'warn' ? '성문으로!' : k.id === 'build' ? '노포 짓기' : k.id === 'beacon' ? (/%$/.test(k.text) ? '봉화 확보' : '봉화로') : '성문 지키기';
+  const value = k.text.replace(/^(노포|봉화|성문)\s*/, '');
+  return { n: at + 1, id: k.id, state: k.state, verb, value, rest: chain.flatMap((c, i) => i === at ? [] : [{ n: i + 1, id: c.id, state: c.state }]) };
+}
+
+/** While the 작전 is still ‘노포 짓기’ with no tower up, the buildable pad nearest the hero gets the ‘＋ 여기 짓기!’ tag (215 · 216). */
+export function firstBuildPad(s: Frontier): number | null {
+  if (s.towers.length || commandChain(s)?.[0].state !== 'now') return null;
+  let best: number | null = null, bestD = Infinity;
+  PADS.forEach((p, i) => {
+    if (!padVisible(s.mode, i)) return;
+    const info = padInfo(s, i);
+    if (info.kind !== 'build' || info.short > 0) return;
+    const d = distance(s.hero, p);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
 }

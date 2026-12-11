@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, BEACON, createFrontier, CORE, distance, PATH, stepFrontier } from './engine.ts';
-import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain } from './commandView.ts';
+import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain, opStep, firstBuildPad } from './commandView.ts';
 
 const playing = () => actFrontier(createFrontier('command'), { type: 'start' });
 
@@ -125,4 +125,26 @@ test('작전 사슬: build two, take the beacon, hold the gate (design loop 164)
   assert.equal(warn.state, 'warn');
   assert.equal(warn.text, `성문 ${emptyGate(run)!.seconds}초!`, 'same seconds as the empty-gate ribbon');
   assert.equal(commandChain(createFrontier('defense')), null);
+});
+
+test('작전 칩: one big live step, the rest as numbered dots; first-build tag (design loop 216)', () => {
+  const s = playing();
+  const start = opStep(commandChain(s))!;
+  assert.deepEqual([start.n, start.verb, start.value], [1, '노포 짓기', '0/2']);
+  assert.deepEqual(start.rest.map(r => `${r.n}:${r.state}`), ['2:todo', '3:todo']);
+  const pad = firstBuildPad(s);
+  assert.notEqual(pad, null, 'a buildable pad is tagged at the start');
+  const left = actFrontier(s, { type: 'move', point: RALLY });
+  const go = opStep(commandChain(left))!;
+  assert.equal(go.n, 2); assert.equal(go.verb, '봉화로'); assert.match(go.value, /^\d+m$/);
+  assert.deepEqual(go.rest.map(r => `${r.n}:${r.state}`), ['1:skip', '3:todo']);
+  assert.equal(firstBuildPad(left), null, 'no tag once the squad has left');
+  assert.equal(firstBuildPad({ ...s, towers: [{ pad: pad! }] as typeof s.towers }), null, 'no tag after the first tower');
+  let run = left;
+  for (let i = 0; i < 400 && !emptyGate(run); i++) run = stepFrontier(run, .1);
+  const warn = opStep(commandChain(run))!;
+  assert.deepEqual([warn.n, warn.state, warn.verb, warn.value], [3, 'warn', '성문으로!', `${emptyGate(run)!.seconds}초!`]);
+  const done = opStep([{ id: 'build', state: 'done', text: '노포 2/2' }, { id: 'beacon', state: 'done', text: '봉화 ✓' }, { id: 'gate', state: 'done', text: '성문' }])!;
+  assert.equal(done.n, 3);
+  assert.equal(opStep(null), null);
 });
