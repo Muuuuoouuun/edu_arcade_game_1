@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, weakOp } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, weakOp } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -352,4 +352,13 @@ test('seenCue: with one card up, seen cards on the other side are candidates and
   assert.equal(seenCue(5, seen, [6]), null, 'not seen');
   assert.equal(seenCue(1, seen, []), null, 'nothing up');
   assert.equal(seenCue(1, seen, [6, 8]), null, 'two up: the turn is resolving');
+});
+
+test('quiz next: the topic after this one in a mixed deck, across block edges (design loop 218)', () => {
+  const mixed = makeQuizDeck('mixed', 7).map(q => q.topic);
+  assert.deepEqual(quizNext(mixed, 5), { topic: mixed[6], glyph: QUIZ_GLYPH[mixed[6]] });
+  assert.equal(quizNext(mixed, 3)!.topic, mixed[4], 'the last of a block points into the next block');
+  assert.notEqual(quizNext(mixed, 0)!.topic, mixed[0]);
+  assert.equal(quizNext(mixed, mixed.length - 1), null, 'no next on the last question');
+  assert.equal(quizNext(makeQuizDeck('flags', 7).map(q => q.topic), 2), null, 'single topic: no chip');
 });

@@ -272,6 +272,18 @@ export function quizWheel(topics: string[], index: number): WheelSlot[] | null {
   return block.map((topic, i) => ({ topic, glyph: QUIZ_GLYPH[topic] ?? '?', state: start + i < index ? 'done' : start + i === index ? 'on' : 'next' }));
 }
 
+export type QuizNext = { topic: string; glyph: string };
+
+/**
+ * The topic after this one in a mixed deck (design loop 217 · 218): the card's ‘다음 [사]’ chip replaces the four-dot wheel.
+ * Null for a single-topic deck (no wheel) and on the last question.
+ */
+export function quizNext(topics: string[], index: number): QuizNext | null {
+  if (!quizWheel(topics, index) || index + 1 >= topics.length) return null;
+  const topic = topics[index + 1];
+  return { topic, glyph: QUIZ_GLYPH[topic] ?? '?' };
+}
+
 /* Design loop 86: memory card table — fixed card tilts, matched marks with both words, pair stamp. */
 
 const CARD_TILTS = [-2.5, -1.5, -0.8, 0.8, 1.5, 2.5] as const;

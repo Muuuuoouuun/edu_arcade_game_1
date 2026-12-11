@@ -1,15 +1,15 @@
 import { QUIZ_TOPICS } from '../games/quizData';
 import type { QuizQuestion as Question } from '../games/quizData';
 import { QUIZ_GLYPH } from '../games/playHud';
-import type { QuizBead, WheelSlot } from '../games/playHud';
+import type { QuizBead, QuizNext } from '../games/playHud';
 
-export function QuizQuestion({ question, index, wheel, aha, beads, onNext }: { question: Question; index: number; wheel: WheelSlot[] | null; aha: boolean; beads: { beads: QuizBead[]; correct: number; total: number } | null; onNext: () => void }) {
+export function QuizQuestion({ question, index, next, aha, beads, onNext }: { question: Question; index: number; next: QuizNext | null; aha: boolean; beads: { beads: QuizBead[]; correct: number; total: number } | null; onNext: () => void }) {
   const label = QUIZ_TOPICS[question.topic].label;
   return <div className={`quiz-question ${question.flag ? 'with-flag' : ''}`} data-topic={question.topic}>
     <div className="quiz-question-meta">
       <b className="quiz-medal" data-topic={question.topic} aria-hidden="true">{QUIZ_GLYPH[question.topic]}</b>
       <span className="quiz-q">{label} · Q{index + 1}</span>
-      {wheel ? <span className="quiz-wheel" role="img" aria-label={`주제 순서 ${wheel.map(s => QUIZ_TOPICS[s.topic as keyof typeof QUIZ_TOPICS].label).join(', ')}`}>{wheel.map((slot, i) => <i key={i} data-topic={slot.topic} data-state={slot.state}>{slot.glyph}</i>)}</span> : null}
+      {next ? <span className="quiz-next" role="img" aria-label={`다음 주제 ${QUIZ_TOPICS[next.topic as keyof typeof QUIZ_TOPICS]?.label ?? next.topic}`}><small aria-hidden="true">다음</small><i data-topic={next.topic} aria-hidden="true">{next.glyph}</i></span> : null}
     </div>
     <div className="quiz-prompt" key={question.id}>
       {question.flag ? <img className="quiz-flag" src={`/flags/${question.flag}.svg`} alt={question.flagDescription} draggable={false}/> : null}
@@ -18,7 +18,7 @@ export function QuizQuestion({ question, index, wheel, aha, beads, onNext }: { q
     {aha ? <button className="quiz-aha" onClick={onNext} aria-label={`아하! 정답은 ${question.answer}. ${question.explanation} 눌러서 다음 문제`}>
       <b>아하! 정답은 {question.answer}</b><span>{question.explanation}</span><i className="quiz-aha-bar" aria-hidden="true"/>
     </button> : beads ? <div className="quiz-beads" role="img" aria-label={`지금까지 ${beads.total}문제 중 ${beads.correct}개 정답`}>
-      {beads.beads.map((b, i) => <i key={beads.total - beads.beads.length + i} data-ok={b.ok || undefined}>{b.ok ? b.glyph : '✕'}</i>)}
+      {beads.beads.map((b, i) => <i key={beads.total - beads.beads.length + i} data-ok={b.ok || undefined} data-miss={!b.ok || undefined}>{b.ok ? b.glyph : '✕'}</i>)}
       <i data-now="">?</i>
       <b>정답 <em>{beads.correct}</em>/{beads.total}</b>
     </div> : null}

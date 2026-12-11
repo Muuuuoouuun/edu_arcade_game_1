@@ -845,10 +845,6 @@ main.game-quiz .ribbon-feedback>span[aria-hidden]{visibility:hidden}
 main.game-quiz .quiz-question-meta{display:flex;align-items:center;gap:8px}
 .quiz-medal{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--t);color:#fff;font:900 15px/1 system-ui;border:3px solid #fff;box-shadow:0 3px 0 #0003,0 0 0 2px var(--t)}
 .quiz-q{margin-right:auto;font:900 14px/1.2 system-ui;color:var(--t)}
-.quiz-wheel{display:flex;gap:5px;align-items:center}
-.quiz-wheel i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--t);color:#fff;font:900 11px/1 system-ui;font-style:normal;opacity:.35}
-.quiz-wheel i[data-state=done]{opacity:.75}
-.quiz-wheel i[data-state=on]{opacity:1;scale:1.2;box-shadow:0 0 0 2px #fff,0 0 0 4px #ffd23f}
 main.game-quiz .quiz-prompt h2{color:#2a2440;font-weight:900}
 .quiz-aha{display:block;position:relative;width:100%;margin-top:4px;padding:7px 12px 12px 46px;border:0;border-radius:16px;background:linear-gradient(#fff6c8,#ffe48a);box-shadow:0 5px 0 #d9a520;text-align:left;font:700 14px/1.4 system-ui;color:#4a3700;cursor:pointer;animation:pop .2s ease}
 .quiz-aha:before{content:'💡';position:absolute;left:12px;top:7px;font-size:22px}
@@ -1383,3 +1379,21 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .tr-ped-quest{height:26px;font-size:14px;padding-right:10px}.tr-ped-quest i{width:18px;height:18px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.tr-hero{transition:none}}
+
+/* Design loop 217 · 218 — 상식 팡팡 플레이 v4 (QuizPlayV4): a missed bead reads as a miss (pink ✕, not the grey of a blank), bigger beads and tally; the four-dot topic wheel becomes one ‘다음 [사]’ chip; on desktop the question card and answer grid widen so a question fits on one line. */
+.quiz-next{display:flex;align-items:center;gap:5px;flex:none}
+.quiz-next small{font:400 12px var(--round);color:#8a80a8}
+.quiz-next i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--t);color:#fff;font:900 12px/1 system-ui;font-style:normal;border:2px solid #fff;box-shadow:0 2px 0 #0002,0 0 0 1.5px var(--t)}
+.quiz-beads{gap:7px}
+.quiz-beads i{width:26px;height:26px;font-size:13px}
+.quiz-beads i[data-miss]{background:#ffd9df;color:#e04463;box-shadow:0 2px 0 #e0446355}
+.quiz-beads b{font-size:16px}.quiz-beads b em{font-size:20px}
+@media (max-width:480px){.quiz-beads{gap:4px}.quiz-beads i{width:21px;height:21px;font-size:11px}.quiz-beads b{font-size:13px}.quiz-beads b em{font-size:16px}.quiz-next i{width:20px;height:20px;font-size:10px}}
+@media (orientation:landscape) and (max-height:500px){.quiz-beads i{width:24px;height:24px}}
+@media (min-width:1000px) and (min-height:700px){
+  .app-shell main.game-quiz .quiz-question{max-width:none;width:min(820px,76vw);padding:26px 36px}
+  .app-shell main.game-quiz .quiz-prompt h2{font-size:38px;line-height:1.25}
+  .app-shell main.game-quiz .answers{width:min(820px,76vw);max-width:none;gap:16px}
+  .app-shell main.game-quiz .answer-bubble{min-height:110px;font-size:30px}
+  .app-shell main.game-quiz .quiz-question-meta{font-size:15px}
+}
