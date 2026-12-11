@@ -1,7 +1,7 @@
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { MEDAL_LABEL, MEDAL_ORDER, nearestMedals, pipProgress, plaqueStep, recordTickets, stepMedal, trophySummary } from '../lib/trophyRoom';
+import { MEDAL_LABEL, MEDAL_ORDER, nearestMedals, pipProgress, plaqueStep, questRanks, recordTickets, stepMedal, trophySummary } from '../lib/trophyRoom';
 import type { Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { HubBar, Trophy } from './HubBar';
@@ -19,6 +19,7 @@ export function Records({ rounds, stats, name, sound, onPlay, onBack, onSound, o
 }) {
   const sum = trophySummary(rounds, stats);
   const quests = nearestMedals(stats, SHELF, 3);
+  const ranks = questRanks(quests), lead = quests[0];
   const tickets = recordTickets(rounds, 6);
   const empty = rounds.length === 0;
   return <main className={`hub trophy${empty ? ' is-first' : ''}`} id="main">
@@ -39,9 +40,18 @@ export function Records({ rounds, stats, name, sound, onPlay, onBack, onSound, o
         <ul className="tr-medals" aria-label={`다이아 ${sum.medals.diamond}개, 금메달 ${sum.medals.gold}개, 은메달 ${sum.medals.silver}개, 동메달 ${sum.medals.bronze}개`}>
           {(['diamond', 'gold', 'silver', 'bronze'] as Medal[]).map(m => <li key={m} aria-hidden="true"><i className={`tr-medal tr-${m}`}>{MEDAL_MARK[m]}</i>{sum.medals[m]}</li>)}
         </ul>
+        <ul className="tr-cab" aria-label={`다이아 ${sum.medals.diamond}개, 금메달 ${sum.medals.gold}개, 은메달 ${sum.medals.silver}개, 동메달 ${sum.medals.bronze}개`}>
+          {(['diamond', 'gold', 'silver', 'bronze'] as Medal[]).map(m => <li key={m} aria-hidden="true" data-zero={sum.medals[m] ? undefined : ''}><i className={`tr-medal tr-${m}`}>{MEDAL_MARK[m]}</i><b>{sum.medals[m]}</b><small>{MEDAL_LABEL[m]}</small></li>)}
+        </ul>
         {quests.length ? <section className="tr-quests" aria-labelledby="tr-q-title">
           <h3 id="tr-q-title" className="tr-qh">메달 도전<span aria-hidden="true">{quests.length}</span></h3>
-          <ol>{quests.map(q => <li key={q.game}><button className="tr-quest" onClick={() => onPlay(q.game)} aria-label={`${GAME_INFO[q.game].title}: ${MEDAL_LABEL[q.next]}까지 ${n(q.toNext)}점, 도전`}>
+          {lead ? <button className="tr-hero" onClick={() => onPlay(lead.game)} aria-label={`다음 메달 1번, ${GAME_INFO[lead.game].title}: ${MEDAL_LABEL[lead.next]} 메달까지 ${n(lead.toNext)}점, 도전`}>
+            <Art kind={GAME_INFO[lead.game].art} className="tr-hero-art"/>
+            <span className="tr-hero-text" aria-hidden="true"><small>다음 메달 · {GAME_INFO[lead.game].title}</small><b><em className={`tr-hero-m tr-hm-${lead.next}`}>{MEDAL_LABEL[lead.next]}</em> 메달까지 <strong>{n(lead.toNext)}</strong>점</b><i className="tr-quest-bar"><i style={{ width: `${lead.fill * 100}%` }}/></i></span>
+            <span className="tr-hero-go" aria-hidden="true">{GAME_INFO[lead.game].title} 도전!</span>
+          </button> : null}
+          <ol>{quests.map((q, i) => <li key={q.game} className={i === 0 ? 'is-lead' : undefined}><button className="tr-quest" onClick={() => onPlay(q.game)} aria-label={`${i + 1}번, ${GAME_INFO[q.game].title}: ${MEDAL_LABEL[q.next]}까지 ${n(q.toNext)}점, 도전`}>
+            <i className="tr-q-num" aria-hidden="true">{i + 1}</i>
             <Art kind={GAME_INFO[q.game].art} className="tr-quest-art"/>
             <span className="tr-quest-text" aria-hidden="true"><b>{MEDAL_LABEL[q.next]}까지 {n(q.toNext)}</b><small>{GAME_INFO[q.game].title}</small><i className="tr-quest-bar"><i style={{ width: `${q.fill * 100}%` }}/></i></span>
             <em className="tr-quest-go" aria-hidden="true"/>
@@ -52,9 +62,11 @@ export function Records({ rounds, stats, name, sound, onPlay, onBack, onSound, o
     <section className="tr-shelf" aria-label="게임별 기록">
       <ul>{SHELF.map(id => {
         const info = GAME_INFO[id], played = stats[id].plays > 0, best = stats[id].best, medal = stepMedal(id, best), plaque = plaqueStep(id, best);
+        const rank = ranks[id];
         const goal = plaque ? plaque.next ? `${MEDAL_LABEL[plaque.next]}까지 ${n(plaque.toNext)}점` : '최고 단계' : '';
         return <li key={id}><button className={`tr-ped hub-c-${info.color}${played ? '' : ' is-empty'}`} onClick={() => onPlay(id)}
-          aria-label={`${info.title}${played ? `, 최고 ${n(best)}점, ${stats[id].plays}판${medal ? `, ${MEDAL_LABEL[medal]} 메달` : ''}${goal ? `, ${goal}` : ''}` : plaque?.next ? `, ${MEDAL_LABEL[plaque.next]} ${n(plaque.nextAt)}점 도전` : ', 아직 기록 없음'}, 플레이`}>
+          aria-label={`${info.title}${played ? `, 최고 ${n(best)}점, ${stats[id].plays}판${medal ? `, ${MEDAL_LABEL[medal]} 메달` : ''}${goal ? `, ${goal}` : ''}` : plaque?.next ? `, ${MEDAL_LABEL[plaque.next]} ${n(plaque.nextAt)}점 도전` : ', 아직 기록 없음'}${rank ? `, 메달 도전 ${rank}번` : ''}, 플레이`}>
+          {rank ? <span className="tr-ped-quest" aria-hidden="true"><i>{rank}</i>도전</span> : null}
           {medal ? <i className={`tr-medal tr-${medal} tr-ped-medal`} aria-hidden="true">{MEDAL_MARK[medal]}</i> : plaque ? <i className="tr-medal tr-none tr-ped-medal" aria-hidden="true">?</i> : null}
           <Art kind={info.art} className="tr-ped-art"/>
           {played && plaque ? <span className={`tr-plaque has-step${plaque.next ? '' : ' is-max'}`} aria-hidden="true">

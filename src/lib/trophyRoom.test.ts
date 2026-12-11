@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gameMedal, nearestMedal, nearestMedals, pipProgress, plaqueStep, recentTrend, recordTickets, stepMedal, trophySummary } from './trophyRoom.ts';
+import { gameMedal, nearestMedal, nearestMedals, questRanks, pipProgress, plaqueStep, recentTrend, recordTickets, stepMedal, trophySummary } from './trophyRoom.ts';
 import { starTotal } from './hubLobby.ts';
 import type { RoundRecord } from './storage.ts';
 
@@ -76,4 +76,15 @@ test('tickets carry the medal step a round reached for the first time', () => {
   const rounds = [r('math', 300, 3, 1), r('math', 600, 6, 2), r('math', 550, 9, 3), r('math', 1600, 9, 4), r('race', 2000, 9, 5), r('word', 700, 5, 6)];
   const t = recordTickets(rounds, 6);
   assert.deepEqual(t.map(x => [x.game, x.score, x.record, x.medal]), [['word', 700, true, 'bronze'], ['race', 2000, true, null], ['math', 1600, true, 'silver'], ['math', 550, false, null], ['math', 600, true, 'bronze'], ['math', 300, true, null]]);
+});
+
+test('questRanks numbers the 도전 board in order and skips games off it (213 · 214)', () => {
+  const games = ['math', 'word', 'memory', 'quiz', 'race'] as const;
+  const stats = { math: { best: 3293, plays: 3 }, word: { best: 1620, plays: 1 }, memory: { best: 900, plays: 1 }, quiz: { best: 1450, plays: 1 }, race: { best: 2210, plays: 1 } };
+  const q = nearestMedals(stats, [...games], 3);
+  const r = questRanks(q);
+  assert.deepEqual(q.map(x => r[x.game]), [1, 2, 3]);
+  assert.equal(Object.keys(r).length, 3);
+  assert.equal(r.race, undefined, 'kart has no medal steps, so no badge');
+  assert.deepEqual(questRanks([]), {});
 });

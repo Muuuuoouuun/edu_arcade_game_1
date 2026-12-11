@@ -1348,3 +1348,38 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .ps-tray>i[data-on]{background:linear-gradient(90deg,#8b6cff 50%,#4fd1a5 50%);border-color:#f2b51b}
 @media(max-height:430px){.ps-medal{padding:32px 22px 8px}.ps-goal{margin-top:26px}}
 @media(prefers-reduced-motion:reduce){.ps-node[data-next]::before{animation:none;opacity:.8}}
+
+/* Design loop 213 · 214 — 내 기록 v4 (RecordsV4): 도전 rows numbered ①②③ and the same number as a ‘n 도전’ badge on that game's pedestal; on desktop a four-slot medal cabinet and the first quest lifted into a big next-medal hero; new-medal stickers sit inline beside the score. */
+.tr-q-num{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-right:-3px;border-radius:50%;background:#ff5e3a;color:#fff;font:normal 11px/1 var(--round);box-shadow:0 2px 0 #b83a14}
+.tr-ped-quest{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 3px;border-radius:11px;background:linear-gradient(#ff9a4c,#ff5e3a);border:2px solid #fff;box-shadow:0 3px 0 #c13d1e;color:#fff;font:400 12px/1 var(--round)}
+.tr-ped-quest i{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#fff;color:#e8592c;font:normal 10px/1 var(--round)}
+.tr-cab,.tr-hero{display:none}
+.tr-ticket .tr-stk{position:static;transform:none;rotate:none;display:inline-flex;align-items:center;gap:2px;width:auto;height:22px;padding:0 7px 0 3px;margin-left:2px;border-radius:11px;border-width:1.5px;font:normal 11px/1 var(--round);box-shadow:0 2px 0 #0002}
+.tr-ticket .tr-stk.tr-diamond{background:linear-gradient(#b8f3ff,#3fb6e0);color:#0e5470}.tr-ticket .tr-stk.tr-gold{background:linear-gradient(#ffe27a,#e0a20e);color:#7a4a00}.tr-ticket .tr-stk.tr-silver{background:linear-gradient(#f3f6fb,#9aa6b8);color:#4a5568}.tr-ticket .tr-stk.tr-bronze{background:linear-gradient(#e7a46a,#b86a2e);color:#fff}
+.tr-ticket .tr-stk small{position:static;translate:none;display:inline;padding:0;background:none;color:inherit;font:400 10px/1 var(--round);letter-spacing:0}
+@media (orientation:portrait){.tr-q-num{position:absolute;left:42px;top:6px;width:18px;height:18px;margin:0;font-size:10px}}
+@media (orientation:landscape) and (max-height:500px){.tr-q-num{width:18px;height:18px;font-size:10px}.tr-ped-quest{left:6px;top:6px;height:20px;font-size:11px}}
+@media (min-width:900px) and (min-height:620px){
+  .tr-stage .tr-medals{display:none}
+  .tr-cab{display:flex;gap:8px;width:100%;list-style:none;margin:6px 0 0;padding:0}
+  .tr-cab li{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border-radius:14px;background:#ffffff1f;border:2px solid #ffffff33;color:#fff}
+  .tr-cab .tr-medal{width:38px;height:38px;font-size:15px}
+  .tr-cab b{font:400 22px/1.1 var(--round)}
+  .tr-cab small{font:400 11px var(--round);opacity:.85}
+  .tr-cab li[data-zero]{opacity:.55}
+  .tr-quests li.is-lead{display:none}
+  .tr-hero{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%;margin:0 0 10px;padding:10px 12px;border:0;border-radius:18px;background:linear-gradient(#fff,#f4eeff);box-shadow:0 5px 0 #4a2bb0,0 0 0 3px #ffd96b;color:#3b2690;text-align:left;cursor:pointer;transition:transform .08s}
+  .tr-hero:active{transform:translateY(3px);box-shadow:0 2px 0 #4a2bb0,0 0 0 3px #ffd96b}
+  .tr-hero:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+  .tr-hero .tr-hero-art{flex:none;width:60px;height:60px;object-fit:contain}
+  .tr-hero-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .tr-hero-text small{font:400 12px var(--round);color:#8a6bd8}
+  .tr-hero-text b{font:400 20px/1.1 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tr-hero-text strong{font-weight:inherit;color:#3b2690}
+  .tr-hero-m{font-style:normal;color:#8a93a6}.tr-hm-bronze{color:#b4652c}.tr-hm-gold{color:#d89a00}.tr-hm-diamond{color:#3aa6d8}
+  .tr-hero .tr-quest-bar{height:10px;margin:0;border-radius:5px}
+  .tr-hero-go{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:16px;background:linear-gradient(#ff9a4c,#ff5e3a);box-shadow:0 5px 0 #c13d1e,inset 0 2px 0 #ffffff55;color:#fff;font:400 19px var(--round)}
+  .tr-hero-go::before{content:'';border:8px solid transparent;border-left:13px solid #fff;border-right:0}
+  .tr-ped-quest{height:26px;font-size:14px;padding-right:10px}.tr-ped-quest i{width:18px;height:18px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.tr-hero{transition:none}}

@@ -48,6 +48,13 @@ export function nearestMedals(stats: Partial<Record<GameId, { best: number; play
   return all.slice(0, Math.max(0, n)).map(({ game, next, toNext, best, nextAt, fill }) => ({ game, next, toNext, best, nextAt, fill }));
 }
 
+/** 도전 number per game (design loop 213 · 214): quest i → badge ‘i+1 도전’ on that game's pedestal, so the list and the shelf point at each other. */
+export function questRanks(quests: { game: GameId }[]): Partial<Record<GameId, number>> {
+  const out: Partial<Record<GameId, number>> = {};
+  quests.forEach((q, i) => { if (out[q.game] === undefined) out[q.game] = i + 1; });
+  return out;
+}
+
 /** The game whose next medal is the smallest share of its step away; played games win ties. Null when every step is done. */
 export function nearestMedal(stats: Partial<Record<GameId, { best: number; plays: number }>>, games: GameId[]): NearestMedal | null {
   const q = nearestMedals(stats, games, 1)[0];
