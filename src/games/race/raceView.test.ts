@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRace, LAP_LENGTH, LANES, METERS_PER_UNIT, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, lossTally, LOSS_GLYPH, SLOW_COST, kartReady } from './raceView.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, lossTally, LOSS_GLYPH, SLOW_COST, kartReady, pitRoad } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -159,4 +159,27 @@ test('이유별 합계 (design loop 198): slow · empty · miss order, zeros lef
   assert.deepEqual(lossTally([cell(null), cell('empty')]), [{ loss: 'empty', count: 1 }]);
   assert.deepEqual(lossTally([cell(null)]), []);
   assert.deepEqual(Object.values(LOSS_GLYPH), ['🐢', '꽝', '💨']);
+});
+
+test('레이스 길 at the pit stop (design loop 206): order like racePlace, the gap to the kart just ahead', () => {
+  const rival = (name: string, distance: number, finishTime: number | null = null) => ({ name, distance, x: 0, pace: 100, slow: 0, finishTime });
+  const mid = pitRoad({ distance: 3500, rivals: [rival('라임', 3628), rival('코코', 4000), rival('루키', 3100)] });
+  assert.deepEqual(mid.order.map(k => `${k.place}${k.name}${k.next ? '*' : ''}`), ['1코코', '2라임*', '3나', '4루키']);
+  assert.equal(mid.place, 3); assert.equal(mid.lap, 2);
+  assert.equal(mid.gap, Math.round(128 * 0.47), 'metres to 라임, in the same scale as the road sign');
+  assert.deepEqual(mid.goal, ['정답 상자 = 부스트로 ', '라임', ' 추월!']);
+  assert.equal(mid.aria, '3위, 2바퀴째, 2위 라임까지 60m');
+  assert.deepEqual(mid.flags, [1 / 3, 2 / 3]);
+  assert.ok(Math.abs(mid.me - 3500 / 9000) < 1e-9);
+  assert.deepEqual(mid.order.map(k => k.rival), [1, 0, null, 2], 'rival index keeps the mini-course colour');
+  const lead = pitRoad({ distance: 5000, rivals: [rival('라임', 100), rival('코코', 200), rival('루키', 300)] });
+  assert.equal(lead.place, 1); assert.equal(lead.gap, null);
+  assert.deepEqual(lead.goal, ['', '1위 달리는 중!', ' 이대로 결승까지']);
+  assert.equal(lead.aria, '1위, 2바퀴째, 선두');
+  const home = pitRoad({ distance: 8800, rivals: [rival('라임', 9000, 61), rival('코코', 8000), rival('루키', 7000)] });
+  assert.equal(home.order[0].name, '라임'); assert.equal(home.gap, null, 'a finished kart cannot be caught');
+  assert.equal(home.goal[1], '남은 자리');
+  const tie = pitRoad({ distance: 100, rivals: [rival('라임', 100.2), rival('코코', 9000, 70), rival('루키', 9000, 64)] });
+  assert.deepEqual(tie.order.slice(0, 2).map(k => k.name), ['루키', '코코'], 'finishers by time');
+  assert.equal(tie.gap, 1, 'never 0m');
 });

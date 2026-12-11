@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady } from '../games/race/raceView';
+import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -87,8 +87,13 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       {s.phase === 'countdown' ? <div className="race-countdown" role="status"><strong>{Math.max(1, Math.ceil(s.countdown))}</strong><p>자동으로 출발해요. 준비!</p></div> : null}
     </section>
     {s.phase === 'paused' && !blocked ? <PlaySheet title="레이스 일시 정지" ribbon="피트 스톱" go="출발!" onGo={game.resume}
-      chips={[{ icon: '🏁', text: `${racePlace(s)}위` }, { icon: '🔄', text: `${raceLap(s)}/3 바퀴` }, { icon: '⏱', text: `${clock.label} 남음` }, { k: 'pair', icon: '?', text: `${correct}/${s.reviews.length} 상자`, sr: '정답' }]}
-      tip={racePauseTip(Boolean(gate), gate ? null : nextGate ? (nextGate.at - s.distance) * METERS_PER_UNIT : null)}
+      chips={[{ icon: '⏱', text: `${clock.label} 남음` }, { k: 'box', icon: '', text: <>상자<span className="ps-boxes" aria-hidden="true">{answerStreak(s).map((c, i) => <i key={i} data-cell={c}>{c === 'ok' ? '✓' : c === 'bad' ? '✕' : null}</i>)}</span></>, sr: ` 정답 ${correct}개, 지나간 상자 ${s.reviews.length}개 / ${s.gates.length}개` }]}
+      track={(() => { const road = pitRoad(s); return <div className="ps-medal ps-pit" role="img" aria-label={road.aria}>
+        <div className="ps-lane" aria-hidden="true"><i className="ps-fill" style={{ width: `${road.me * 100}%` }}/>{road.flags.map((f, i) => <span key={f} className="ps-lapflag" style={{ left: `${f * 100}%` }}><small>{i + 2}바퀴</small></span>)}<span className="ps-finish"/>
+          <span className="ps-kart" style={{ left: `${road.me * 100}%` }}>★</span><b className="ps-me" style={{ left: `${Math.max(.05, road.me) * 100}%` }}>{road.place}위</b></div>
+        <div className="ps-order" aria-hidden="true">{road.order.map((k, i) => <Fragment key={k.name}>{i ? k.me && road.gap !== null ? <em className="ps-gap">◂{road.gap}m</em> : <span className="ps-dot">·</span> : null}<span className="ps-racer" data-me={k.me || undefined} data-next={k.next || undefined} data-rival={k.rival ?? undefined}><i>{k.me ? '★' : k.place}</i><b>{k.name}</b></span></Fragment>)}</div>
+        <p className="ps-goal" aria-hidden="true"><span>{road.goal[0]}<em>{road.goal[1]}</em>{road.goal[2]}</span></p>
+      </div>; })()}
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }]}/> : null}
     {s.phase === 'finished' ? (() => {
       const place = racePlace(s), finished = s.finishReason === 'finish', podium = racePodium(s), gap = podiumGap(podium), loss = lossLine(podium, s.reviews);

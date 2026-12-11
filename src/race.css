@@ -257,3 +257,32 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 .race-best>span{display:flex;flex-direction:column;line-height:1.05}.race-best>span small{font-family:system-ui;font-size:10px;font-weight:800;color:#9a6420}
 @media (orientation:portrait){.race-steps{gap:7px}.race-ready-chips{justify-content:center}.race-step-q{padding:0 7px;font-size:11px}}
 @media (max-height:430px){.race-steps{margin:10px 0 8px}.race-ready-chips{margin-bottom:8px}}
+
+/* Design loop 205 · 206 — pit stop 레이스 길: the medal-road panel (202) as a track. Gold fill = driven,
+   white flags where laps 2 and 3 start, a chequered finish, the ★ kart with its place, then the running
+   order in the mini course's colours with the gap to the kart just ahead, and one overtake line. */
+.ps-pit{width:min(440px,calc(100vw - 40px));padding:34px 26px 10px}
+.ps-lane{position:relative;height:22px;border-radius:11px;background:#47476a;box-shadow:inset 0 2px 0 #0006,0 0 0 3px #2a2a44}
+.ps-lane::before{content:'';position:absolute;left:8px;right:8px;top:50%;border-top:2px dashed #ffffff66}
+.ps-lane>.ps-fill{opacity:.9}
+.ps-lapflag{position:absolute;top:-8px;width:3px;height:38px;margin-left:-1.5px;border-radius:2px;background:#fff}
+.ps-lapflag>small{position:absolute;top:40px;left:50%;transform:translateX(-50%);font:800 10px/1 system-ui,sans-serif;color:#c9bdff;white-space:nowrap}
+.ps-finish{position:absolute;right:-6px;top:-8px;width:14px;height:38px;border-radius:3px;border:2px solid #fff;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/7px 7px}
+.ps-kart{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:#ffcf4a;border:3px solid #8051e9;box-shadow:0 0 0 2px #fff,0 3px 0 #0006;color:#5a2d00;font:900 15px/1 system-ui,sans-serif}
+.ps-pit .ps-me{margin-bottom:12px;z-index:3}
+.ps-order{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:30px}
+.ps-racer{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 4px;border-radius:14px;background:#ffffff1a;font:900 13px/1 system-ui,sans-serif;color:#e6defc;white-space:nowrap}
+.ps-racer>i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:#ff8a3d;color:#fff;font:900 11px/1 system-ui,sans-serif;font-style:normal}
+.ps-racer[data-rival="1"]>i{background:#56c98a}.ps-racer[data-rival="2"]>i{background:#3fd0c9}
+.ps-racer[data-me]{background:#ffcf4a;color:#5a2d00}.ps-racer[data-me]>i{background:#ffcf4a;border-color:#8051e9;color:#5a2d00}
+.ps-racer[data-next]{box-shadow:0 0 0 2px #ffe27a}
+.ps-gap{font:900 12px/1 system-ui,sans-serif;font-style:normal;color:#ffe27a;white-space:nowrap}
+.ps-dot{color:#9d8fe0;font-weight:900}
+.ps-pit .ps-goal{margin-top:8px}
+.ps-boxes{display:inline-flex;gap:3px;margin-left:4px}
+.ps-boxes>i{display:grid;place-items:center;width:16px;height:18px;border-radius:4px;background:#e9e4ff;color:#fff;font:900 11px/1 system-ui,sans-serif;font-style:normal}
+.ps-boxes>i[data-cell=ok]{background:#3fbf7f}.ps-boxes>i[data-cell=bad]{background:#ff6b6b}.ps-boxes>i[data-cell=now]{background:#ffd23f}
+.ps-chips>li[data-k=box]{border-color:#a8e6c6;box-shadow:0 3px 0 #6cc79a;color:#1d6b49}
+@media(max-width:400px){.ps-pit{padding:32px 18px 10px}.ps-order{gap:2px}.ps-racer{padding:0 6px 0 3px;font-size:12px;gap:3px}.ps-gap{font-size:11px}}
+.ps-racer>b{font:inherit}
+@media(max-width:360px){.ps-racer:not([data-me]):not([data-next])>b{display:none}.ps-racer:not([data-me]):not([data-next]){padding:0 3px}}

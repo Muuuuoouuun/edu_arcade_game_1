@@ -72,6 +72,33 @@ export function racePauseTip(inGate: boolean, metersToBox: number | null): strin
   return '마지막 스퍼트! 결승선까지 달려요';
 }
 
+export type PitKart = { name: string; place: number; me: boolean; next: boolean; rival: number | null };
+export type PitRoad = { me: number; place: number; lap: number; flags: number[]; order: PitKart[]; gap: number | null; goal: [string, string, string]; aria: string };
+
+/**
+ * 레이스 길 for the pit stop (design loop 205 · 206): how far the player has driven, where laps 2 and 3
+ * start, the running order (the same rule as `racePlace`: a rival ahead or already home is above),
+ * and the metres to the kart just ahead — the one a right box would boost past.
+ */
+export function pitRoad(s: Pick<RaceState, 'distance' | 'rivals'>): PitRoad {
+  const ahead = (r: RaceState['rivals'][number]) => r.finishTime !== null || r.distance > s.distance;
+  const rivals = s.rivals.map((r, i) => ({ r, i }));
+  const above = rivals.filter(x => ahead(x.r)).sort((a, b) => (a.r.finishTime ?? Infinity) - (b.r.finishTime ?? Infinity) || b.r.distance - a.r.distance);
+  const below = rivals.filter(x => !ahead(x.r)).sort((a, b) => b.r.distance - a.r.distance);
+  const place = above.length + 1, lap = raceLap(s as RaceState), next = above.at(-1);
+  const gap = next && next.r.finishTime === null ? Math.max(1, Math.round((next.r.distance - s.distance) * METERS_PER_UNIT)) : null;
+  const order: PitKart[] = [
+    ...above.map((x, n) => ({ name: x.r.name, place: n + 1, me: false, next: x === next, rival: x.i })),
+    { name: '나', place, me: true, next: false, rival: null },
+    ...below.map((x, n) => ({ name: x.r.name, place: place + n + 1, me: false, next: false, rival: x.i })),
+  ];
+  const goal: [string, string, string] = !next ? ['', '1위 달리는 중!', ' 이대로 결승까지'] : gap === null ? [`${next.r.name}는 벌써 결승! `, '남은 자리', '를 지켜요'] : ['정답 상자 = 부스트로 ', next.r.name, ' 추월!'];
+  return {
+    me: share(s.distance), place, lap, flags: Array.from({ length: LAPS - 1 }, (_, i) => (i + 1) / LAPS), order, gap, goal,
+    aria: `${place}위, ${lap}바퀴째${next ? gap === null ? `, ${next.r.name}는 결승` : `, ${place - 1}위 ${next.r.name}까지 ${gap}m` : ', 선두'}`,
+  };
+}
+
 /** Answer buttons wear the colour of the box in their lane (the renderer tints lane 2 red and lane 3 blue). */
 export const LANE_TONES = ['violet', 'red', 'blue'] as const;
 
