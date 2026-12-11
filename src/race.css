@@ -221,8 +221,15 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 @media(prefers-reduced-motion:reduce){.kr-aha,.kr-aha-stamp{animation:none}}
 
 /* Design loop 153 · 154 · 손해 표시: what each wrong box did, and the slow-down seconds under the podium gap */
-.kr-box-loss{position:absolute;right:-7px;bottom:-8px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#fff;border:1.5px solid #c8283a;color:#c8283a;font:900 9px/1 system-ui,sans-serif;font-style:normal;box-shadow:0 1px 0 #0004;pointer-events:none}
-.kr-box-loss[data-loss=miss]{border-color:#8a7ad8;color:#5b3fc8}
+/* Design loop 197 · 198 · the reason is the whole cell (one glyph, not ✕ + a 9px corner badge), tally pills under the track */
+.kr-box-loss{display:grid;place-items:center;font:900 13px/1 system-ui,sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #8a1020;pointer-events:none}
+.kr-box-loss[data-loss=slow]{font-size:16px;text-shadow:none}
+.kr-box-loss[data-loss=miss]{font-size:15px;text-shadow:none}
+.kr-tally{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.kr-tally span{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:13px;background:linear-gradient(#ff8a8a,#e8384f);border:2px solid #fff;box-shadow:0 3px 0 #9c1d30;color:#fff;font:900 13px system-ui,sans-serif;white-space:nowrap}
+.kr-tally span[data-loss=empty]{background:linear-gradient(#b9a8ff,#7a5ae8);box-shadow:0 3px 0 #3a1a88}
+.kr-tally span[data-loss=miss]{background:linear-gradient(#8fd3ff,#3d8ee8);box-shadow:0 3px 0 #1a4a8a}
+@media(orientation:landscape) and (max-height:540px){.kr-tally{justify-content:flex-end;align-self:flex-end;margin-left:auto}.kr-step .kr-gap{bottom:calc(100% + 64px)}.kr-p4 .kr-gap{translate:-64% 0}.kr-p4 .kr-gap:after{left:64%}.kr-p3 .kr-gap{bottom:calc(100% + 80px)}.kr-p2 .kr-gap{translate:-24% 0}.kr-p2 .kr-gap:after{left:24%}}
 .kr-loss{display:block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#fff;color:#c8283a;font:900 11px/1.5 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #0003}
 .kr-loss[data-flips]{background:#ffd23f;color:#5a2a00}
 .kr-gap[data-alone]{padding:0;border:0;background:none;box-shadow:none}.kr-gap[data-alone]:after{display:none}.kr-gap[data-alone] .kr-loss{margin:0;border:3px solid #fff;box-shadow:0 4px 0 #9c1d30}

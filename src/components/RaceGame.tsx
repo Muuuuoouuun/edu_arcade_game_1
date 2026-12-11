@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, kartReady } from '../games/race/raceView';
+import { lapNodes, lapShare, raceBanner, raceClock, raceCourse, racePauseTip, racePodium, answerStreak, gateRing, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -98,8 +98,9 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       const open = (i: number) => { setPick(pick === i ? null : i); setGuess(null); };
       const chips = <div className="kr-run">
         <ol className="kr-track" aria-label={`정답 상자 ${correct}개 / ${track.length}개`}>{[1, 2, 3].map(lap => <li key={lap} className="kr-lap"><em aria-hidden="true">{lap}</em>{track.filter(c => c.lap === lap).map(c => c.state === 'bad' || c.state === 'miss'
-          ? <button key={c.i} className="kr-box" data-state={c.state} aria-pressed={pick === c.i} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'miss' ? '놓침' : c.loss === 'slow' ? '오답, 감속' : '오답, 빈 상자'}, 정답 보기`} onClick={() => open(c.i)}>{c.state === 'miss' ? '·' : '✕'}{c.loss ? <i className="kr-box-loss" data-loss={c.loss} aria-hidden="true">{c.loss === 'slow' ? '🐢' : c.loss === 'miss' ? '💨' : '꽝'}</i> : null}</button>
+          ? <button key={c.i} className="kr-box" data-state={c.state} aria-pressed={pick === c.i} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'miss' ? '놓침' : c.loss === 'slow' ? '오답, 감속' : '오답, 빈 상자'}, 정답 보기`} onClick={() => open(c.i)} data-loss={c.loss ?? undefined}>{c.loss ? <i className="kr-box-loss" data-loss={c.loss} aria-hidden="true">{LOSS_GLYPH[c.loss]}</i> : c.state === 'miss' ? '·' : '✕'}</button>
           : <span key={c.i} className="kr-box" data-state={c.state} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'ok' ? '정답' : '못 감'}`}>{c.state === 'ok' ? '✓' : ''}{c.item ? <small aria-hidden="true">{{ boost: '🚀', shield: '🛡', lightning: '⚡' }[c.item]}</small> : null}</span>)}</li>)}</ol>
+        {(() => { const tally = lossTally(track); return tally.length ? <p className="kr-tally" aria-label={`틀린 이유: ${tally.map(t => `${LOSS_NAME[t.loss]} ${t.count}번`).join(', ')}`}>{tally.map(t => <span key={t.loss} data-loss={t.loss} aria-hidden="true">{LOSS_GLYPH[t.loss]} {t.count}번</span>)}</p> : null; })()}
         {mistakes.length ? <p className="kr-hint">{tried ? '✕ 상자를 누르면 정답이 보여요' : boosterBox(s) !== null ? '✕ 상자 다시 맞히면 🚀 들고 출발!' : ''}</p> : null}
         {card ? <div className="kr-aha" role="dialog" aria-label={card.where} data-quiz={quiz || undefined}>
           <button className="kr-aha-x" onClick={() => setPick(null)} aria-label="닫기">✕</button>

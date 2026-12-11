@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRace, LAP_LENGTH, LANES, METERS_PER_UNIT, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, SLOW_COST, kartReady } from './raceView.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, lossTally, LOSS_GLYPH, SLOW_COST, kartReady } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -151,4 +151,12 @@ test('kart ready: three how-to steps with the first box topic, laps and time chi
   assert.equal(touch.goal, '1위를 지켜!');
   assert.equal(touch.best, null, 'no record yet: nothing to beat');
   assert.equal(kartReady({ gates: [] }, 4, 0, false).topic, null);
+});
+
+test('이유별 합계 (design loop 198): slow · empty · miss order, zeros left out, one glyph per reason', () => {
+  const cell = (loss: 'slow' | 'empty' | 'miss' | null) => ({ loss });
+  assert.deepEqual(lossTally([cell('empty'), cell('slow'), cell(null), cell('miss'), cell('slow'), cell('empty'), cell('empty')]), [{ loss: 'slow', count: 2 }, { loss: 'empty', count: 3 }, { loss: 'miss', count: 1 }]);
+  assert.deepEqual(lossTally([cell(null), cell('empty')]), [{ loss: 'empty', count: 1 }]);
+  assert.deepEqual(lossTally([cell(null)]), []);
+  assert.deepEqual(Object.values(LOSS_GLYPH), ['🐢', '꽝', '💨']);
 });

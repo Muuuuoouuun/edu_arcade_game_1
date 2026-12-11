@@ -116,6 +116,16 @@ export function resultTrack(s: Pick<RaceState, 'gates' | 'reviews'>): TrackCell[
   });
 }
 
+export type LossKind = NonNullable<TrackCell['loss']>;
+/** The glyph a wrong box shows in place of ✕ (design loop 197 · 198): the reason is the whole cell. */
+export const LOSS_GLYPH: Record<LossKind, string> = { slow: '🐢', empty: '꽝', miss: '💨' };
+export const LOSS_NAME: Record<LossKind, string> = { slow: '감속', empty: '빈 상자', miss: '놓침' };
+
+/** 이유별 합계 under the result track (design loop 197 · 198): slow · empty · miss in that order, zeros left out. */
+export function lossTally(track: Pick<TrackCell, 'loss'>[]): { loss: LossKind; count: number }[] {
+  return (['slow', 'empty', 'miss'] as const).map(loss => ({ loss, count: track.filter(c => c.loss === loss).length })).filter(t => t.count > 0);
+}
+
 const ORDINAL = ['첫', '두', '세', '네', '다섯'];
 
 /** The aha card for one box of the result track: where it was, what I picked, the answer lane and why. */
