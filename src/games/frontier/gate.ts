@@ -80,3 +80,28 @@ export function nextGoal(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'towers' 
   }
   return short.find(g => g.pad === prefer) ?? short.reduce<PadGoal | null>((a, g) => (!a || g.need < a.need ? g : a), null);
 }
+
+/**
+ * 목표는 언제나 하나 (design loop 211 · 212): while a new tower is affordable, the recommended empty pad
+ * (`prefer`, the widest one) is the goal with the same gold tag the 다음 목표 uses — ‘여기 짓기!’. Null when that
+ * pad cannot be built right now, nothing is recommended, or outside 성문 방어 play.
+ */
+export function readyGoal(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'towers' | 'gold'>, prefer: number | null): number | null {
+  if (s.mode !== 'defense' || s.phase !== 'playing' || prefer === null || !padVisible(s.mode, prefer)) return null;
+  const info = padInfo(s, prefer);
+  return info.kind === 'build' && info.short === 0 ? prefer : null;
+}
+
+/** How many new towers the gold buys right now, capped by the empty pads left (the gold chip's ‘노포 ×N’). */
+export function affordableBuilds(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>): number {
+  if (s.mode !== 'defense' || s.phase !== 'playing') return 0;
+  const empty = PADS.filter((_, i) => padVisible(s.mode, i) && !s.towers.some(t => t.pad === i)).length;
+  return Math.max(0, Math.min(empty, Math.floor(Math.max(0, s.gold) / TOWER_COST.build)));
+}
+
+/** Other empty pads that could be built while a goal pad is showing: drawn small and without a tag (still tappable). */
+export function quietPad(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'towers' | 'gold'>, pad: number, goal: number | null): boolean {
+  if (s.mode !== 'defense' || s.phase !== 'playing' || goal === null || pad === goal) return false;
+  const info = padInfo(s, pad);
+  return info.kind === 'build' && info.short === 0;
+}

@@ -653,3 +653,12 @@
 .frontier-reach-bubble .frontier-aim-glyph{display:inline-block;margin-right:5px;padding:0 5px;border-radius:7px;background:linear-gradient(#ffd36a,#f0a020);color:#4a2a00;font-style:normal;font-weight:900}
 .frontier .frontier-act-dist .frontier-aim-glyph{margin-right:3px;color:#ffc83a;font-style:normal}
 @media (prefers-reduced-motion:reduce){.frontier-reach-aim{animation:none}}
+/* Design loop 211 · 212: one goal pad always — while a tower is affordable the recommended pad wears the gold tag ‘＋ 여기 짓기!’,
+   the other empty pads go small and quiet, and the gold chip counts how many towers the gold buys. */
+.frontier .frontier-pads button[data-quiet]{scale:.82;opacity:.9}
+.frontier .frontier-pads button[data-quiet]>span,.frontier .frontier-pads button[data-quiet] .frontier-ring-need{display:none}
+.frontier .frontier-pads button[data-ring][data-here] .frontier-ring-need{display:flex;align-items:center;gap:4px;height:22px;padding:0 9px 0 3px;font:900 12px system-ui;background:linear-gradient(#ffe48a,#f0b72c);color:#4a2600;box-shadow:0 2px 0 #9a6a00,0 0 14px #ffd23f99;animation:frontier-here 1s ease-in-out infinite}
+.frontier-here-plus{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#4a2600;color:#ffe48a;font:900 11px/1 system-ui;font-style:normal}
+@keyframes frontier-here{50%{translate:0 -3px}}
+.frontier-gold-can{margin-left:6px;padding:1px 8px;border-radius:9px;background:#2fbf6a;border:2px solid #e1ffe9;color:#fff;font:900 12px/16px system-ui;font-style:normal;box-shadow:0 2px 0 #13703a;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.frontier .frontier-pads button[data-here] .frontier-ring-need{animation:none}}

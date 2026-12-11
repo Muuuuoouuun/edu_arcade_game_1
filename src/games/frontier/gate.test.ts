@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, PADS, TOWER_COST } from './engine.ts';
-import { nextGoal, padInfo, padSaving, padVisible, tapPad } from './gate.ts';
+import { affordableBuilds, nextGoal, padInfo, padSaving, padVisible, quietPad, readyGoal, tapPad } from './gate.ts';
 
 test('two taps build: the first only selects, the second spends exactly what the engine charges', () => {
   let s = createFrontier('defense');
@@ -80,4 +80,36 @@ test('다음 목표: one pad to save for when nothing is affordable (design loop
   const c = createFrontier('command');
   c.phase = 'playing'; c.gold = 0;
   assert.equal(nextGoal(c), null, 'only 성문 방어');
+});
+
+test('목표는 언제나 하나 (design loop 211 · 212): the recommended pad while affordable, quiet others, towers the gold buys', () => {
+  const s = createFrontier('defense');
+  s.phase = 'playing';
+  s.towers = [{ pad: 0, level: 1 }] as typeof s.towers;
+  s.gold = TOWER_COST.build * 2 + 14;
+  assert.equal(readyGoal(s, 2), 2, 'an affordable empty pad is the goal');
+  assert.equal(readyGoal(s, 0), null, 'a built pad is not a build goal');
+  assert.equal(readyGoal(s, null), null);
+  assert.equal(affordableBuilds(s), 2);
+  assert.deepEqual([1, 2, 3].map(i => quietPad(s, i, 2)), [true, false, true], 'other affordable empty pads go quiet');
+  assert.equal(quietPad(s, 0, 2), false, 'built pads keep their tags');
+  assert.equal(quietPad(s, 1, null), false, 'no goal, nothing quiet');
+  s.gold = TOWER_COST.build - 1;
+  assert.equal(readyGoal(s, 2), null, 'short: the 다음 목표 takes over');
+  assert.equal(nextGoal(s, 2)!.pad, 2, '…on the same pad');
+  assert.equal(affordableBuilds(s), 0);
+  assert.equal(quietPad(s, 1, 2), false);
+  s.gold = TOWER_COST.build;
+  assert.equal(affordableBuilds(s), 1);
+  s.gold = TOWER_COST.build * 9;
+  s.towers = [0, 1, 2].map(pad => ({ pad, level: 1 })) as typeof s.towers;
+  assert.equal(affordableBuilds(s), 1, 'capped by the empty pads left');
+  s.towers = [0, 1, 2, 3].map(pad => ({ pad, level: 1 })) as typeof s.towers;
+  assert.equal(affordableBuilds(s), 0);
+  s.phase = 'won';
+  assert.equal(affordableBuilds({ ...s, towers: [] }), 0);
+  const c = createFrontier('command');
+  c.phase = 'playing'; c.gold = 999;
+  assert.equal(affordableBuilds(c), 0, 'only 성문 방어');
+  assert.equal(readyGoal(c, 0), null);
 });
