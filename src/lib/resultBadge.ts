@@ -62,6 +62,34 @@ export function medalTrack(game: string, score: number, bestBefore: number): Med
   return { nodes, fill: Math.max(0, Math.min(1, score / top)), tier, fresh: tier > before ? MEDAL_NAMES[tier] : null, next, toNext: next ? tiers[tier + 1] - score : 0 };
 }
 
+export type PauseMedal = { nodes: (MedalNode & { next: boolean })[]; fill: number; best: number | null; tier: number; goal: [string, string]; toBest: [string, string] | null; aria: string };
+
+/**
+ * 메달 길 for the pause sheet (design loop 201 · 202): the same medal steps as the result, spaced evenly
+ * (0 → 동 → 은 → 금 → 다이아) so the early medals do not bunch at the left, the player's best as a mark on
+ * the road, and one line saying what to aim for next.
+ */
+export function pauseMedal(game: string, score: number, best: number): PauseMedal | null {
+  const tiers = MEDAL_TIERS[game];
+  if (!tiers) return null;
+  const n = (v: number) => v.toLocaleString('ko-KR');
+  const stops = [0, ...tiers];
+  const at = (v: number) => {
+    const x = Math.max(0, v);
+    for (let i = 0; i < tiers.length; i++) if (x <= stops[i + 1]) return (i + (x - stops[i]) / (stops[i + 1] - stops[i])) / tiers.length;
+    return 1;
+  };
+  const tier = medalTier(game, score), next = tier + 1 < tiers.length ? tier + 1 : -1;
+  // [label, highlighted part]: the number (or the whole cheer) is the part drawn in gold.
+  const goal: [string, string] = next >= 0 ? [`${MEDAL_NAMES[next]}까지 `, `${n(tiers[next] - score)}점`] : ['', '다이아 달성!'];
+  const toBest: [string, string] | null = best <= 0 ? null : score > best ? ['', '새 기록 중!'] : ['최고까지 ', `${n(best - score + 1)}점`];
+  return {
+    nodes: tiers.map((v, i) => ({ name: MEDAL_NAMES[i], at: v, pos: (i + 1) / tiers.length, on: i <= tier, next: i === next })),
+    fill: at(score), best: best > 0 ? at(best) : null, tier, goal, toBest,
+    aria: `메달 ${tier >= 0 ? MEDAL_NAMES[tier] : '아직 없음'}, ${goal.join('')}${toBest ? `, ${toBest.join('')}` : ''}`,
+  };
+}
+
 /** Nothing answered or flipped: the result shows how to play instead of empty numbers. */
 export function isEmptyRound(score: number, total: number): boolean {
   return total <= 0 && score <= 0;

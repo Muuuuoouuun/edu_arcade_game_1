@@ -13,6 +13,7 @@ import { AnswerTrail } from './AnswerTrail';
 import { REVIEW_COMBO } from '../games/answerTrail';
 import type { QuizMode, QuizTopic } from '../games/quizData';
 import { caughtPairs, pairDominoes, comboHint, pairRope, ROPE_MIN, memorySeen, seenCue, CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathLevelSteps, mathPicture, mathSlot, quizWheel, quizBeads, quizTopicScore, cardTilt, pairWords, stampCard, FEVER_COMBO } from '../games/playHud';
+import { pauseMedal } from '../lib/resultBadge';
 import type { PairRope } from '../games/playHud';
 
 const FIRE = <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-4 2-6 3-8 1 3 2 4 3 4-1-4 0-8 1-11z" fill="currentColor"/><path d="M12 14c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 1-3 2-4z" fill="#ffe08a"/></svg>;
@@ -28,7 +29,7 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
   const bestBefore = useRef(best).current;
   const info = GAME_INFO[id];
   const flame = comboFlame(s.combo), fever = flame.fever;
-  const dial = timeDial(s.remaining), rec = recordGauge(s.score, bestBefore);
+  const dial = timeDial(s.remaining), rec = recordGauge(s.score, bestBefore), medal = s.phase === 'paused' ? pauseMedal(id, s.score, bestBefore) : null;
   // memory: the pair just matched glows with a stamp for a moment before it settles
   const [fresh, setFresh] = useState<number | null>(null);
   // design loop 182: a short landscape phone fits two caught pairs on the grass, everything else three
@@ -121,8 +122,14 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
     </section>
     <p className="game-instruction">{id === 'memory' ? '카드 두 장을 뒤집어 영어와 뜻의 짝을 맞춰요' : <>정답을 클릭하거나 <strong>1–4</strong> 키를 누르세요</>}</p>
     {s.phase === 'paused' ? <PlaySheet title="잠시 멈춤" ribbon="잠시 멈춤" go="계속!" onGo={resume}
-      chips={[{ icon: '⏱', text: `${dial.sec}초` }, { k: 'score', icon: '★', text: s.score.toLocaleString() }, ...(id === 'memory' ? [{ k: 'pair', icon: '🃏', text: `짝 ${s.matched.length}/${MEMORY_PAIRS}` }] : []), { k: 'combo', icon: '🔥', text: String(s.combo), sr: '콤보' }]}
-      tip={playPauseTip(id, s.score, bestBefore, s.combo, s.matched.length)}
+      chips={[{ icon: '⏱', text: `${dial.sec}초` }, ...(id === 'memory' ? [{ k: 'pair', icon: '🃏', text: <>짝<span className="ps-tray" aria-hidden="true">{Array.from({ length: MEMORY_PAIRS }, (_, i) => <i key={i} data-on={i < s.matched.length || undefined}/>)}</span></>, sr: ` ${s.matched.length}/${MEMORY_PAIRS}` }] : []), ...(s.combo > 0 ? [{ k: 'combo', icon: '🔥', text: <>{s.combo}<span className="ps-pips" aria-hidden="true">{Array.from({ length: FEVER_COMBO }, (_, i) => <i key={i} data-on={i < s.combo || undefined}/>)}</span></>, sr: s.combo >= FEVER_COMBO ? '콤보, FEVER 점수 ×2' : `콤보, FEVER까지 ${FEVER_COMBO - s.combo}` }] : [])]}
+      track={medal ? <div className="ps-medal" role="img" aria-label={`점수 ${s.score.toLocaleString('ko-KR')}, ${medal.aria}`}>
+        <div className="ps-road" aria-hidden="true"><i className="ps-fill" style={{ width: `${medal.fill * 100}%` }}/>{medal.best !== null ? <span className="ps-best" style={{ left: `${medal.best * 100}%` }}/> : null}
+          {medal.nodes.map((m, i) => <span key={m.name} className={`ps-node m${i}`} data-on={m.on || undefined} data-next={m.next || undefined} style={{ left: `${m.pos * 100}%` }}>{i === 3 ? '◆' : m.name}<small>{m.at.toLocaleString('ko-KR')}</small></span>)}
+          <b className="ps-me" style={{ left: `${Math.max(.06, medal.fill) * 100}%` }}>★ {s.score.toLocaleString('ko-KR')}</b></div>
+        <p className="ps-goal" aria-hidden="true"><span>{medal.goal[0]}<em>{medal.goal[1]}</em></span>{medal.toBest ? <span className="ps-tobest"><i/>{medal.toBest[0]}<em>{medal.toBest[1]}</em></span> : null}</p>
+      </div> : undefined}
+      tip={medal ? undefined : playPauseTip(id, s.score, bestBefore, s.combo, s.matched.length)}
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }, ...(id === 'quiz' ? [{ icon: TOPICS, label: '주제', aria: '다른 주제 고르기', onClick: onChangeTopic }] : [])]}
       right={[{ icon: <Icon name={sound ? 'sound' : 'muted'} size={22}/>, label: '소리', aria: sound ? '효과음 끄기' : '효과음 켜기', onClick: onToggleSound, pressed: sound }]}/> : null}
     {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={() => onReplay(boost)}

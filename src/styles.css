@@ -1311,3 +1311,31 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .mc-find{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:2px 8px;border-radius:8px;background:#fff1dc;color:#b85a00;font:900 11px/1.3 system-ui,sans-serif;font-style:normal;white-space:nowrap;pointer-events:none}
 .mc-find b{font-weight:900}
 @media (prefers-reduced-motion:reduce){.memory-card[data-cue]{transition:none}}
+
+/* Design loop 201 · 202 — pause 메달 길: the score chip and tip become one medal road (the result's 동 · 은 · 금 · 다이아,
+   evenly spaced), the player's best as a red post, a gold ★ bubble on the fill, and one line of what to aim for.
+   Combo shows only when lit, as five FEVER cells; memory's pair count is a six-cell tray. */
+.ps-medal{position:relative;width:min(400px,calc(100vw - 48px));padding:34px 22px 10px;border-radius:20px;background:linear-gradient(#3b2a86,#2a1d66);border:3px solid #fff;box-shadow:0 5px 0 #1a1048,0 10px 22px #0004;color:#fff}
+.ps-road{position:relative;height:16px;border-radius:9px;background:#1a1048;box-shadow:inset 0 2px 0 #0006}
+.ps-fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(#ffe27a,#f5a524);box-shadow:inset 0 -3px 0 #c97a00}
+.ps-best{position:absolute;top:-5px;width:4px;height:26px;margin-left:-2px;border-radius:2px;background:#ff7a59;box-shadow:0 0 0 2px #fff}
+.ps-node{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 0 #0005;font:900 12px/1 system-ui,sans-serif;color:#fff;filter:saturate(.25) brightness(.7)}
+.ps-node.m0{background:#c77b3d}.ps-node.m1{background:#9aa6b8}.ps-node.m2{background:#f2b51b}.ps-node.m3{background:#53c7f0}
+.ps-node[data-on]{filter:none;box-shadow:0 3px 0 #0005,0 0 0 3px #ffe27a,0 0 12px #ffe27a}
+.ps-node[data-next]{filter:saturate(.7);border-style:dashed}
+.ps-node[data-next]::before{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid #ffe27a;animation:ps-next 1.1s ease-out infinite}
+@keyframes ps-next{from{transform:scale(.8);opacity:1}to{transform:scale(1.25);opacity:0}}
+.ps-node>small{position:absolute;top:31px;font:800 10px/1 system-ui,sans-serif;color:#c9bdff;white-space:nowrap}
+.ps-me{position:absolute;bottom:100%;margin-bottom:8px;transform:translateX(-50%);padding:3px 10px;border-radius:11px;background:#fff;color:#3b2a86;font:900 15px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 0 #0004;font-variant-numeric:tabular-nums}
+.ps-me::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.ps-goal{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:30px 0 0;font-weight:900;font-size:14px;line-height:1.2}
+.ps-goal em{font-style:normal;color:#ffe27a}
+.ps-tobest>i{display:inline-block;width:4px;height:13px;margin-right:6px;border-radius:2px;background:#ff7a59;box-shadow:0 0 0 2px #fff;vertical-align:-1px}
+.ps-tobest em{color:#ffb39e}
+.ps-pips,.ps-tray{display:inline-flex;gap:3px;margin-left:4px}
+.ps-pips>i{width:9px;height:14px;border-radius:3px;background:#ffd0bd}
+.ps-pips>i[data-on]{background:linear-gradient(#ffb02e,#ff5a1f)}
+.ps-tray>i{width:12px;height:16px;border-radius:3px;background:#d8f3e6;border:1px solid #9fd8bd}
+.ps-tray>i[data-on]{background:linear-gradient(90deg,#8b6cff 50%,#4fd1a5 50%);border-color:#f2b51b}
+@media(max-height:430px){.ps-medal{padding:32px 22px 8px}.ps-goal{margin-top:26px}}
+@media(prefers-reduced-motion:reduce){.ps-node[data-next]::before{animation:none;opacity:.8}}

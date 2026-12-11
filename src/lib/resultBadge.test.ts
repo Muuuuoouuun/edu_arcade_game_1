@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isEmptyRound, medalTier, medalTrack, pairStars, recordGauge, resultBanner, resultPlan, resultStars } from './resultBadge.ts';
+import { isEmptyRound, medalTier, medalTrack, pauseMedal, pairStars, recordGauge, resultBanner, resultPlan, resultStars } from './resultBadge.ts';
 
 test('stars follow accuracy thirds', () => {
   assert.equal(resultStars(0, 0), 0);
@@ -72,4 +72,30 @@ test('result plan: memory names pairs, empty round guides, new medal challenges 
   assert.equal(resultPlan('memory', 2500, 6, 8, 0).goal, null);
   // a memory record drops the old best from the goal
   assert.deepEqual(resultPlan('memory', 1080, 3, 5, 900).goal, { title: '4쌍이면 ★★', sub: '' });
+});
+
+test('메달 길 on the pause sheet: evenly spaced medals, the best as a post, one goal line', () => {
+  const m = pauseMedal('quiz', 697, 600)!; // quiz steps 400 · 1200 · 2400 · 4000
+  assert.deepEqual(m.nodes.map(x => [x.name, x.pos, !!x.on, x.next]), [['동', .25, true, false], ['은', .5, false, true], ['금', .75, false, false], ['다이아', 1, false, false]]);
+  assert.ok(Math.abs(m.fill - (1 + 297 / 800) / 4) < 1e-9, 'fill runs along the segment it is in');
+  assert.equal(m.best, (1 + 200 / 800) / 4);
+  assert.deepEqual(m.goal, ['은까지 ', '503점']);
+  assert.deepEqual(m.toBest, ['', '새 기록 중!']);
+  assert.equal(m.aria, '메달 동, 은까지 503점, 새 기록 중!');
+  const low = pauseMedal('math', 204, 1240)!;
+  assert.equal(low.tier, -1);
+  assert.equal(low.nodes[0].next, true);
+  assert.deepEqual(low.goal, ['동까지 ', '296점']);
+  assert.deepEqual(low.toBest, ['최고까지 ', '1,037점'], 'one past the best, like the old tip');
+  assert.equal(low.aria, '메달 아직 없음, 동까지 296점, 최고까지 1,037점');
+  const first = pauseMedal('memory', 0, 0)!;
+  assert.equal(first.fill, 0);
+  assert.equal(first.best, null, 'no best yet: no post, no best line');
+  assert.equal(first.toBest, null);
+  const top = pauseMedal('word', 6200, 5100)!;
+  assert.equal(top.fill, 1);
+  assert.deepEqual(top.goal, ['', '다이아 달성!']);
+  assert.ok(top.nodes.every(x => x.on && !x.next));
+  assert.equal(pauseMedal('race', 100, 0), null, 'race has its own pit stop');
+  assert.equal(pauseMedal('quiz', 400, 0)!.tier, 0, 'reaching a step counts');
 });
