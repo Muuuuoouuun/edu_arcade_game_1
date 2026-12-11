@@ -36,3 +36,7 @@
 @media(max-width:360px){.defense-branch{padding:7px 6px 36px;min-height:108px}.defense-branch strong{font-size:12px}.defense-branch>span{font-size:8px}.defense-branch .defense-branch-model{width:37px;height:41px}.defense-branch>b{left:6px;font-size:13px}}
 
 .defense-dialog .defense-weak-hits{font-size:13px;color:#8a5a1d;margin-top:-6px}
+
+/* Design loop 203 · 204: behind the rotate gate the legion prep tray (built for landscape) is wider than an
+   upright phone. Clip it so mobile browsers keep a phone-wide page instead of zooming out to fit. */
+.defense-root:has(>.landscape-gate){overflow:clip;height:100dvh}

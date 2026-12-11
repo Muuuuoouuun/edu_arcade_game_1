@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type ReactElement} from 'react';
 import './landscapeGate.css';
-import {gateLine,type GateChip,type GateIcon,type GateInfo} from './gateView';
+import {gateHint,gateLine,GATE_HELP_AFTER,type GateChip,type GateIcon,type GateInfo} from './gateView';
 export function usePortrait(){
  const [portrait,setPortrait]=useState(()=>matchMedia('(orientation: portrait)').matches);
  useEffect(()=>{const query=matchMedia('(orientation: portrait)'),change=()=>setPortrait(query.matches);change();query.addEventListener('change',change);return()=>query.removeEventListener('change',change);},[]);
@@ -27,10 +27,11 @@ const PHONE=<svg className="lg-phone" viewBox="0 0 140 140" aria-hidden="true"><
  * offers a way out so nobody is stuck on this screen.
  */
 export function LandscapeGate({active,info,onExit,exitLabel='나가기'}:{active:boolean;info?:GateInfo|null;onExit?:()=>void;exitLabel?:string}){
- const title=useRef<HTMLHeadingElement>(null),root=useRef<HTMLDivElement>(null);
+ const title=useRef<HTMLHeadingElement>(null),root=useRef<HTMLDivElement>(null),[help,setHelp]=useState(false);
+ useEffect(()=>{setHelp(false);if(!active)return;const t=setTimeout(()=>setHelp(true),GATE_HELP_AFTER*1000);return()=>clearTimeout(t);},[active]);// design loop 204: still upright after a few seconds → the rotation lock is probably on
  useEffect(()=>{if(!active)return;const previous=document.activeElement;title.current?.focus();return()=>{if(previous instanceof HTMLElement&&previous.isConnected)previous.focus();};},[active]);
  if(!active)return null;
- const line=gateLine(info);
+ const line=gateLine(info),hint=gateHint(info);
  const keep=(e:KeyboardEvent)=>{
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();return;}
   if(e.key!=='Tab')return;
@@ -38,12 +39,13 @@ export function LandscapeGate({active,info,onExit,exitLabel='나가기'}:{active
   const items=[title.current,...root.current?.querySelectorAll<HTMLElement>('button')??[]].filter(Boolean) as HTMLElement[];
   const at=items.indexOf(document.activeElement as HTMLElement),next=(at+(e.shiftKey?-1:1)+items.length)%items.length;items[next]?.focus();
  };
- return <div className="landscape-gate" ref={root} role="dialog" aria-modal="true" aria-labelledby="landscape-title" data-paused={info?.paused||undefined} onKeyDown={keep}>
+ return <div className="landscape-gate" ref={root} role="dialog" aria-modal="true" aria-labelledby="landscape-title" data-paused={info?.paused||undefined} data-help={help||undefined} onKeyDown={keep}>
   {onExit?<button className="lg-exit" onClick={onExit} aria-label={exitLabel}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><small aria-hidden="true">나가기</small></button>:null}
   {info?<><span className="lg-emblem" aria-hidden="true">{EMBLEM[info.icon]}</span><p className="lg-ribbon">{info.title}</p>{info.paused?<p className="lg-stamp" aria-hidden="true">⏸ 전투 멈춤</p>:null}</>:null}
   {PHONE}
   <h2 id="landscape-title" tabIndex={-1} ref={title}>{line}<span className="sr-only">{info?.paused?' 전투는 멈춰 있어요. 가로로 돌리면 이어서 할 수 있어요.':' 넓은 전장은 가로 화면에서 플레이해요.'}</span></h2>
   {info?.chips.length?<ul className="lg-chips" aria-label="지금 상황">{info.chips.map((c,i)=><li key={i} data-icon={c.icon}>{c.nodes?<span className="lg-nodes" aria-hidden="true">{c.nodes.map((m,j)=><i key={j} data-mark={m}/>)}</span>:CHIP[c.icon]}{c.fill!==undefined?<i className="lg-bar" aria-hidden="true"><b style={{width:`${c.fill*100}%`}}/></i>:null}<span>{c.text}</span></li>)}</ul>:null}
-  {!info?.paused?<p className="lg-hint">{info?'돌리면 바로 이어서':'넓은 전장은 가로 화면에서'}</p>:null}
+  {hint?<p className="lg-hint">{hint}</p>:null}
+  {help?<p className="lg-help" role="note"><span className="lg-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="#ffcf6b"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffcf6b" strokeWidth="2.4"/><path d="M12 13.5v3" stroke="#16292f" strokeWidth="2.4" strokeLinecap="round"/></svg></span><span><b>안 돌아가요?</b><span>화면 회전 잠금을 꺼요 — 화면 맨 위에서 쓸어내려 <kbd aria-label="회전 잠금 단추">🔒</kbd> 누르기</span></span></p>:null}
  </div>;
 }

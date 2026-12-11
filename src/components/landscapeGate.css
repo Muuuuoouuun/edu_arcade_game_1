@@ -32,3 +32,19 @@
 
 /* Design loop 176: three chips (습격 · 체력 · 금화) fit a 390px-wide phone held upright (175 mockup). */
 @media (max-width:440px){.landscape-gate .lg-chips{max-width:calc(100vw - 24px);gap:5px}.landscape-gate .lg-chips>li{height:32px;padding:0 10px 0 7px;font-size:13.5px;gap:4px}.landscape-gate .lg-chips .lg-bar{width:44px}}
+
+/* Design loop 203 · 204 — a game-weight gold title, a bigger phone, and after a few seconds upright a
+   ‘안 돌아가요?’ card at the bottom: the rotation lock is the usual reason a turn does nothing. */
+.landscape-gate h2{font-size:34px;color:#ffe7a0;-webkit-text-stroke:1.2px #ffe7a0;text-shadow:0 3px 0 #6b5220,0 0 18px #ffcf6b55;letter-spacing:-.5px}
+.lg-phone{width:168px;height:168px}
+.lg-exit small{font-size:12px;color:#f4ead2}
+.landscape-gate[data-help]{padding-bottom:124px}
+.landscape-gate .lg-help{position:absolute;left:16px;right:16px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border-radius:18px;background:linear-gradient(#24414a,#16292f);border:2px solid #d6a548;box-shadow:0 5px 0 #6b5220,0 10px 24px #0008;text-align:left;animation:lg-help-in .4s ease-out}
+@keyframes lg-help-in{from{transform:translateY(30px);opacity:0}}
+.lg-lock{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#0c1a22;border:2px solid #ffcf6b}
+.lg-lock svg{width:28px;height:28px}
+.lg-help b{display:block;font-size:16px;font-weight:900;color:#ffcf6b}
+.lg-help>span>span{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.35;color:#d9e4e7;word-break:keep-all}
+.lg-help kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin:0 1px;border-radius:6px;background:#f4ead2;color:#16292f;font:900 12px system-ui;vertical-align:1px}
+@media(max-height:640px){.landscape-gate{gap:8px;padding-top:70px}.landscape-gate h2{font-size:28px}.lg-phone{width:100px;height:100px}.lg-emblem{width:56px;height:56px}.landscape-gate[data-help]{padding-bottom:112px}.landscape-gate .lg-help{padding:9px 12px}.lg-lock{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.landscape-gate .lg-help{animation:none}}

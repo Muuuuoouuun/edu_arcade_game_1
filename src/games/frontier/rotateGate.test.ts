@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFrontier } from './engine.ts';
 import { frontierGate } from './rotateGate.ts';
-import { gateLine, share } from '../../components/gateView.ts';
+import { readFileSync } from 'node:fs';
+import { gateHint, gateLine, share, GATE_HELP_AFTER } from '../../components/gateView.ts';
 
 test('frontier gate: goals before the battle, live progress once it runs', () => {
   const ready = frontierGate(createFrontier('solo'));
@@ -23,4 +24,16 @@ test('frontier gate: goals before the battle, live progress once it runs', () =>
 test('gate helpers: no info reads as a plain turn request, bar shares clamp', () => {
   assert.equal(gateLine(null), '가로로 돌려요');
   assert.equal(share(30, 20), 1); assert.equal(share(-1, 20), 0); assert.equal(share(5, 0), 0); assert.equal(share(Number.NaN, 4), 0);
+});
+
+test('gate hint (design loop 204): before the battle it promises the briefing, a paused battle needs none', () => {
+  const ready = frontierGate(createFrontier('solo'));
+  assert.equal(gateHint(ready), '돌리면 바로 출격 준비', 'nothing to continue yet');
+  assert.equal(gateHint(frontierGate({ ...createFrontier('command'), phase: 'playing' })), null, 'the big line already says 돌리면 이어서');
+  assert.equal(gateHint(null), '넓은 전장은 가로 화면에서');
+  assert.ok(GATE_HELP_AFTER >= 3 && GATE_HELP_AFTER <= 6, 'lock help waits for a normal turn first');
+  // The legion prep tray is wider than a phone held upright; behind the gate it must not widen the page
+  // (mobile browsers zoom out to fit, shrinking the gate and pushing its bottom off-screen).
+  const css = readFileSync(new URL('../../defense.css', import.meta.url), 'utf8');
+  assert.match(css, /\.defense-root:has\(>\.landscape-gate\)\{[^}]*overflow:clip/);
 });
