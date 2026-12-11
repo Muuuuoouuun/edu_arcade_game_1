@@ -390,3 +390,15 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 /* Design loop 191 · 192: pads full — the pause sheet sends the squads to the map's '+' spot */
 .legion-sheet .ls-spot-to{color:#ff8a7a}
 .legion-sheet .ls-plan-row b.ls-plus{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 2px;border-radius:50%;background:#ffe39a;color:#3a2408;font-size:13px;line-height:1;box-shadow:0 2px 0 #0005;vertical-align:-3px}
+
+/* Design loop 219 · 220 — 군단 전투 v7: during a raid the text tip over the cards becomes one gold ‘＋ 증원 ×n’ button that deploys the suggested squad on the danger lane in one tap; whole, healthy squads drop their bar so hurt ones stand out. */
+.legion-cards[data-quick]::before{display:none}
+.legion-game .legion-quick{position:absolute;z-index:6;left:4px;bottom:calc(100% + 6px);display:flex;align-items:center;gap:8px;height:46px;padding:0 15px 0 5px;border:3px solid #fff3c4;border-radius:17px;background:linear-gradient(#ffe48a,#f0a92c);box-shadow:0 5px 0 #9a5a00,0 0 20px #ffd23fcc;color:#4a2600;font:900 16px/1 system-ui;white-space:nowrap;cursor:pointer;animation:legion-quick 0.75s ease-in-out infinite alternate}
+.legion-game .legion-quick>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#4a2600;color:#ffe48a;font:900 22px/1 system-ui;font-style:normal}
+.legion-game .legion-quick>span{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.legion-game .legion-quick small{font:800 11px/1 system-ui;opacity:.8}
+.legion-game .legion-quick:active{transform:translateY(3px);box-shadow:0 2px 0 #9a5a00}
+.legion-game .legion-quick:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes legion-quick{to{translate:0 -3px}}
+.legion-squad[data-quiet]{display:none}
+@media(prefers-reduced-motion:reduce){.legion-game .legion-quick{animation:none}}

@@ -310,3 +310,29 @@ test('reinforceSpot between raids: the boss lane before the boss raid, else the 
   assert.equal(reinforceSpot(brk(3, 1067), 'shield', SIX, s.units.length), null, 'no army room');
   assert.equal(breakPad({ ...s, phase: 'prep' }, SIX), null, 'not before the first raid');
 });
+
+test('quickReinforce: the reinforceSpot squad in one tap, with how many the gold and room buy (design loop 220)', async () => {
+  const { quickReinforce, squadQuiet } = await import('./battleView.ts');
+  const SIX = [
+    { point: { x: 970, y: 300 }, row: 'front' as const }, { point: { x: 970, y: 450 }, row: 'front' as const }, { point: { x: 970, y: 610 }, row: 'front' as const },
+    { point: { x: 1210, y: 300 }, row: 'back' as const }, { point: { x: 1210, y: 450 }, row: 'back' as const }, { point: { x: 1210, y: 610 }, row: 'back' as const },
+  ];
+  let s: LegionState = { ...createLegion(), coins: 5000 };
+  SIX.forEach((p, i) => { s = actLegion(s, { type: 'deploy', kind: i < 3 ? 'shield' : 'archer', point: p.point }); });
+  s = actLegion(s, { type: 'start' });
+  const raid = (coins: number): LegionState => ({ ...s, coins, spawned: 1e6, enemies: [0, 0, 1].map((l, i) => ({ ...({} as LegionState['enemies'][number]), id: 900 + i, kind: 'wolf' as never, x: 0, y: 0, hp: 10, maxHp: 10, lane: l, progress: 0, cooldown: 0, hit: 0, slow: 0, facing: -1 as const })) });
+  const q = quickReinforce(raid(473), 'shield', SIX, 24)!;
+  assert.equal(q.kind, 'shield');
+  assert.equal(q.text, `위쪽 길 · 방패병 ${UNIT_DEFS.shield.cost}G`);
+  assert.equal(q.count, Math.min(Math.floor(473 / UNIT_DEFS.shield.cost), Math.floor(6 / UNIT_DEFS.shield.count)));
+  assert.match(q.aria, /^위쪽 길 빈자리에 방패병 증원/);
+  const after = actLegion(raid(473), { type: 'deploy', kind: q.kind, point: q.point });
+  assert.equal(after.units.length, 21, 'one tap = one squad on the spot');
+  assert.equal(after.coins, 473 - UNIT_DEFS.shield.cost);
+  assert.equal(quickReinforce(raid(80), 'shield', SIX, 24), null, 'nothing to buy');
+  assert.equal(quickReinforce(createLegion(), 'shield', SIX, 24), null, 'only during a raid');
+  assert.equal(squadQuiet({ alive: 3, total: 3, fill: .95, low: false }), true);
+  assert.equal(squadQuiet({ alive: 2, total: 3, fill: .95, low: false }), false, 'a lost soldier keeps the bar');
+  assert.equal(squadQuiet({ alive: 3, total: 3, fill: .5, low: false }), false);
+  assert.equal(squadQuiet(null), false);
+});

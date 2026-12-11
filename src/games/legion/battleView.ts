@@ -349,3 +349,23 @@ export function rosterTone(view: DuelView, lane: number): RosterTone {
   if (d && d.roster.length) return 'full';
   return view.next?.lane === lane ? 'next' : 'empty';
 }
+
+export type QuickReinforce = { kind: UnitKind; point: Point; lane: number; count: number; text: string; aria: string };
+
+/**
+ * The one-tap ‘＋ 증원 ×n’ button (design loop 219 · 220): during a raid, the reinforceSpot squad and place, with how many
+ * squads of that kind the gold and the army room still buy. One tap deploys exactly what the old card → ‘+’ path would.
+ */
+export function quickReinforce(s: LegionState, selected: UnitKind, pads: { point: Point; row: 'front' | 'back' }[], cap: number): QuickReinforce | null {
+  if (s.phase !== 'wave') return null;
+  const spot = reinforceSpot(s, selected, pads, cap);
+  if (!spot) return null;
+  const d = UNIT_DEFS[spot.kind], lane = LANE_NAMES[spot.lane] ?? `${spot.lane + 1}번 길`;
+  const count = Math.max(1, Math.min(Math.floor(s.coins / d.cost), Math.floor(Math.max(0, cap - s.units.length) / d.count)));
+  return { kind: spot.kind, point: spot.point, lane: spot.lane, count, text: `${lane} · ${d.name} ${d.cost}G`, aria: `${lane} 빈자리에 ${d.name} 증원, ${d.cost}골드, ${count}번 가능` };
+}
+
+/** A squad label hides when the squad is whole and near full health — only hurt squads keep their bar (219 · 220). */
+export function squadQuiet(h: SquadHealth | null): boolean {
+  return !!h && h.alive >= h.total && h.fill >= .9;
+}
