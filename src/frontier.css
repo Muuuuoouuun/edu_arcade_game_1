@@ -635,3 +635,11 @@
 .fl-next b{color:#fff}
 @media (orientation:portrait){.fl-next{right:auto;left:-2px;top:auto;bottom:calc(100% + 5px)}}
 @media (min-width:1000px) and (min-height:620px){.fl-next{height:26px;font-size:13px;padding:0 10px}}
+
+/* Design loop 199 · 200 — 늑대 쪽: a gold arrow on the reach ring's rim points at the nearest wolf, and
+   the miss bubble and the 강타 distance chip say the same way in words, so a missed swing says where to walk. */
+.frontier-reach-aim{position:absolute;z-index:4;width:0;height:0;margin:-14px 0 0 -10px;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid #ffc83a;filter:drop-shadow(0 0 1px #4a2a00) drop-shadow(0 2px 0 #0006);transform-origin:10px 14px;pointer-events:none;animation:frontier-aim-nudge .9s ease-in-out infinite}
+@keyframes frontier-aim-nudge{50%{transform:translateY(-3px)}}
+.frontier-reach-bubble .frontier-aim-glyph{display:inline-block;margin-right:5px;padding:0 5px;border-radius:7px;background:linear-gradient(#ffd36a,#f0a020);color:#4a2a00;font-style:normal;font-weight:900}
+.frontier .frontier-act-dist .frontier-aim-glyph{margin-right:3px;color:#ffc83a;font-style:normal}
+@media (prefers-reduced-motion:reduce){.frontier-reach-aim{animation:none}}

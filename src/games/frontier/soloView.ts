@@ -108,10 +108,22 @@ export const MISS_BUBBLE = 1.6;
  * Solo play: the nearest live wolf and whether the hammer reaches it now (the same test `strike` uses).
  * metres is rounded for the button tag. Null outside a running solo run or when no wolf is left.
  */
-export function strikeReach(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'enemies'>): { inReach: boolean; metres: number } | null {
+export function strikeReach(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'enemies'>): { inReach: boolean; metres: number; at: Point } | null {
   if (s.mode !== 'solo' || s.phase !== 'playing') return null;
   const live = s.enemies.filter(e => e.hp > 0);
   if (!live.length) return null;
-  const d = Math.min(...live.map(e => distance(e, s.hero)));
-  return { inReach: d < HERO_ATTACK.reach, metres: Math.max(1, Math.round(d)) };
+  const nearest = live.reduce((a, e) => distance(e, s.hero) < distance(a, s.hero) ? e : a);
+  const d = distance(nearest, s.hero);
+  return { inReach: d < HERO_ATTACK.reach, metres: Math.max(1, Math.round(d)), at: { x: nearest.x, z: nearest.z } };
+}
+
+const COMPASS = [['오른쪽', '→'], ['오른쪽 아래', '↘'], ['아래', '↓'], ['왼쪽 아래', '↙'], ['왼쪽', '←'], ['왼쪽 위', '↖'], ['위', '↑'], ['오른쪽 위', '↗']] as const;
+
+/**
+ * 늑대 쪽 (design loop 199 · 200): a screen angle (degrees, 0 = right, 90 = down, as atan2 on screen
+ * coordinates gives it) as one of eight words and arrows, so the miss bubble can say which way to walk.
+ */
+export function compassStep(deg: number): { word: string; glyph: string } {
+  const [word, glyph] = COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+  return { word, glyph };
 }

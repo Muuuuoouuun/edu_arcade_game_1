@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, type Frontier } from './engine.ts';
 import { frontierObjectives } from './marker.ts';
-import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, strikeReach, trailPoints, wolfPacks, MISS_BUBBLE } from './soloView.ts';
+import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, strikeReach, compassStep, trailPoints, wolfPacks, MISS_BUBBLE } from './soloView.ts';
 import { HERO_ATTACK } from './heroAttack.ts';
 
 const solo = (patch: Partial<Frontier> = {}): Frontier => ({ ...actFrontier(createFrontier('solo'), { type: 'start' }), ...patch });
@@ -79,8 +79,9 @@ test('망치 거리 고리: the nearest live wolf, and in reach exactly when the
   const s = { ...createFrontier('solo'), phase: 'playing' as const };
   const wolf = (dx: number, hp = 40, id = 1) => ({ ...s.enemies[0] ?? {}, id, x: s.hero.x + dx, z: s.hero.z, hp, maxHp: 40, path: 1, cooldown: 0 }) as Frontier['enemies'][number];
   assert.equal(strikeReach({ ...s, enemies: [] }), null, 'nothing to hit');
-  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(19.4), wolf(30, 40, 2)] }), { inReach: false, metres: 19 });
-  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(19.4), wolf(HERO_ATTACK.reach - .1, 40, 2)] }), { inReach: true, metres: 3 });
+  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(19.4), wolf(30, 40, 2)] }), { inReach: false, metres: 19, at: { x: s.hero.x + 19.4, z: s.hero.z } });
+  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(19.4), wolf(HERO_ATTACK.reach - .1, 40, 2)] }), { inReach: true, metres: 3, at: { x: s.hero.x + HERO_ATTACK.reach - .1, z: s.hero.z } });
+  assert.deepEqual(strikeReach({ ...s, enemies: [wolf(-8, 0), wolf(-12, 40, 2), wolf(14, 40, 3)] })!.at, { x: s.hero.x - 12, z: s.hero.z }, 'the nearest living wolf, not the dead one');
   assert.equal(strikeReach({ ...s, enemies: [wolf(HERO_ATTACK.reach + .01)] })!.inReach, false, 'just outside reach');
   assert.equal(strikeReach({ ...s, enemies: [wolf(1, 0)] }), null, 'a dead wolf does not count');
   assert.equal(strikeReach({ ...s, enemies: [wolf(.2)] })!.metres, 1, 'never 0m');
@@ -92,4 +93,16 @@ test('망치 거리 고리: the nearest live wolf, and in reach exactly when the
   const far = actFrontier({ ...s, enemies: [wolf(19)] }, { type: 'attack' });
   assert.equal(far.hero.attack, undefined);
   assert.ok(MISS_BUBBLE > 1);
+});
+
+test('늑대 쪽: a screen angle becomes one of eight words and arrows', () => {
+  const at = (deg: number) => { const c = compassStep(deg); return `${c.glyph}${c.word}`; };
+  assert.deepEqual([0, 45, 90, 135, 180, 225, 270, 315].map(at), ['→오른쪽', '↘오른쪽 아래', '↓아래', '↙왼쪽 아래', '←왼쪽', '↖왼쪽 위', '↑위', '↗오른쪽 위']);
+  assert.equal(at(-90), '↑위', 'atan2 gives negative angles for up');
+  assert.equal(at(-180), '←왼쪽');
+  assert.equal(at(22), '→오른쪽', 'under half a step rounds back');
+  assert.equal(at(23), '↘오른쪽 아래');
+  assert.equal(at(-23), '↗오른쪽 위');
+  assert.equal(at(359), '→오른쪽');
+  assert.equal(at(720 + 90), '↓아래');
 });
