@@ -70,20 +70,32 @@ test('pause tip: pairs left for memory, fever then record for the others', async
   assert.equal(playPauseTip('word', 0, 0, 0), '연속으로 맞히면 콤보 불꽃이 커져요');
 });
 
-test('countdown brief: goal chips, rule line and start word per game', async () => {
-  const { countdownBrief, countRing, memoryPeek } = await import('./playHud.ts');
+test('countdown brief v3 (design loop 209 · 210): one goal banner, a worked example per game and the start word', async () => {
+  const { countdownBrief, countRing, memoryPeek, wordChip } = await import('./playHud.ts');
   const math = countdownBrief('math', 0);
   assert.equal(math.verb, '팡팡!');
   assert.equal(math.rule, '정답 버블을 팡!');
-  assert.deepEqual(math.chips.map(c => c.text), ['60초', '첫 기록 도전', '5콤보 = 피버']);
+  assert.deepEqual(math.goal, { text: '첫 기록 만들기', sub: null });
   assert.equal(math.keys, true);
-  assert.equal(countdownBrief('quiz', 1240).chips[1].text, '최고 1,240');
-  assert.equal(countdownBrief('word', 0).verb, '캐치!');
+  assert.deepEqual(countdownBrief('quiz', 1240).goal, { text: '1,240점 넘기기', sub: '내 최고' });
+  for (const game of ['math', 'word', 'quiz']) {
+    const demo = countdownBrief(game, 0).demo!;
+    assert.equal(demo.choices.length, 4);
+    assert.equal(new Set(demo.choices).size, 4, `${game}: four different bubbles`);
+    assert.ok(demo.answer >= 0 && demo.answer < 4);
+  }
+  assert.equal(countdownBrief('math', 0).demo!.choices[countdownBrief('math', 0).demo!.answer], '8', '3 + 5');
+  const word = countdownBrief('word', 0);
+  assert.equal(word.verb, '캐치!');
+  assert.match(wordChip(0), /^뜻 → 영어/, 'word catch asks for the English word from the meaning…');
+  assert.match(word.demo!.question, /^[가-힣]+$/, '…so the example question is Korean');
+  assert.equal(word.demo!.choices[word.demo!.answer], 'apple');
+  assert.notEqual(countdownBrief('quiz', 0).demo!.question, math.demo!.question);
   const memory = countdownBrief('memory', 900);
   assert.equal(memory.verb, '찾아라!');
   assert.equal(memory.keys, false, 'memory has no number keys');
-  assert.deepEqual(memory.chips.map(c => c.k), ['time', 'best', 'pairs']);
-  assert.equal(memory.chips[2].text, '짝 6쌍');
+  assert.equal(memory.demo, null, 'memory shows its cards face up instead');
+  assert.equal(memory.goal.text, '900점 넘기기');
   assert.deepEqual([3, 2, 1].map(n => countRing(n)), [{ fill: 1 / 3, lit: 1 }, { fill: 2 / 3, lit: 2 }, { fill: 1, lit: 3 }]);
   assert.deepEqual(countRing(9), { fill: 0, lit: 0 });
   assert.equal(memoryPeek('memory', 'countdown'), true);

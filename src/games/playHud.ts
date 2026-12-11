@@ -104,20 +104,26 @@ export function playPauseTip(game: string, score: number, best: number, combo: n
 
 /** Countdown length in counts (3 · 2 · 1); `useRound` steps one count per tick. */
 export const COUNT_FROM = 3;
-export type BriefChip = { k: 'time' | 'best' | 'fever' | 'pairs'; icon: string; text: string };
-export type CountdownBrief = { verb: string; rule: string; chips: BriefChip[]; keys: boolean };
-
+export type CountdownGoal = { text: string; sub: string | null };
+/** One worked example shown while counting down (design loop 209 · 210): the question, four bubbles, which one is right. */
+export type CountdownDemo = { question: string; choices: [string, string, string, string]; answer: 0 | 1 | 2 | 3 };
+export type CountdownBrief = { verb: string; rule: string; goal: CountdownGoal; demo: CountdownDemo | null; keys: boolean };
+const DEMOS: Record<string, CountdownDemo> = {
+  math: { question: '3 + 5 = ?', choices: ['6', '8', '7', '9'], answer: 1 },
+  // word catch shows the meaning and asks for the English word (wordChip: ‘뜻 → 영어’)
+  word: { question: '사과', choices: ['chair', 'apple', 'book', 'future'], answer: 1 },
+  quiz: { question: '무지개는 몇 색?', choices: ['5', '6', '7', '8'], answer: 2 },
+};
 /**
- * What the countdown shows while the player waits: the goal chips, one rule line and the
- * word stamped at the start. Memory has no fever, so it shows the pairs to find instead.
+ * Countdown v3 (design loop 209 · 210): one goal banner instead of chips the HUD already shows
+ * (beat your best, or set a first record), a worked example instead of a rule line, and the start word.
+ * Memory has no example: its cards are face up while counting.
  */
 export function countdownBrief(game: string, best: number): CountdownBrief {
-  const time: BriefChip = { k: 'time', icon: '⏱', text: `${ROUND_MS / 1000}초` };
-  const rec: BriefChip = { k: 'best', icon: '★', text: best > 0 ? `최고 ${best.toLocaleString('ko-KR')}` : '첫 기록 도전' };
-  if (game === 'memory') return { verb: '찾아라!', rule: 'EN ↔ 뜻 짝!', chips: [time, rec, { k: 'pairs', icon: '🃏', text: `짝 ${MEMORY_PAIRS}쌍` }], keys: false };
-  const fever: BriefChip = { k: 'fever', icon: '🔥', text: `${FEVER_COMBO}콤보 = 피버` };
-  if (game === 'word') return { verb: '캐치!', rule: '뜻 버블을 캐치!', chips: [time, rec, fever], keys: true };
-  return { verb: '팡팡!', rule: '정답 버블을 팡!', chips: [time, rec, fever], keys: true };
+  const goal: CountdownGoal = best > 0 ? { text: `${best.toLocaleString('ko-KR')}점 넘기기`, sub: '내 최고' } : { text: '첫 기록 만들기', sub: null };
+  if (game === 'memory') return { verb: '찾아라!', rule: 'EN ↔ 뜻 짝!', goal, demo: null, keys: false };
+  if (game === 'word') return { verb: '캐치!', rule: '뜻에 맞는 단어를 캐치!', goal, demo: DEMOS.word, keys: true };
+  return { verb: '팡팡!', rule: '정답 버블을 팡!', goal, demo: DEMOS[game === 'quiz' ? 'quiz' : 'math'], keys: true };
 }
 
 /** The ring around the count fills a third per count; dots light up the same way. */

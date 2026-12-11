@@ -12,7 +12,7 @@ import { quizModeLabel } from '../games/quizData';
 import { AnswerTrail } from './AnswerTrail';
 import { REVIEW_COMBO } from '../games/answerTrail';
 import type { QuizMode, QuizTopic } from '../games/quizData';
-import { caughtPairs, pairDominoes, comboHint, pairRope, ROPE_MIN, memorySeen, seenCue, CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathLevelSteps, mathPicture, mathSlot, quizWheel, quizBeads, quizTopicScore, cardTilt, pairWords, stampCard, FEVER_COMBO } from '../games/playHud';
+import { caughtPairs, pairDominoes, comboHint, pairRope, ROPE_MIN, memorySeen, seenCue, CHOICE_SHAPES, MEMORY_PAIRS, answerMark, cardSide, comboFlame, countRing, countdownBrief, COUNT_FROM, memoryCardLook, memoryPeek, pairPoints, pairTray, playPauseTip, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathLevelSteps, mathPicture, mathSlot, quizWheel, quizBeads, quizTopicScore, cardTilt, pairWords, stampCard, FEVER_COMBO } from '../games/playHud';
 import { pauseMedal } from '../lib/resultBadge';
 import type { PairRope } from '../games/playHud';
 
@@ -84,7 +84,7 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
       <div className="ribbon-dial" data-low={dial.low || undefined} role="progressbar" aria-label="남은 시간" aria-valuenow={dial.sec} aria-valuemin={0} aria-valuemax={60} style={{ '--fill': `${dial.fill * 100}%` } as React.CSSProperties}><span>{dial.sec}</span></div>
       <div className="ribbon-plaque" role="group" aria-label={`점수 ${s.score.toLocaleString()}, ${rec.beaten ? '최고 기록 돌파' : rec.label}`}><b aria-hidden="true">{s.score.toLocaleString()}</b><span className="ribbon-rec" data-beaten={rec.beaten || undefined} aria-hidden="true"><i style={{ width: `${rec.fill * 100}%` }}/><u>{rec.label}</u></span></div>
       <div className="ribbon-flame" data-fever={fever || undefined} role="group" aria-label={`콤보 ${flame.combo}${fever ? ', 피버 점수 2배' : ''}`}>{FIRE}<b aria-hidden="true">{flame.combo}</b>{fever ? <small aria-hidden="true">×2</small> : null}</div>
-      {id === 'memory' ? <div className="ribbon-tray" role="img" aria-label={`짝 ${s.matched.length}/${MEMORY_PAIRS}${memo ? `, 새 카드 ${memo.fresh}장` : ''}`}><b aria-hidden="true">짝 {s.matched.length}/{MEMORY_PAIRS}</b>{pairTray(s.matched.length).map((on, i) => <i key={i} data-on={on || undefined}/>)}{memo ? <span className="tray-fresh" aria-hidden="true"><em>?</em>새 {memo.fresh}</span> : null}</div> : null}
+      {id === 'memory' ? <div className="ribbon-tray" role="img" aria-label={`짝 ${s.matched.length}/${MEMORY_PAIRS}${memo ? `, 새 카드 ${memo.fresh}장` : ''}`}><b aria-hidden="true">짝 {s.matched.length}/{MEMORY_PAIRS}</b>{peek ? <span className="tray-peek" aria-hidden="true" style={{ '--left': `${Math.min(1, s.countdown / COUNT_FROM) * 100}%` } as React.CSSProperties}><em><b key={s.countdown}>{s.countdown}</b>외워요!</em><u/></span> : pairTray(s.matched.length).map((on, i) => <i key={i} data-on={on || undefined}/>)}{memo ? <span className="tray-fresh" aria-hidden="true"><em>?</em>새 {memo.fresh}</span> : null}</div> : null}
       <span className="ribbon-gap"/>
       <button className="game-bar-button" onClick={onToggleSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/></button></header>
     <section className={`arena ${fever ? 'fever' : ''} ${s.remaining < 10000 ? 'time-low' : ''}`} aria-label={`${info.title} 게임 화면`}>
@@ -108,13 +108,13 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
       <div className={`feedback ribbon-feedback ${s.feedback ? 'visible' : ''} ${s.feedback?.correct ? 'good' : 'bad'}`} aria-live="polite">{s.feedback ? <><span aria-hidden="true" key={s.index}>{s.feedback.correct ? `+${s.feedback.points}` : '아깝다!'}</span><span className="sr-only">{s.feedback.correct ? `${s.combo > 1 ? `${s.combo} 콤보` : '정답'} +${s.feedback.points}점` : `아깝다! 정답은 ${s.feedback.answer}`}</span></> : null}</div>
       {s.phase === 'countdown' ? <div className={`countdown-overlay cd-v2 ${peek ? 'cd-peek' : ''}`} style={{ '--ring': `${ring.fill * 100}%` } as React.CSSProperties}>
         <p className="sr-only" role="status">{s.countdown}초 뒤 시작. {peek ? '카드를 외워 두세요.' : brief.rule}</p>
-        {peek ? <div className="cd-pill" aria-hidden="true"><span className="cd-mini"><b key={s.countdown}>{s.countdown}</b></span>👀 외워요! 곧 뒤집혀요</div> : <>
+        {peek ? null : <>
           <div className="cd-rays" aria-hidden="true"/>
           <h2 className="cd-ribbon" aria-hidden="true">{info.title}</h2>
-          <ul className="cd-chips" aria-hidden="true">{brief.chips.map(c => <li key={c.k} data-k={c.k}><em>{c.icon}</em>{c.text}</li>)}</ul>
+          <p className="cd-goal" aria-hidden="true"><i>★</i>{brief.goal.text}{brief.goal.sub ? <small>{brief.goal.sub}</small> : null}</p>
           <div className="cd-ring" aria-hidden="true"><b key={s.countdown}>{s.countdown}</b></div>
           <div className="cd-dots" aria-hidden="true">{[0, 1, 2].map(i => <i key={i} data-on={i < ring.lit || undefined}/>)}</div>
-          <p className="cd-rule" aria-hidden="true"><span className="cd-bubble">{id === 'word' ? 'A' : '8'}</span><span>👆</span>{brief.rule}{brief.keys ? <span className="cd-keys">{[1, 2, 3, 4].map(k => <kbd key={k}>{k}</kbd>)}</span> : null}</p>
+          {brief.demo ? <div className="cd-demo" aria-hidden="true"><span className="cd-demo-q">{brief.demo.question}</span><span className="cd-demo-bs">{brief.demo.choices.map((c, i) => <span key={i} className="cd-demo-b" data-ok={i === brief.demo!.answer || undefined}>{brief.keys ? <kbd>{i + 1}</kbd> : null}{c}</span>)}</span><span className="cd-demo-cap">{brief.rule} · <b>연속 {FEVER_COMBO}번 = 피버</b></span></div> : null}
         </>}
         {bestBefore > 0 ? <button className="cd-skip" onClick={skip} aria-label="카운트다운 건너뛰고 바로 시작"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7zM13 5l9 7-9 7z"/></svg><span>바로!</span></button> : null}
       </div> : null}
