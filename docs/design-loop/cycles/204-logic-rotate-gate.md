@@ -5,7 +5,7 @@
 
 ## 바꾼 것
 - `src/components/gateView.ts`
-  - `gateHint(info)`: 차트 아래 작은 줄.
+  - `gateHint(info)`: 칩 아래 작은 줄.
 
     | 상황 | 작은 줄 |
     |---|---|
