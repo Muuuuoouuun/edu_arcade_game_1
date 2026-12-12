@@ -46,3 +46,11 @@ test('missed words: review word first, then newest misses, each word once (desig
   const eq = missedWords([{ ok: false, prompt: '7 + 4', answer: '11', selected: '12' }, { ok: true, prompt: '2 × 3', answer: '6', selected: '6' }, { ok: false, prompt: '9 - 5', answer: '4', selected: '3' }], 0);
   assert.deepEqual(eq.words.map(x => [x.prompt, x.answer, x.selected, x.review]), [['7 + 4', '11', '12', true], ['9 - 5', '4', '3', false]], 'equations keep my answer for the red tag');
 });
+
+test('catchBar: caught out of asked as a fill, distinct missed words (design loop 225 · 226)', async () => {
+  const { catchBar } = await import('./answerTrail.ts');
+  const t = (ok: boolean, prompt: string) => ({ ok, prompt, answer: prompt.toUpperCase() });
+  const bar = catchBar([t(true, 'a'), t(false, 'b'), t(true, 'c'), t(false, 'b'), t(false, 'd')]);
+  assert.deepEqual(bar, { right: 2, total: 5, fill: 0.4, missed: 2 });
+  assert.deepEqual(catchBar([]), { right: 0, total: 0, fill: 0, missed: 0 });
+});

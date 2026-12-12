@@ -133,7 +133,8 @@ export function Game({ id, best, quizMode = 'mixed', startCombo = 0, sound, onTo
       left={[{ icon: DOOR, label: '나가기', aria: '게임 목록으로 나가기', onClick: onExit }, ...(id === 'quiz' ? [{ icon: TOPICS, label: '주제', aria: '다른 주제 고르기', onClick: onChangeTopic }] : [])]}
       right={[{ icon: <Icon name={sound ? 'sound' : 'muted'} size={22}/>, label: '소리', aria: sound ? '효과음 끄기' : '효과음 켜기', onClick: onToggleSound, pressed: sound }]}/> : null}
     {s.phase === 'result' ? <ResultStage id={id} art={info.art} score={s.score} correct={s.correct} total={s.total} maxCombo={s.maxCombo} bestBefore={bestBefore} mistakes={s.mistakes} reviews={s.reviews} onReplay={() => onReplay(boost)}
-      chips={id !== 'memory' && s.trail.length ? <AnswerTrail trail={s.trail} math={id === 'math'} combo={s.maxCombo} topics={id === 'quiz' && quizMode === 'mixed' ? quizTopicScore(s.reviews) : null} words={id === 'word'} onReview={setBoost} onDrill={onPlayTopic}/> : undefined}
+      chips={id !== 'memory' && s.trail.length ? (openSheet: () => void) => <AnswerTrail trail={s.trail} math={id === 'math'} combo={s.maxCombo} topics={id === 'quiz' && quizMode === 'mixed' ? quizTopicScore(s.reviews) : null} words={id === 'word'} onReview={setBoost} onDrill={onPlayTopic} onSheet={id === 'word' ? openSheet : undefined}/> : undefined}
+      reviewInline={id === 'word' && s.trail.some(t => !t.ok)}
       goBadge={boost ? <span className="at-badge" aria-label={`, 콤보 ${REVIEW_COMBO}부터 출발`}>🔥{REVIEW_COMBO} 들고 출발</span> : undefined} onExit={onExit} onChangeTopic={onChangeTopic} pairs={id === 'memory' ? pairDominoes(s.matched.map(p => ({ pair: p, en: cards.find(c => c.id === p * 2)?.label ?? '', ko: cards.find(c => c.id === p * 2 + 1)?.label ?? '' })), s.missedPairs) : undefined}/> : null}
   </main>;
 }

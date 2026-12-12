@@ -39,10 +39,12 @@ export type ResultSheet = { title: string; label: string; count: number; body: R
  * Optional slots let another game reuse the stage: `hero` replaces the character on the pedestal,
  * `banner` the ribbon words and tone, `chips` the record chips, `sheet` the review sheet.
  */
-export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips, sheet: customSheet, pairs, goBadge }: {
+export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips: chipsSlot, sheet: customSheet, pairs, goBadge, reviewInline }: {
   id: GameId; art: ComponentProps<typeof Art>['kind']; score: number; correct: number; total: number; maxCombo: number; bestBefore: number;
   mistakes: string[]; reviews: Review[]; onReplay: () => void; onExit: () => void; onChangeTopic?: () => void;
-  hero?: ReactNode; banner?: { text: string; tone: 'record' | 'good' | 'try' }; chips?: ReactNode; sheet?: ResultSheet;
+  hero?: ReactNode; banner?: { text: string; tone: 'record' | 'good' | 'try' }; chips?: ReactNode | ((openSheet: () => void) => ReactNode); sheet?: ResultSheet;
+  /** Design loop 225 · 226: the chips row carries its own way into the review sheet, so the square 오답 button is left out. */
+  reviewInline?: boolean;
   /** A small badge on the replay button (race: the booster earned on the result screen). */
   goBadge?: ReactNode;
   /** Memory: the pairs found this round, shown as cards on a tray instead of a count. */
@@ -65,6 +67,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
   const reviewButton = useRef<HTMLButtonElement>(null);
   const setSheet = (open: boolean) => { setSheetOpen(open); if (!open) requestAnimationFrame(() => reviewButton.current?.focus({ preventScroll: true })); };
   const correctLabel = '맞힘';
+  const chips = typeof chipsSlot === 'function' ? chipsSlot(() => setSheet(true)) : chipsSlot;
 
   return <Dialog onClose={sheet ? () => setSheet(false) : onExit} title={`플레이 결과: ${banner.text} ${score}점`} className={`result-stage tone-${banner.tone}${reduced ? ' is-still' : ''}`}>
     <div className="rs-hero" aria-hidden="true">
@@ -98,7 +101,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
     </div>
     <div className="rs-actions" inert={sheet || undefined}>
       <button className="rs-go" onClick={onReplay}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg>{plan?.primary ?? '다시!'}{goBadge}</button>
-      {hasReview ? <button ref={reviewButton} className="rs-square rs-review" onClick={() => setSheet(true)} aria-label={`${customSheet ? customSheet.title : isQuiz ? '정답과 해설' : '틀린 문제'} 보기${wrong ? `, ${wrong}개` : ''}`}><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>{wrong ? <em aria-hidden="true">{wrong}</em> : null}</span><span aria-hidden="true">{customSheet ? customSheet.label : isQuiz ? '해설' : '오답'}</span></button> : null}
+      {hasReview && !reviewInline ? <button ref={reviewButton} className="rs-square rs-review" onClick={() => setSheet(true)} aria-label={`${customSheet ? customSheet.title : isQuiz ? '정답과 해설' : '틀린 문제'} 보기${wrong ? `, ${wrong}개` : ''}`}><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>{wrong ? <em aria-hidden="true">{wrong}</em> : null}</span><span aria-hidden="true">{customSheet ? customSheet.label : isQuiz ? '해설' : '오답'}</span></button> : null}
       {isQuiz && onChangeTopic ? <button className="rs-square rs-topic" onClick={onChangeTopic} aria-label="다른 주제 고르기"><span className="rs-sq-face"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17M3.5 12h17"/></svg></span><span aria-hidden="true">주제</span></button> : null}
       <button className="rs-square rs-list" onClick={onExit} aria-label="게임 목록으로"><span className="rs-sq-face"><svg viewBox="0 0 24 24" className="rs-grid" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></span><span aria-hidden="true">목록</span></button>
     </div>

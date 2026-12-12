@@ -54,3 +54,13 @@ export const REVIEW_COMBO = 3;
 export function startCombo(boost: boolean): number {
   return boost ? REVIEW_COMBO : 0;
 }
+
+/**
+ * Design loop 225 · 226: word catch drops the ✓✕ cells (the missed-word cards say the same thing) for one catch bar —
+ * words caught out of words asked, as a 0–1 fill, plus how many distinct words were missed for the ‘오답 n 모두 ›’ card.
+ */
+export function catchBar(trail: Pick<TrailItem, 'ok' | 'prompt' | 'answer'>[]): { right: number; total: number; fill: number; missed: number } {
+  const right = trail.filter(t => t.ok).length, total = trail.length;
+  const missed = new Set(trail.filter(t => !t.ok).map(t => `${t.prompt}\u0000${t.answer}`)).size;
+  return { right, total, fill: total ? right / total : 0, missed };
+}
