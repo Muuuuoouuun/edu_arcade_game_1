@@ -298,3 +298,14 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 @keyframes race-pick-bob{to{transform:translateY(-6px)}}
 @media (max-width:700px){.race-pick-now{font-size:19px;padding:6px 14px 7px}.race-pick-now b{font-size:22px}.race-hud>.race-laps{min-width:62px;padding:4px 10px 6px}.race-hud>.race-laps span b{font-size:26px}.race-hud>.race-laps span{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.race-question[data-urgent],.race-answers[data-urgent]>button{animation:none}}
+/* Design loop 237 · 238: record joins the fact chips, goal pill beside 출발, loading bar inside the start button */
+.race-ready-chips{margin-bottom:10px}
+.race-ready-chips>.race-record{gap:4px;padding:0 10px 0 4px;background:#fff6dc;color:#7a4a00}
+.race-ready-chips>.race-record i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#ffe7a0,#f3b53a);font-style:normal;font-size:11px;box-shadow:0 1px 0 #b07510}
+.race-ready-chips>.race-record b{font-family:var(--round);font-size:15px}
+.race-ready-foot{justify-content:center;flex-direction:column;gap:6px}
+.race-ready-foot>.race-goal{align-self:center;padding:5px 12px;border-radius:12px;background:linear-gradient(#ffe27a,#f5b423);color:#4a2600;box-shadow:0 2px 0 #b07a00;font-size:13px;font-weight:900;line-height:1;white-space:nowrap}
+.race-ready-panel .race-go.race-loading{position:relative;overflow:hidden;background:#8b6fc4;color:#fff;opacity:1;box-shadow:0 6px 0 #5b3fa0;text-shadow:0 2px 0 #5b3fa0;font-size:22px}
+.race-load-bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#ffffff33}
+.race-load-bar>span{display:block;height:100%;background:linear-gradient(90deg,#ffd36a,#ff8a3d);border-radius:0 3px 3px 0;transition:width .3s}
+@media (min-width:700px) and (orientation:landscape){.race-ready-foot{flex-direction:row;justify-content:flex-end;gap:12px}.race-ready-foot>.race-goal{order:-1;margin-right:auto}}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRace, LAP_LENGTH, LANES, METERS_PER_UNIT, RACE_LENGTH, racePlace } from './engine.ts';
-import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, lossTally, LOSS_GLYPH, SLOW_COST, kartReady, pitRoad } from './raceView.ts';
+import { lapNodes, lapShare, raceCourse, resultTrack, trackCard, podiumGap, boosterBox, withStartBoost, boxTags, BOX_TAG_METRES, slowLoss, lossLine, lossTally, LOSS_GLYPH, SLOW_COST, kartReady, trackLoad, pitRoad } from './raceView.ts';
 
 test('course: rivals then me, as a share of the whole race, clamped', () => {
   const s = createRace(7);
@@ -145,12 +145,20 @@ test('kart ready: three how-to steps with the first box topic, laps and time chi
   assert.deepEqual(r.items.map(x => x.name), ['부스터', '쉴드', '번개']);
   assert.deepEqual(r.chips, ['3바퀴', '3:00']);
   assert.equal(r.goal, `${racePlace(s)}위 출발 → 1위!`);
-  assert.equal(r.best, '넘으면 신기록');
+  assert.equal(r.record, '2,210 넘기', 'the record sits in the fact chips (design loop 238)');
   const touch = kartReady(s, 1, 0, true);
   assert.equal(touch.steps[1].sub, '◀ ▶ 버튼', 'touch screens point at the on-screen buttons');
   assert.equal(touch.goal, '1위를 지켜!');
-  assert.equal(touch.best, null, 'no record yet: nothing to beat');
+  assert.equal(touch.record, null, 'no record yet: nothing to beat');
   assert.equal(kartReady({ gates: [] }, 4, 0, false).topic, null);
+});
+
+test('track load bar (design loop 238): share of pictures loaded, never an empty bar', () => {
+  assert.deepEqual(trackLoad(0, 3), { label: '트랙 싣는 중…', pct: 8 });
+  assert.deepEqual(trackLoad(2, 3), { label: '트랙 싣는 중…', pct: 67 });
+  assert.equal(trackLoad(3, 3).pct, 100);
+  assert.equal(trackLoad(5, 3).pct, 100);
+  assert.equal(trackLoad(0, 0).pct, 8);
 });
 
 test('이유별 합계 (design loop 198): slow · empty · miss order, zeros left out, one glyph per reason', () => {

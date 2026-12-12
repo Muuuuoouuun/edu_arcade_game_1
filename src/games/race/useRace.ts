@@ -16,6 +16,7 @@ export function useRace(canvas: RefObject<HTMLCanvasElement | null>, blocked: bo
   const [state, setState] = useState(initial);
   const [assets, setAssets] = useState<RaceAssets | null>(null);
   const [assetError, setAssetError] = useState(false);
+  const [loaded, setLoaded] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const input = useRef<RaceInput>({ steer: 0, drift: false });
   const held = useRef(new Set<string>());
@@ -38,7 +39,8 @@ export function useRace(canvas: RefObject<HTMLCanvasElement | null>, blocked: bo
   useEffect(() => {
     let cancelled = false;
     setAssetError(false);
-    loadRaceAssets().then(value => { if (!cancelled) setAssets(value); }, () => { if (!cancelled) setAssetError(true); });
+    setLoaded(0);
+    loadRaceAssets(() => { if (!cancelled) setLoaded(n => n + 1); }).then(value => { if (!cancelled) setAssets(value); }, () => { if (!cancelled) setAssetError(true); });
     return () => { cancelled = true; };
   }, [attempt]);
 
@@ -98,5 +100,5 @@ export function useRace(canvas: RefObject<HTMLCanvasElement | null>, blocked: bo
   }, [choose, hold, item, pause, release, resume]);
   useEffect(() => { if (blocked) pause(); }, [blocked, pause]);
 
-  return { state, stateRef, ready: Boolean(assets), assetError, retry: () => setAttempt(n => n + 1), start, restart, pause, resume, choose, item, hold, nudge };
+  return { state, stateRef, ready: Boolean(assets), loaded, assetError, retry: () => setAttempt(n => n + 1), start, restart, pause, resume, choose, item, hold, nudge };
 }

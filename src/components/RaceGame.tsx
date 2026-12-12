@@ -3,7 +3,8 @@ import type { PointerEvent } from 'react';
 import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
-import { lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, pickUrgency, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady } from '../games/race/raceView';
+import { RACE_PICTURES } from '../games/race/render';
+import { lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, pickUrgency, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady, trackLoad } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -84,8 +85,9 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
           <li aria-label={`2단계 ${r.steps[1].title} 정답이 있는 1, 2, 3 차선으로, ${r.steps[1].sub}`}><span className="race-step-road" aria-hidden="true"><i>1</i><i data-on="true">2</i><i>3</i></span><b aria-hidden="true">{r.steps[1].title}</b><small aria-hidden="true">{r.steps[1].sub}</small></li>
           <li aria-label={`3단계 ${r.steps[2].title}, 맞히면 ${r.items.map(x => x.name).join(', ')} 중 하나`}><span className="race-step-items" aria-hidden="true">{r.items.map(x => <span key={x.item}><span className="race-gem" data-item={x.item}><ItemIcon item={x.item}/></span><small>{x.name}</small></span>)}</span><b aria-hidden="true">{r.steps[2].title}</b><small aria-hidden="true">{r.steps[2].sub}</small></li>
         </ol>
-        <div className="race-ready-chips">{r.chips.map(c => <span key={c}>{c}</span>)}<span className="race-goal">{r.goal}</span></div>
-        </>; })()}<div className="race-ready-foot">{best > 0 ? <span className="race-best" aria-label={`최고 기록 ${best.toLocaleString()}점, 넘으면 신기록`}><i aria-hidden="true">🏆</i><span><small>넘으면 신기록</small>{best.toLocaleString()}</span></span> : null}{game.assetError ? <><p className="race-load-error">트랙 그림을 불러오지 못했어요.</p><button className="primary-button race-go" onClick={game.retry}>다시 불러오기</button></> : <button className="primary-button race-go" onClick={game.start} disabled={!game.ready}><Icon name="play"/>{game.ready ? '출발!' : '준비 중…'}</button>}</div></div></div></div> : null}
+        <div className="race-ready-chips">{r.chips.map(c => <span key={c}>{c}</span>)}{r.record ? <span className="race-record" aria-label={`최고 기록 ${best.toLocaleString()}점, 넘으면 신기록`}><i aria-hidden="true">🏆</i><b>{best.toLocaleString()}</b> 넘기</span> : null}</div>
+        <div className="race-ready-foot"><span className="race-goal">🏁 {r.goal}</span>{game.assetError ? <><p className="race-load-error">트랙 그림을 불러오지 못했어요.</p><button className="primary-button race-go" onClick={game.retry}>다시 불러오기</button></> : game.ready ? <button className="primary-button race-go" onClick={game.start}><Icon name="play"/>출발!</button> : (() => { const l = trackLoad(game.loaded, RACE_PICTURES); return <button className="primary-button race-go race-loading" disabled aria-label={`${l.label} ${l.pct}%`}><Icon name="play"/>{l.label}<span className="race-load-bar" aria-hidden="true"><span style={{ width: `${l.pct}%` }}/></span></button>; })()}</div>
+        </>; })()}</div></div></div> : null}
       {s.phase === 'countdown' ? <div className="race-countdown" role="status"><strong>{Math.max(1, Math.ceil(s.countdown))}</strong><p>자동으로 출발해요. 준비!</p></div> : null}
     </section>
     {s.phase === 'paused' && !blocked ? <PlaySheet title="레이스 일시 정지" ribbon="피트 스톱" go="출발!" onGo={game.resume}

@@ -233,11 +233,12 @@ export function lossLine(podium: Pick<PodiumEntry, 'me' | 'time'>[], reviews: Pi
 }
 
 export type ReadyStep = { title: string; sub: string };
-export type KartReady = { topic: string | null; steps: [ReadyStep, ReadyStep, ReadyStep]; items: { item: Item; name: string }[]; chips: string[]; goal: string; best: string | null };
+export type KartReady = { topic: string | null; steps: [ReadyStep, ReadyStep, ReadyStep]; items: { item: Item; name: string }[]; chips: string[]; goal: string; record: string | null };
 /**
  * Science kart ready panel (design loop 169 · 170): how to play in three numbered steps — read the question,
  * drive into the answer lane, use the item — with the first box's real topic, small lap/time chips, the
  * start place as a goal and the record as something to beat. Touch screens get the on-screen buttons.
+ * Design loop 237 · 238: the record joins the fact chips (‘2,210 넘기’) and the goal moves beside 출발.
  */
 export function kartReady(s: Pick<RaceState, 'gates'>, place: number, best: number, touch: boolean): KartReady {
   const items = (['boost', 'shield', 'lightning'] as Item[]).map(item => ({ item, name: ITEM_INFO[item].short }));
@@ -251,8 +252,14 @@ export function kartReady(s: Pick<RaceState, 'gates'>, place: number, best: numb
     items,
     chips: [`${LAPS}바퀴`, raceClock(0, RACE_LIMIT).label],
     goal: place > 1 ? `${place}위 출발 → 1위!` : '1위를 지켜!',
-    best: best > 0 ? '넘으면 신기록' : null,
+    record: best > 0 ? `${best.toLocaleString('ko-KR')} 넘기` : null,
   };
+}
+
+/** Start button while the track pictures load (design loop 237 · 238): a share for the bar instead of a bare grey ‘준비 중…’. */
+export function trackLoad(loaded: number, total: number): { label: string; pct: number } {
+  const pct = total > 0 ? Math.round(Math.min(loaded, total) / total * 100) : 0;
+  return { label: '트랙 싣는 중…', pct: Math.max(8, pct) };
 }
 
 /* Design loop 221 · 222: the pick-now signal — the box is close and no answer lane is chosen yet. */

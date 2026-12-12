@@ -3,8 +3,9 @@ import type { RaceState } from './engine';
 import { boxTags, type BoxTag } from './raceView';
 
 export type RaceAssets = { sprites: Map<string, HTMLCanvasElement>; valley: HTMLImageElement; mobileValley: HTMLImageElement };
-export async function loadRaceAssets(): Promise<RaceAssets> {
-  const load = async (src: string) => { const img = new Image(); img.src = src; await img.decode(); return img; };
+export const RACE_PICTURES = 3;
+export async function loadRaceAssets(onPicture?: () => void): Promise<RaceAssets> {
+  const load = async (src: string) => { const img = new Image(); img.src = src; await img.decode(); onPicture?.(); return img; };
   const [atlas, valley, mobileValley] = await Promise.all([load('/race/atlas.png'), load('/race/valley.png'), load('/race/valley-mobile.png')]);
   const sprites = new Map<string, HTMLCanvasElement>();
   // Cache atlas frames and rival palettes once, rather than filtering a large atlas every frame.
