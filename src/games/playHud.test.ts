@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -380,4 +380,8 @@ test('pairReview has nothing to ask when no pair was mixed up or meanings run sh
   assert.equal(pairReview([{ en: 'star', ko: '별', miss: 2 }, { en: 'book', ko: '책', miss: 0 }]).pick, -1);
   assert.deepEqual(pairReview([]), { found: 0, misses: 0, pick: -1, choices: [] });
   assert.equal(pairReview([{ en: 'star', ko: '별', miss: 1 }, { en: 'sun', ko: '별', miss: 0 }, { en: 'book', ko: '책', miss: 0 }]).pick, -1);
+});
+
+test('weakPill spells the weak operation out for the math result catch line', () => {
+  assert.deepEqual(weakPill({ sign: '－', name: '뺄셈', right: 6, total: 10 }), { label: '약점 뺄셈', score: '6/10', aria: '약점 뺄셈, 10문제 중 6개 맞힘' });
 });

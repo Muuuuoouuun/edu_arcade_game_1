@@ -170,6 +170,10 @@ export function weakOp(trail: { ok: boolean; prompt: string }[]): WeakOp | null 
     .sort((a, b) => a.right / a.total - b.right / b.total || (b.total - b.right) - (a.total - a.right) || b.last - a.last)[0];
   return weak ? { sign: weak.sign, name: weak.name, right: weak.right, total: weak.total } : null;
 }
+/** Design loop 233 · 234: the weak operation as a word pill on the math result's catch line — ‘약점 뺄셈’ + ‘6/10’. */
+export function weakPill(w: WeakOp): { label: string; score: string; aria: string } {
+  return { label: `약점 ${w.name}`, score: `${w.right}/${w.total}`, aria: `약점 ${w.name}, ${w.total}문제 중 ${w.right}개 맞힘` };
+}
 export function mathChip(prompt: string, level: number): string {
   const op = mathOp(prompt);
   return `${op.sign} ${op.name} · 레벨 ${Math.max(1, Math.floor(level))}`;

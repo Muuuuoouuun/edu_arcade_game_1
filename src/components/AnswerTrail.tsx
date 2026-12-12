@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { REVIEW_COMBO, catchBar, missedWords, reviewPick, trailView } from '../games/answerTrail';
 import type { TrailItem } from '../games/answerTrail';
-import { quizDrill, weakOp, type QuizTopicScore } from '../games/playHud';
+import { quizDrill, weakOp, weakPill, type QuizTopicScore } from '../games/playHud';
 import { QUIZ_TOPICS, type QuizTopic } from '../games/quizData';
 
 /**
@@ -22,8 +22,9 @@ export function AnswerTrail({ trail, math, combo, topics, words, onReview, onDri
   const solved = (t: TrailItem) => math ? `${t.prompt} = ${t.answer}` : t.prompt;
   const answer = (choice: string) => { if (!item) return; const ok = choice === item.answer; setTried({ ok, choice }); onReview(ok); };
   return <div className="at">
-    {words && onSheet ? (() => { const bar = catchBar(trail); return <div className="at-row at-catch" role="img" aria-label={`${bar.total}문제 중 ${bar.right}개 잡음, 최고 콤보 ${combo}`}>
-      <span className="at-n" aria-hidden="true">{bar.right}<small>/{bar.total} 잡음</small></span><span className="at-bar" aria-hidden="true"><i style={{ width: `${Math.round(bar.fill * 100)}%` }}/></span><span className="at-combo" aria-hidden="true">✦{combo}</span>
+    {(words || math) && onSheet ? (() => { const bar = catchBar(trail), verb = math ? '맞힘' : '잡음', pill = math && weak ? weakPill(weak) : null; return <div className="at-row at-catch" role="img" aria-label={`${bar.total}문제 중 ${bar.right}개 ${verb}, 최고 콤보 ${combo}${pill ? `, ${pill.aria}` : ''}`}>
+      <span className="at-n" aria-hidden="true">{bar.right}<small>/{bar.total} {verb}</small></span><span className="at-bar" aria-hidden="true"><i style={{ width: `${Math.round(bar.fill * 100)}%` }}/></span><span className="at-combo" aria-hidden="true">✦{combo}</span>
+      {pill && weak ? <span className="at-weakp" data-op={weak.sign} aria-hidden="true"><b>{weak.sign}</b>{pill.label}<small>{pill.score}</small></span> : null}
     </div>; })() : <div className="at-row" role="group" aria-label={`푼 순서, ${view.total}문제 중 ${view.right}개 맞힘, 최고 콤보 ${combo}`}>
       <span className="at-n" aria-hidden="true">{view.right}<small>/{view.total} 맞힘</small><span className="at-combo">✦{combo}</span></span>
       {view.hidden ? <span className="at-more" aria-hidden="true">앞 {view.hidden}개</span> : null}
@@ -35,11 +36,12 @@ export function AnswerTrail({ trail, math, combo, topics, words, onReview, onDri
       // design loop 193 · 194: the weak pill starts a round of that topic only
       ? <span key={t.topic} role="listitem"><button className="at-topic at-drill" data-topic={t.topic} data-weak onClick={() => onDrill!(t.topic as QuizTopic)} aria-label={`약점 ${topicName(t)}, ${t.total}문제 중 ${t.right}개. ${topicName(t)}만 다시 풀기`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><em aria-hidden="true"><span className="at-drill-long">{topicName(t)}만</span><span className="at-drill-short">연습</span> ▶</em></button></span>
       : <span key={t.topic} role="listitem" className="at-topic" data-topic={t.topic} data-weak={t.weak || undefined} aria-label={`${topicName(t)} ${t.total}문제 중 ${t.right}개${t.weak ? ', 약점' : ''}`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><i aria-hidden="true"><i style={{ width: `${Math.round(t.right / t.total * 100)}%` }}/></i></span>)}</div> : null}
-    {math && missed && missed.words.length ? <div className="at-words at-eqs" role="group" aria-label="틀린 식">
-      {weak ? <span className="at-weak" data-op={weak.sign} aria-label={`약점 ${weak.name}, ${weak.total}문제 중 ${weak.right}개 맞힘`}><b aria-hidden="true">{weak.sign}</b><span aria-hidden="true">{weak.right}/{weak.total}</span><i aria-hidden="true">약점</i></span> : <em aria-hidden="true">틀린 식</em>}
+    {math && missed && missed.words.length ? <div className="at-words at-eqs" role="group" aria-label="틀린 식" data-cards={onSheet ? true : undefined}>
+      {onSheet ? null : weak ? <span className="at-weak" data-op={weak.sign} aria-label={`약점 ${weak.name}, ${weak.total}문제 중 ${weak.right}개 맞힘`}><b aria-hidden="true">{weak.sign}</b><span aria-hidden="true">{weak.right}/{weak.total}</span><i aria-hidden="true">약점</i></span> : <em aria-hidden="true">틀린 식</em>}
       {missed.words.map(w => { const re = w.review && !tried; return <button key={w.index} className={`at-w at-eq${re ? ' re' : ''}${open === w.index ? ' on' : ''}`} aria-expanded={open === w.index} aria-label={re ? `틀린 식 ${w.prompt}, 다시 풀면 콤보 ${REVIEW_COMBO}` : `틀린 식 ${w.prompt} = ${w.answer}, 내 답 ${w.selected}`} onClick={() => setOpen(open === w.index ? null : w.index)}>
         <small>{w.prompt} =</small><b>{re ? '?' : w.answer}</b>{re ? <i aria-hidden="true">다시! 🔥{REVIEW_COMBO}</i> : w.selected ? <s aria-hidden="true">{w.selected}</s> : null}</button>; })}
-      {missed.more ? <span className="at-wmore" aria-label={`틀린 식 ${missed.more}개 더, 오답에서 보기`}>+{missed.more}</span> : null}
+      {onSheet ? <button className="at-wmore at-wall" onClick={onSheet} aria-label={`틀린 식 ${catchBar(trail).missed}개 모두 보기`}>오답 {catchBar(trail).missed}<span>모두 ›</span></button>
+        : missed.more ? <span className="at-wmore" aria-label={`틀린 식 ${missed.more}개 더, 오답에서 보기`}>+{missed.more}</span> : null}
     </div> : null}
     {!math && missed && missed.words.length ? <div className="at-words" role="group" aria-label="놓친 단어" data-cards={onSheet ? true : undefined}><em aria-hidden="true">놓친 단어</em>
       {missed.words.map(w => { const re = w.review && !tried; return <button key={w.index} className={`at-w${re ? ' re' : ''}${open === w.index ? ' on' : ''}`} aria-expanded={open === w.index} aria-label={`놓친 단어 ${w.prompt} ${w.answer}${re ? `, 다시 풀면 콤보 ${REVIEW_COMBO}` : ', 정답 보기'}`} onClick={() => setOpen(open === w.index ? null : w.index)}>

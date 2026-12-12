@@ -1471,3 +1471,24 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .at-words[data-cards] .at-w{min-width:0;max-width:none;padding:0 4px;height:54px}.at-words[data-cards] .at-w b{font-size:15px}.at-words[data-cards] .at-w small{font-size:11px}
   .at-wall{height:54px;padding:0 4px;font-size:12px}
 }
+
+/* Design loop 233 · 234: 숫자 팡팡 result — the word catch grammar: one catch line (맞힘 bar · ✦combo · the weak operation as a
+   word pill), missed equations as cards, and the ‘오답 n 모두 ›’ card as the only way into the review sheet. */
+.at-weakp{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 4px;border-radius:14px;background:#ff6b4a33;border:2px solid #ff9a7a;font:900 13px Pretendard,sans-serif;color:#fff;white-space:nowrap}
+.at-weakp b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--op,#a066ff);font-size:13px;box-shadow:inset 0 -2px 0 #0003}
+.at-weakp small{font-size:12px;color:#ffd9cc}
+.at-weakp[data-op="＋"]{--op:#ff8a3d}.at-weakp[data-op="－"]{--op:#3db8ff}.at-weakp[data-op="×"]{--op:#a066ff}.at-weakp[data-op="÷"]{--op:#2ec27e}
+.at-eqs[data-cards] .at-eq{min-width:84px}
+.at-eqs[data-cards] .at-eq small{font-size:12px}
+.at-eqs[data-cards] .at-eq s{top:-11px;right:-6px;font-size:11px;line-height:17px}
+@media (max-height:500px) and (orientation:landscape){
+  .at-eqs[data-cards]{margin-top:6px;gap:6px}
+  .at-eqs[data-cards] .at-w{height:42px;min-width:70px;padding:0 10px}
+  .at-eqs[data-cards] .at-w b{font-size:17px}.at-eqs[data-cards] .at-w small{font-size:11px}
+  .at-eqs .at-wall{height:42px;flex-direction:row;gap:4px;align-items:center}
+}
+@media (max-width:560px){
+  .at-catch:has(.at-weakp){flex-wrap:wrap;row-gap:6px}
+  .at-weakp{height:26px;font-size:12px}
+  .at-eqs[data-cards] .at-eq{min-width:0}.at-eqs[data-cards] .at-eq b{font-size:16px}
+}
