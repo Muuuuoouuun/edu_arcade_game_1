@@ -297,8 +297,17 @@ test('reinforceSpot between raids: the boss lane before the boss raid, else the 
   const spot = reinforceSpot(brk(3, 1067), 'shield', SIX, 24)!;
   assert.equal(spot.lane, boss.lane);
   assert.equal(spot.point.x, 1090, 'between the front and back pads, as during a raid');
-  assert.equal(spot.text, `보스 길 · ${UNIT_DEFS.shield.name} ${UNIT_DEFS.shield.cost}G`);
-  assert.equal(actLegion(brk(3, 1067), { type: 'deploy', kind: spot.kind, point: spot.point }).units.length, s.units.length + UNIT_DEFS.shield.count, 'the engine takes the squad there between raids');
+  assert.equal(spot.text, `보스 길 · ${UNIT_DEFS.shield.name} 2겹 ${UNIT_DEFS.shield.cost * 2}G`, 'the boss call asks for two layers (design loop 240)');
+  const one = actLegion(brk(3, 1067), { type: 'deploy', kind: spot.kind, point: spot.point });
+  assert.equal(one.units.length, s.units.length + UNIT_DEFS.shield.count, 'the engine takes the squad there between raids');
+  assert.ok(spot.second, 'a second spot for the pair');
+  const two = actLegion(one, { type: 'deploy', kind: spot.kind, point: spot.second! });
+  assert.equal(two.units.length, s.units.length + UNIT_DEFS.shield.count * 2, 'and the second squad right after');
+  assert.equal(two.coins, 1067 - UNIT_DEFS.shield.cost * 2);
+  const lone = reinforceSpot(brk(3, 150), 'shield', SIX, 24)!;
+  assert.equal(lone.second, undefined, 'gold for one squad only: a single spot');
+  assert.equal(lone.text, `보스 길 · ${UNIT_DEFS.shield.name} ${UNIT_DEFS.shield.cost}G`);
+  assert.equal(reinforceSpot(brk(3, 1067), 'shield', SIX, s.units.length + UNIT_DEFS.shield.count)!.second, undefined, 'room for one squad only');
   const early = brk(1, 300), weak = breakPad(early, SIX);
   const duel = laneDuel(early, SIX).lanes;
   if (weak === null) assert.ok(duel.every(l => l.state === 'safe'), 'no spot when every lane holds');
@@ -309,6 +318,17 @@ test('reinforceSpot between raids: the boss lane before the boss raid, else the 
   assert.equal(reinforceSpot(brk(3, 80), 'shield', SIX, 24), null, 'no card can be bought');
   assert.equal(reinforceSpot(brk(3, 1067), 'shield', SIX, s.units.length), null, 'no army room');
   assert.equal(breakPad({ ...s, phase: 'prep' }, SIX), null, 'not before the first raid');
+});
+
+test('squadsBuyable (몇 부대 더, design loop 240): cheapest card first until gold or army room runs out', async () => {
+  const { squadsBuyable } = await import('./battleView.ts');
+  const cheap = Math.min(...Object.values(UNIT_DEFS).map(d => d.cost));
+  assert.equal(squadsBuyable(0, 0, 24), 0);
+  assert.equal(squadsBuyable(cheap - 1, 0, 24), 0, 'not even the cheapest card');
+  assert.equal(squadsBuyable(cheap, 0, 24), 1);
+  assert.equal(squadsBuyable(1067, 16, 24), 3, '1067 gold but 8 places: archer ×3, archer ×3, then mage ×2 fills the room');
+  assert.equal(squadsBuyable(286, 17, 24), 2, '286 gold: two cheap squads');
+  assert.equal(squadsBuyable(5000, 24, 24), 0, 'army full');
 });
 
 test('quickReinforce: the reinforceSpot squad in one tap, with how many the gold and room buy (design loop 220)', async () => {

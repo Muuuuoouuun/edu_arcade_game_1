@@ -265,7 +265,20 @@ export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'b
   return { lanes, heavy: heavy >= 0 ? heavy : null, next };
 }
 
-export type ReinforceSpot = { point: Point; kind: UnitKind; lane: number; text: string };
+export type ReinforceSpot = { point: Point; kind: UnitKind; lane: number; text: string; second?: Point };
+
+/**
+ * 몇 부대 더 (design loop 239 · 240): how many more squads the gold and army room still buy, cheapest card first —
+ * the line under 출전 between raids instead of a bare gold number.
+ */
+export function squadsBuyable(coins: number, population: number, cap: number): number {
+  let n = 0;
+  for (;;) {
+    const kind = [...ORDER].filter(k => !cardBlock(coins, population, cap, UNIT_DEFS[k])).sort((a, b) => UNIT_DEFS[a].cost - UNIT_DEFS[b].cost)[0];
+    if (!kind) return n;
+    coins -= UNIT_DEFS[kind].cost; population += UNIT_DEFS[kind].count; n++;
+  }
+}
 
 /**
  * Between raids (design loop 187 · 188): the front pad of the lane the next raid tests hardest — the boss lane when
@@ -301,8 +314,20 @@ export function reinforceSpot(s: LegionState, selected: UnitKind, pads: { point:
     if (!deploymentIssue(s, kind, point)) {
       const d = UNIT_DEFS[kind];
       const boss = s.phase === 'intermission' && bossForecast(s)?.lane === lane;
+      // 보스 길 2겹 (239 · 240): the boss call asks for two layers, so one tap places two squads when both fit.
+      const second = boss && !cardBlock(s.coins - d.cost, s.units.length + d.count, cap, d) ? secondSpot(actLegion(s, { type: 'deploy', kind, point }), kind, point) : null;
+      if (second) return { point, kind, lane, second, text: `보스 길 · ${d.name} 2겹 ${d.cost * 2}G` };
       return { point, kind, lane, text: s.phase === 'intermission' ? `${boss ? '보스 길' : LANE_NAMES[lane] ?? '길'} · ${d.name} ${d.cost}G` : `${LANE_NAMES[lane] ?? '길'}이 밀려요 · ${d.name} ${d.cost}G → 빈자리` };
     }
+  }
+  return null;
+}
+
+/** The second squad of the boss-lane pair: right behind the first, else just above or below it, where the engine takes it. */
+function secondSpot(after: LegionState, kind: UnitKind, first: Point): Point | null {
+  for (const [dx, dy] of [[48, 0], [-48, 0], [0, 40], [0, -40], [48, 40], [48, -40]]) {
+    const point = { x: first.x + dx, y: first.y + dy };
+    if (!deploymentIssue(after, kind, point)) return point;
   }
   return null;
 }
