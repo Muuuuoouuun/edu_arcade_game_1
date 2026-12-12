@@ -1,4 +1,4 @@
-import { ITEM_INFO, RACE_LIMIT, SLOW_FACTOR, SLOW_SECONDS, LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
+import { ITEM_INFO, RACE_LIMIT, SLOW_FACTOR, SLOW_SECONDS, LAPS, LAP_LENGTH, PREVIEW_DISTANCE, RACE_LENGTH, METERS_PER_UNIT, activeGate, choicesVisible, currentLane, raceLap, type Item, type RaceState } from './engine.ts';
 
 export type CourseDot = { id: string; name: string; at: number; me: boolean };
 
@@ -253,4 +253,19 @@ export function kartReady(s: Pick<RaceState, 'gates'>, place: number, best: numb
     goal: place > 1 ? `${place}위 출발 → 1위!` : '1위를 지켜!',
     best: best > 0 ? '넘으면 신기록' : null,
   };
+}
+
+/* Design loop 221 · 222: the pick-now signal — the box is close and no answer lane is chosen yet. */
+export const PICK_URGENT_METRES = 25;
+
+/**
+ * Metres to the box on screen and whether to flash ‘지금 골라요!’: racing, answer buttons showing,
+ * within PICK_URGENT_METRES and no lane chosen (`targetLane` is set by a 1–3 pick, cleared by steering).
+ */
+export function pickUrgency(s: RaceState): { metres: number; urgent: boolean } | null {
+  const gate = activeGate(s);
+  if (!gate) return null;
+  const left = Math.max(0, gate.at - s.distance);
+  const metres = Math.ceil(left * METERS_PER_UNIT);
+  return { metres, urgent: choicesVisible(s) && s.targetLane === null && left > 0 && metres <= PICK_URGENT_METRES };
 }

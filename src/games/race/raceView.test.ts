@@ -183,3 +183,19 @@ test('레이스 길 at the pit stop (design loop 206): order like racePlace, the
   assert.deepEqual(tie.order.slice(0, 2).map(k => k.name), ['루키', '코코'], 'finishers by time');
   assert.equal(tie.gap, 1, 'never 0m');
 });
+
+test('pickUrgency flashes only when the box is close, choices show and no lane is picked', async () => {
+  const { pickUrgency, PICK_URGENT_METRES } = await import('./raceView.ts');
+  const { selectLane } = await import('./engine.ts');
+  const base = { ...createRace(7), phase: 'racing' as const };
+  const at = base.gates[0].at;
+  assert.equal(pickUrgency({ ...base, distance: 0 }), null, 'box not on screen yet');
+  const far = pickUrgency({ ...base, distance: at - 200 })!;
+  assert.equal(far.urgent, false); assert.equal(far.metres, Math.ceil(200 * METERS_PER_UNIT));
+  const near = { ...base, distance: at - 40 };
+  const n = pickUrgency(near)!;
+  assert.ok(n.metres <= PICK_URGENT_METRES); assert.equal(n.urgent, true);
+  assert.equal(pickUrgency(selectLane(near, 2))!.urgent, false, 'a pick switches it off');
+  assert.equal(pickUrgency({ ...near, phase: 'paused' })!.urgent, false, 'not while paused');
+  assert.equal(pickUrgency({ ...base, gateIndex: base.gates.length }), null);
+});

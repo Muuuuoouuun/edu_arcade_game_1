@@ -69,10 +69,6 @@
 .race-ready-panel .race-go{width:auto;min-width:190px;padding:0 30px;font-size:30px;min-height:66px;border-radius:22px;background:linear-gradient(#ff9a4a,#ff6a1f 55%,#f04e0c);box-shadow:0 6px 0 #b33800,inset 0 3px 0 #ffd2a8;text-shadow:0 2px 0 #b33800}
 .race-hud>.race-position{flex:0 0 auto;width:78px;height:78px;padding:0;align-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d7b8ff,#8a55f0 55%,#5d2fc8);border:4px solid #fff;box-shadow:0 4px 0 #3d1d8f;align-self:center}.race-hud>.race-position span{display:none}.race-hud>.race-position strong{text-shadow:0 2px 0 #3d1d8f;font-size:38px}
 .race-hud>.race-laps{flex:0 0 auto;align-items:center;gap:14px;padding:10px 16px}
-.race-laps i{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--round);font-size:16px;background:#3b4f78;border:2px solid #8fa3c8;color:#c9d4ea}
-.race-laps i+i:before{content:'';position:absolute;right:100%;top:50%;width:14px;height:3px;margin-top:-1.5px;background:#8fa3c8}
-.race-laps i[data-state=on]{background:conic-gradient(#ffcf4a var(--lap,0%),#ffe9a8 0);border-color:#fff;color:#7a4a00;box-shadow:0 0 0 3px #ffcf4a66}
-.race-laps i[data-state=done]{background:#56c98a;border-color:#fff;color:#fff}.race-laps i[data-state=done]+i:before{background:#56c98a}
 .race-hud>.race-course{flex:2 1 0;position:relative;min-width:120px;padding:0}
 .race-course-rail{position:absolute;left:16px;right:42px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:#ffffff40}.race-course-rail i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b58cff,#ffcf4a)}
 .race-hud>.race-course{--rail-l:16px;--rail-r:42px}
@@ -286,3 +282,19 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 @media(max-width:400px){.ps-pit{padding:32px 18px 10px}.ps-order{gap:2px}.ps-racer{padding:0 6px 0 3px;font-size:12px;gap:3px}.ps-gap{font-size:11px}}
 .ps-racer>b{font:inherit}
 @media(max-width:360px){.ps-racer:not([data-me]):not([data-next])>b{display:none}.ps-racer:not([data-me]):not([data-next]){padding:0 3px}}
+
+/* Design loop 221 · 222: ‘지금 골라요!’ — the box is close and no lane is picked; one gold lap chip instead of three beads. */
+.race-hud>.race-laps{flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 16px 8px;min-width:84px;background:linear-gradient(#ffe27a,#ffc23d);color:#6a3d00;border:3px solid #fff;box-shadow:0 4px 0 #b97a00,inset 0 2px 0 #fff6c8;position:relative;overflow:hidden}
+.race-hud>.race-laps:after{content:'';position:absolute;left:0;bottom:0;height:5px;width:var(--lap,0%);background:#ff8a1c}
+.race-hud>.race-laps span{font-family:var(--round);font-size:20px;color:#8a5600;line-height:1}.race-hud>.race-laps span b{font-size:34px;color:#6a3d00;font-weight:400}
+.race-hud>.race-laps small{font-size:12px;font-weight:800;color:#8a5600;letter-spacing:1px;line-height:1.1}
+.race-question[data-urgent]{box-shadow:0 0 0 5px #ff8a1c,0 0 24px #ff8a1c99;animation:race-urgent-ring .7s ease-in-out infinite alternate}
+.race-answers{position:relative}
+.race-answers[data-urgent]>button{animation:race-pick-bob .5s ease-in-out infinite alternate;border-color:#ffb35c}
+.race-answers[data-urgent]>button:nth-of-type(2){animation-delay:.12s}.race-answers[data-urgent]>button:nth-of-type(3){animation-delay:.24s}
+.race-pick-now{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;padding:8px 20px 9px;border-radius:22px;background:linear-gradient(#ffa43d,#ff6a1c);border:3px solid #fff;color:#fff;font-family:var(--round);font-size:24px;text-shadow:0 2px 0 #b33800;box-shadow:0 5px 0 #b33800,0 8px 18px #0003;pointer-events:none;z-index:3}
+.race-pick-now b{font-weight:400;font-size:28px;background:#fff;color:#e2540a;text-shadow:none;border-radius:14px;padding:0 10px}.race-pick-now b small{font-size:16px}
+@keyframes race-urgent-ring{to{box-shadow:0 0 0 8px #ff8a1c,0 0 34px #ff8a1ccc}}
+@keyframes race-pick-bob{to{transform:translateY(-6px)}}
+@media (max-width:700px){.race-pick-now{font-size:19px;padding:6px 14px 7px}.race-pick-now b{font-size:22px}.race-hud>.race-laps{min-width:62px;padding:4px 10px 6px}.race-hud>.race-laps span b{font-size:26px}.race-hud>.race-laps span{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.race-question[data-urgent],.race-answers[data-urgent]>button{animation:none}}
