@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
-import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
+import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
 import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
@@ -155,6 +155,9 @@ test('pause plan (작전 타임): busiest lane and squads the gold can still buy
   const broke = pausePlan({ ...s, coins: 0 }, 'archer', PADS, 24)!;
   assert.equal(broke.kind, null);
   assert.equal(broke.squads, 0);
+  assert.equal(broke.supply, WAVE_SUPPLY, 'nothing to buy: the sheet says what holding brings (design loop 244)');
+  assert.equal(broke.laneSaid, false);
+  assert.equal(pausePlan({ ...s, wave: WAVE_COUNT }, 'archer', PADS, 24)!.supply, null, 'the last raid brings no supply');
   const full = pausePlan(s, 'archer', PADS, s.units.length)!;
   assert.equal(full.kind, null);
 });
@@ -218,6 +221,8 @@ test('reinforceSpot: with the danger pad taken, a free spot between its front an
   const plan = pausePlan(raid(0, 300), 'shield', SIX, 24)!;
   assert.equal(plan.kind, 'shield');
   assert.deepEqual(plan.spot, { lane: 0, name: '위쪽 길' });
+  assert.equal(plan.lane?.index, 0);
+  assert.equal(plan.laneSaid, true, 'the action names the busiest lane: the lane row would say it twice (design loop 244)');
   assert.equal(plan.squads, Math.min(Math.floor(300 / UNIT_DEFS.shield.cost), Math.floor(6 / UNIT_DEFS.shield.count)), 'gold and army room, like the 증원 count');
   assert.equal(pausePlan(raid(0, 80), 'shield', SIX, 24)!.kind, null, 'nothing to buy: hold on');
   assert.equal(pausePlan(raid(0, 300), 'shield', SIX, 18)!.spot, null, 'no army room');

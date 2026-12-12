@@ -420,3 +420,11 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-game .legion-start .legion-start-left[data-more]{color:#7a3d00;font-weight:900}
 .legion-game .legion-board-wrap .legion-spot[data-double]>b{font-size:17px;letter-spacing:-.5px}
 .legion-game .legion-board-wrap .legion-spot[data-double][data-tag]:after{background:linear-gradient(#ffe27a,#f5b423);box-shadow:0 3px 0 #9a6400}
+/* Design loop 243 · 244: the action row is the 증원 button · lane said once · supply goal while holding */
+.legion-pause-sheet .ls-plan-row.ls-act{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px 6px 6px;border-radius:16px;border:2px solid #7fe0a0;background:linear-gradient(#2f7d4a,#1f5e36);box-shadow:0 4px 0 #0e3a20;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.legion-pause-sheet .ls-plan-row.ls-act b{color:#ffe27a}
+.legion-pause-sheet .ls-plan-row.ls-act .ls-spot-to,.legion-pause-sheet .ls-plan-row.ls-act .ls-boss-to{color:#ffe27a}
+.legion-pause-sheet .ls-act-go{margin-left:auto;flex:none;display:inline-flex;align-items:center;padding:6px 11px;border-radius:12px;background:#fff;color:#1f5e36;font-weight:900;font-size:14px;line-height:1;white-space:nowrap;box-shadow:0 2px 0 #0e3a20}
+.legion-pause-sheet .ls-plan-row.ls-act:active{transform:translateY(2px);box-shadow:0 2px 0 #0e3a20}
+.legion-pause-sheet .ls-plan-row.ls-act:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.legion-pause-sheet .ls-plan-row.ls-act>span:nth-child(2){word-break:keep-all;line-height:1.25;min-width:0}
