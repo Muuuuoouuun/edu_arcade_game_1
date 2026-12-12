@@ -58,11 +58,13 @@ export function modeMapClears(p:FrontierProgress,mode:Mode){return THEMES.map(t=
 /** Which modes are cleared on one map, in lobby order — the dots on a map thumbnail. */
 export function mapModeClears(p:FrontierProgress,theme:FrontierTheme){return LOBBY_MODES.map(m=>(p[theme]?.[m]?.clears??0)>0);}
 
-export type MapTab={clears:boolean[];cleared:number;total:number;label:string;fresh:boolean};
+export type MapTab={clears:boolean[];cleared:number;total:number;label:string;fresh:boolean;stars:number;maxStars:number};
 /** The lobby map tab (design loop 107 · 108): mode clears on that map, '돌파 n/3' (or '모두 돌파!'), and NEW until any mode was played there. */
 export function mapTab(p:FrontierProgress,theme:FrontierTheme):MapTab{
  const clears=mapModeClears(p,theme),cleared=clears.filter(Boolean).length,total=clears.length;
- return {clears,cleared,total,label:cleared>=total?'모두 돌파!':`돌파 ${cleared}/${total}`,fresh:LOBBY_MODES.every(m=>(p[theme]?.[m]?.plays??0)===0)};
+ // design loop 235 · 236: the tab counts stars like the header (★ n/9), the clear dots said the same thing twice
+ const stars=LOBBY_MODES.reduce((a,m)=>a+entryStars(p[theme]?.[m]),0);
+ return {clears,cleared,total,label:cleared>=total?'모두 돌파!':`돌파 ${cleared}/${total}`,fresh:LOBBY_MODES.every(m=>(p[theme]?.[m]?.plays??0)===0),stars,maxStars:total*3};
 }
 
 /** True when nothing has been started yet — the lobby shows its first-visit bubble. */
@@ -88,15 +90,15 @@ export function briefingView(s:{mode:Mode;phase:'ready'|'playing'|'won'|'lost';p
  return {kind,title,action,blocked,message:blocked?notice:kind==='ready'?'':s.message,hint:kind==='ready'&&!blocked?HINT[s.mode]:'',objectives:kind==='ready'?modeObjectives(s.mode):[]};
 }
 
-export type CardStar={earned:boolean;stars:number;text:string;label:string;next:string|null};
+export type CardStar={earned:boolean;stars:number;text:string;label:string;next:string|null;/** The next star's number only (‘성문 159+’), for the one-pill badge (design loop 235 · 236). */short:string|null};
 /**
  * Lobby card star (design loop 135 · 136 · 179 · 180): this map's best stars for this mode — the same ★ the header counts —
  * and, short of three, what the next one asks for, in the result screen's words (성문 / 체력 kept, see starGoals).
  */
 export function cardStar(p:FrontierProgress,theme:FrontierTheme,mode:Mode):CardStar{
  const stars=entryStars(p[theme]?.[mode]);
- if(!stars)return {earned:false,stars,text:'돌파하면 ★',label:'돌파하면 별',next:null};
- let next:string|null=null;
- if(stars<3){const s=createFrontier(mode),solo=mode==='solo',need=Math.ceil((solo?Math.max(1,s.hero.maxHp):s.coreHp)*STAR_SHARES[stars-1]);next=solo?`체력 ${need}+ 남기기`:`성문 ${need}+ 지키기`;}
- return {earned:true,stars,text:`★ ${stars}/3`,label:`이 지도 별 ${stars}개${next?`, 다음 별은 ${next}`:', 별 모두 모음'}`,next};
+ if(!stars)return {earned:false,stars,text:'돌파하면 ★',label:'돌파하면 별',next:null,short:null};
+ let next:string|null=null,short:string|null=null;
+ if(stars<3){const s=createFrontier(mode),solo=mode==='solo',need=Math.ceil((solo?Math.max(1,s.hero.maxHp):s.coreHp)*STAR_SHARES[stars-1]);short=solo?`체력 ${need}+`:`성문 ${need}+`;next=`${short} ${solo?'남기기':'지키기'}`;}
+ return {earned:true,stars,text:`★ ${stars}/3`,label:`이 지도 별 ${stars}개${next?`, 다음 별은 ${next}`:', 별 모두 모음'}`,next,short};
 }

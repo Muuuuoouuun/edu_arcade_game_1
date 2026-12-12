@@ -711,3 +711,13 @@
 @media(max-width:560px){.fr-plates[data-strip]{display:flex}.fr-plates[data-strip] li{min-width:0;flex:1}}
 @media(min-width:1000px) and (min-height:700px){.fr-result[data-kind=won]:not([data-map]) .fr-center{zoom:1.42}}
 @media(prefers-reduced-motion:reduce){.fr-best[data-new],.fr-gauge-track i,.fr-plates[data-strip]{animation:none}}
+
+/* Design loop 235 · 236 — lobby v6: the map tab counts stars (★ n/9) like the header, ‘돌파하면 ★’ only on the card to play next,
+   and a cleared card's stars and next goal in one pill (‘★★☆ | 다음 성문 159+’). */
+.fl .fl-map-text small{gap:0}
+.fl .fl-map .fl-mstar{position:static;display:inline-flex;align-items:baseline;gap:1px;padding:2px 7px;border-radius:8px;background:#ffd36a26;color:#ffe7a3;font:900 12px/1.1 Pretendard,system-ui,sans-serif;text-align:left}
+.fl-mstar i{font-style:normal;font-size:10px;opacity:.8}
+.fl .fl-map[aria-pressed=true] .fl-mstar{background:#4a2a0022;color:#5a3a00}
+.fl .fl-star[data-earned] .fl-next{position:static;height:auto;padding:0 0 0 8px;margin-left:2px;border:0;border-left:1.5px solid #8a5a1066;border-radius:0;background:none;box-shadow:none;color:#5a3a00;font-size:11px}
+.fl .fl-star[data-earned] .fl-next b{color:#3a2000}
+@media (min-width:900px) and (min-height:620px){.fl .fl-map .fl-mstar{font-size:14px}.fl-mstar i{font-size:11px}}

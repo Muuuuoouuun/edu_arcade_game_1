@@ -74,8 +74,8 @@ test('briefing shows objectives before the battle and one action per state',()=>
 
 test('map tab: clears per mode on that map, n/3 label, NEW until a mode was played there',()=>{
  const p=parseProgress(JSON.stringify({forest:{defense:{plays:3,clears:2},command:{plays:2,clears:0}}}));
- assert.deepEqual(mapTab(p,'forest'),{clears:[true,false,false],cleared:1,total:3,label:'돌파 1/3',fresh:false});
- assert.deepEqual(mapTab(p,'frost'),{clears:[false,false,false],cleared:0,total:3,label:'돌파 0/3',fresh:true});
+ assert.deepEqual(mapTab(p,'forest'),{clears:[true,false,false],cleared:1,total:3,label:'돌파 1/3',fresh:false,stars:1,maxStars:9});
+ assert.deepEqual(mapTab(p,'frost'),{clears:[false,false,false],cleared:0,total:3,label:'돌파 0/3',fresh:true,stars:0,maxStars:9});
  const all=parseProgress(JSON.stringify({frost:{defense:{plays:1,clears:1},command:{plays:1,clears:1},solo:{plays:4,clears:1}}}));
  assert.equal(mapTab(all,'frost').label,'모두 돌파!');
  assert.equal(mapTab(all,'frost').fresh,false);
@@ -83,8 +83,8 @@ test('map tab: clears per mode on that map, n/3 label, NEW until a mode was play
 
 test('card star: this map\'s star for the mode, earned only by a clear on this map',()=>{
  const p={forest:{defense:{plays:3,clears:2},command:{plays:2,clears:0}}};
- assert.deepEqual(cardStar(p,'forest','defense'),{earned:true,stars:1,text:'★ 1/3',label:'이 지도 별 1개, 다음 별은 성문 90+ 지키기',next:'성문 90+ 지키기'});
- assert.deepEqual(cardStar(p,'frost','defense'),{earned:false,stars:0,text:'돌파하면 ★',label:'돌파하면 별',next:null},'a clear on another map does not count here');
+ assert.deepEqual(cardStar(p,'forest','defense'),{earned:true,stars:1,text:'★ 1/3',label:'이 지도 별 1개, 다음 별은 성문 90+ 지키기',next:'성문 90+ 지키기',short:'성문 90+'});
+ assert.deepEqual(cardStar(p,'frost','defense'),{earned:false,stars:0,text:'돌파하면 ★',label:'돌파하면 별',next:null,short:null},'a clear on another map does not count here');
  assert.equal(cardStar(p,'forest','command').earned,false,'played, not cleared');
  assert.equal(cardStar({},'forest','solo').earned,false);
  const stars=(['forest','frost'] as const).flatMap(th=>(['defense','command','solo'] as const).map(m=>cardStar(p,th,m).earned)).filter(Boolean).length;
@@ -109,4 +109,15 @@ test('best stars per map × mode: kept from the win, never lowered, read back, a
  assert.equal(solo.next,null);
  assert.equal(solo.label,'이 지도 별 3개, 별 모두 모음');
  assert.match(cardStar(recordFrontier({},'frost','solo','clear',1),'frost','solo').next!,/^체력 \d+\+ 남기기$/);
+});
+
+test('mapTab counts the stars on that map like the header (design loop 235 · 236)',()=>{
+ let p=recordFrontier({},'forest','defense','clear',2);
+ p=recordFrontier(p,'forest','solo','clear',3);
+ p=recordFrontier(p,'frost','command','clear',1);
+ assert.equal(mapTab(p,'forest').stars,5);
+ assert.equal(mapTab(p,'frost').stars,1);
+ assert.equal(mapTab(p,'forest').maxStars,9);
+ assert.equal(cardStar(p,'forest','defense').short,'성문 159+');
+ assert.equal(cardStar(p,'forest','solo').short,null,'three stars: nothing next');
 });
