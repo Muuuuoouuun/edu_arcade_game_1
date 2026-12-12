@@ -445,3 +445,21 @@ export function pairDominoes(found: { pair: number; en: string; ko: string }[], 
     .sort((a, b) => b.miss - a.miss || a.i - b.i)
     .map(({ en, ko, miss }) => ({ en, ko, miss }));
 }
+
+export type PairReview = { found: number; misses: number; pick: number; choices: string[] };
+
+/**
+ * 짝꿍 찾기 result v2 (design loop 229 · 230): one summary line (pairs found of six, wrong flips in all) and one
+ * pair to answer again — the most mixed-up one, its meaning hidden, picked from three meanings of this round.
+ * Answering it right gives the same 🔥 head start as the word catch review. `pick` is -1 when nothing was mixed up
+ * or there are too few other meanings to make a choice.
+ */
+export function pairReview(dominoes: PairDomino[]): PairReview {
+  const found = dominoes.length, misses = dominoes.reduce((a, d) => a + d.miss, 0);
+  const first = dominoes[0];
+  const others = first ? [...new Set(dominoes.slice(1).map(d => d.ko).filter(ko => ko && ko !== first.ko))].slice(0, 2) : [];
+  if (!first || first.miss <= 0 || others.length < 2) return { found, misses, pick: -1, choices: [] };
+  const at = [...first.en].length % 3, choices = [...others];
+  choices.splice(at, 0, first.ko);
+  return { found, misses, pick: 0, choices };
+}

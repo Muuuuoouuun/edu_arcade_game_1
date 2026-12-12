@@ -719,6 +719,57 @@ main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all
   .result-stage .rs-go svg{width:24px;height:24px}
 }
 
+/* Design loop 229 · 230 — 짝꿍 찾기 result v2: one summary line, word cards (meaning over big English), mixed-up pairs ringed gold
+   with a centred orange tag, and the most mixed-up one answered again for 🔥3 (same as the word catch review). */
+.rs-pair-row[data-v2]{position:relative;flex-direction:column;align-items:flex-start;gap:10px}
+.rs-pair-sum{display:flex;align-items:center;gap:10px;font:20px var(--round);color:#fff;white-space:nowrap}
+.rs-pair-sum b{font-weight:inherit}
+.rs-pair-sum small{font:800 13px Pretendard,sans-serif;color:#e2d7fc;margin-left:2px}
+.rs-pair-bar{display:inline-block;width:120px;height:12px;border-radius:6px;background:#ffffff2e;overflow:hidden}
+.rs-pair-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(#7cf0a0,#2fbf6a)}
+.rs-pair-cb{font:900 14px Pretendard,sans-serif;color:#ffe9a6;background:#ffffff1f;border-radius:10px;padding:2px 8px}
+.rs-pair-ms{font:900 13px Pretendard,sans-serif;color:#ffd9a6}
+.rs-pair-row[data-v2] .rs-tray{display:grid;grid-template-columns:repeat(6,minmax(0,auto));gap:8px}
+.rs-pair-row[data-v2] .rs-pair{width:auto;height:auto;min-width:0;display:block;border-radius:16px;box-shadow:none}
+.rs-pair-btn{position:relative;height:58px;min-width:72px;padding:0 10px;border:0;border-radius:16px;background:linear-gradient(#fff,#f1e9ff);box-shadow:inset 0 -4px 0 #d9c8f7,0 4px 0 #3b1f7a55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:inherit}
+button.rs-pair-btn{cursor:pointer;transition:transform .08s}
+button.rs-pair-btn:active{transform:translateY(3px)}
+button.rs-pair-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rs-pair-row[data-v2] .rs-pair b{position:static;width:auto;height:auto;border:0;border-radius:0;transform:none;box-shadow:none;background:none;padding:0;white-space:nowrap;display:block}
+.rs-pair-row[data-v2] .rs-pair .ko{font:800 12px/1.2 Pretendard,sans-serif;color:#7a5cb8}
+.rs-pair-row[data-v2] .rs-pair .en{font:900 19px/1.05 Pretendard,sans-serif;color:#3b2690}
+.rs-pair-row[data-v2] .rs-pair .en.long{font-size:16px;letter-spacing:-.4px}
+.rs-pair-row[data-v2] .rs-pair.is-miss .rs-pair-btn{box-shadow:0 0 0 3px #ffc23d,inset 0 -4px 0 #f0d79a,0 4px 0 #3b1f7a55}
+.rs-pair-row[data-v2] .rs-pair-miss{top:-11px;right:auto;left:50%;transform:translateX(-50%);background:linear-gradient(#ffb35c,#f0781c);box-shadow:0 2px 0 #9a4a0e;font-size:10px}
+.rs-pair-row[data-v2] .rs-pair.re .ko{width:44px;height:4px;margin:4px 0;background:repeating-linear-gradient(90deg,#c9b6f2 0 6px,transparent 6px 10px)}
+.rs-pair-row[data-v2] .rs-pair.re .rs-pair-btn{animation:rs-re 1.6s ease-in-out infinite}
+@keyframes rs-re{50%{transform:translateY(-3px)}}
+.result-stage.is-still .rs-pair.re .rs-pair-btn{animation:none}
+.rs-retry{position:absolute;z-index:5;left:0;top:calc(100% + 8px);width:min(340px,92vw);padding:12px 14px 14px;border-radius:18px;background:#fff;color:#3b2690;box-shadow:0 6px 0 #a58ae0,0 12px 30px #1a0f4a66}
+.rs-retry-q{margin:0 26px 10px 0;font:800 15px Pretendard,sans-serif;color:#7a5cb8}
+.rs-retry-q b{font:900 24px Pretendard,sans-serif;color:#3b2690;margin-right:6px}
+.rs-retry-q em{font:900 20px Pretendard,sans-serif;font-style:normal;color:#24914c;margin-left:6px}
+.rs-retry-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rs-retry .at-b{font-size:18px;min-height:44px}
+.rs-retry .at-stamp{position:static;display:inline-block;margin-top:2px}
+.rs-retry .at-close{position:absolute;top:8px;right:8px}
+@media (max-height:500px) and (orientation:landscape){
+  .rs-pair-row[data-v2]{gap:8px}
+  .rs-pair-row[data-v2] .rs-tray{gap:6px}
+  .rs-pair-btn{height:48px;min-width:0;padding:0 7px;border-radius:13px}
+  .rs-pair-row[data-v2] .rs-pair .en{font-size:15px}
+  .rs-pair-row[data-v2] .rs-pair .ko{font-size:11px}
+  .rs-retry{top:auto;bottom:calc(100% + 8px)}
+}
+@media(orientation:portrait) and (max-width:600px){
+  .rs-pair-row[data-v2]{align-items:center}
+  .rs-main .rs-pair-row[data-v2] .rs-tray{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:300px}
+  .rs-pair-row[data-v2] .rs-pair .en{font-size:17px}
+  .rs-pair-row[data-v2] .rs-pair .en.long{font-size:15px}
+  .rs-pair-btn{width:100%;min-width:0}
+  .rs-retry{left:50%;transform:translateX(-50%)}
+}
+
 /* Design loop 66 — 내 기록: score-step medals (same as the result stage), next-step plaques, nearest medal */
 .tr-diamond{background:linear-gradient(#b8f3ff,#3fb6e0);color:#0e5470}
 .tr-gold{background:linear-gradient(#ffe27a,#e0a20e);color:#7a4a00}.tr-silver{background:linear-gradient(#f3f6fb,#9aa6b8);color:#4a5568}.tr-bronze{background:linear-gradient(#e7a46a,#b86a2e);color:#fff}

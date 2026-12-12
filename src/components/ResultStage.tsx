@@ -3,7 +3,9 @@ import type { ComponentProps, ReactNode } from 'react';
 import type { GameId } from '../games/engine';
 import type { QuizQuestion as Question } from '../games/quizData';
 import { MEDAL_NAMES, medalTrack, recordGauge, resultPlan, resultStars } from '../lib/resultBadge';
-import { MEMORY_PAIRS, countdownBrief } from '../games/playHud';
+import { MEMORY_PAIRS, countdownBrief, pairReview } from '../games/playHud';
+import type { PairDomino } from '../games/playHud';
+import { REVIEW_COMBO } from '../games/answerTrail';
 import { useCountUp } from '../lib/useCountUp';
 import { Art } from './Art';
 import { Dialog } from './Dialog';
@@ -30,6 +32,43 @@ function PairTray({ pairs }: { pairs: { en: string; ko: string; miss?: number }[
     : <li key={i} className="rs-pair empty" aria-hidden="true"/>)}</ul>;
 }
 
+/**
+ * 짝꿍 찾기 result v2 (design loop 229 · 230): one line — pairs found of six as a bar, best combo, wrong flips — then
+ * word cards, meaning over a big English word. The most mixed-up pair hides its meaning and can be answered once
+ * from three meanings; right gives the next round the same 🔥 head start as the word catch review.
+ */
+function PairBoard({ pairs, combo, onReview }: { pairs: PairDomino[]; combo: number; onReview?: (ok: boolean) => void }) {
+  const r = pairReview(pairs), pick = onReview ? r.pick : -1;
+  const [open, setOpen] = useState(false);
+  const [tried, setTried] = useState<{ ok: boolean; choice: string } | null>(null);
+  const ask = pick >= 0 ? pairs[pick] : null;
+  const answer = (choice: string) => { if (!ask) return; const ok = choice === ask.ko; setTried({ ok, choice }); onReview?.(ok); };
+  return <div className="rs-pair-row" data-v2="">
+    <div className="rs-pair-sum" role="img" aria-label={`짝 ${MEMORY_PAIRS}쌍 중 ${r.found}쌍, 최고 콤보 ${combo}${r.misses ? `, 헷갈림 ${r.misses}번` : ''}`}>
+      <b aria-hidden="true">{r.found}<small>/{MEMORY_PAIRS} 짝</small></b>
+      <span className="rs-pair-bar" aria-hidden="true"><i style={{ width: `${(r.found / MEMORY_PAIRS) * 100}%` }}/></span>
+      <span className="rs-pair-cb" aria-hidden="true">✦{combo} 콤보</span>
+      {r.misses ? <span className="rs-pair-ms" aria-hidden="true">헷갈림 {r.misses}번</span> : null}
+    </div>
+    <ul className="rs-tray" aria-label={`찾은 짝꿍 ${pairs.length}쌍`}>{pairs.map((p, i) => {
+      const re = i === pick && !tried;
+      const body = <><b className="ko" aria-hidden="true">{re ? '' : p.ko}</b><b className={`en${p.en.length >= 8 ? ' long' : ''}`} aria-hidden="true">{p.en}</b>
+        {re ? <i className="rs-pair-miss re" aria-hidden="true">다시! 🔥{REVIEW_COMBO}</i> : p.miss ? <i className="rs-pair-miss" aria-hidden="true">헷갈림 {p.miss}번</i> : null}</>;
+      return <li key={p.en + i} className={`rs-pair${p.miss ? ' is-miss' : ''}${re ? ' re' : ''}`}>
+        {re ? <button type="button" className="rs-pair-btn" aria-expanded={open} aria-label={`${p.en}, 헷갈린 짝 다시 풀기. 맞히면 다음 판 콤보 ${REVIEW_COMBO}`} onClick={() => setOpen(!open)}>{body}</button>
+          : <span className="rs-pair-btn" aria-label={`${p.en} ${p.ko}${p.miss ? `, 헷갈림 ${p.miss}번` : ''}`}>{body}</span>}
+      </li>;
+    })}</ul>
+    {ask && open ? <section className="rs-retry" aria-live="polite" aria-label={`${ask.en} 뜻 고르기`}>
+      <p className="rs-retry-q"><b>{ask.en}</b>{tried ? <>= <em>{ask.ko}</em></> : ' 뜻은?'}</p>
+      {tried ? <span className={`at-stamp${tried.ok ? '' : ' no'}`} aria-hidden="true">{tried.ok ? '복습 성공!' : '아깝다!'}</span>
+        : <div className="rs-retry-ch">{r.choices.map((c, i) => <button key={c} type="button" className={`at-b p${i + 1}`} onClick={() => answer(c)}>{c}</button>)}</div>}
+      <p className="sr-only">{tried ? (tried.ok ? `복습 성공! 다음 판은 콤보 ${REVIEW_COMBO}부터 시작해요` : `아깝다! 정답은 ${ask.ko}`) : `맞히면 다음 판을 콤보 ${REVIEW_COMBO}으로 시작해요`}</p>
+      <button type="button" className="at-close" onClick={() => setOpen(false)} aria-label="닫기">✕</button>
+    </section> : null}
+  </div>;
+}
+
 const STAR = 'M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z';
 
 /** Full-stage mini-game result: ribbon, character, stars, count-up score, record gauge, one big replay button. */
@@ -39,7 +78,7 @@ export type ResultSheet = { title: string; label: string; count: number; body: R
  * Optional slots let another game reuse the stage: `hero` replaces the character on the pedestal,
  * `banner` the ribbon words and tone, `chips` the record chips, `sheet` the review sheet.
  */
-export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips: chipsSlot, sheet: customSheet, pairs, goBadge, reviewInline }: {
+export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefore, mistakes, reviews, onReplay, onExit, onChangeTopic, hero, banner: bannerOverride, chips: chipsSlot, sheet: customSheet, pairs, onPairReview, goBadge, reviewInline }: {
   id: GameId; art: ComponentProps<typeof Art>['kind']; score: number; correct: number; total: number; maxCombo: number; bestBefore: number;
   mistakes: string[]; reviews: Review[]; onReplay: () => void; onExit: () => void; onChangeTopic?: () => void;
   hero?: ReactNode; banner?: { text: string; tone: 'record' | 'good' | 'try' }; chips?: ReactNode | ((openSheet: () => void) => ReactNode); sheet?: ResultSheet;
@@ -49,6 +88,8 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
   goBadge?: ReactNode;
   /** Memory: the pairs found this round, shown as cards on a tray instead of a count. */
   pairs?: { en: string; ko: string; miss?: number }[];
+  /** Memory: the mixed-up pair answered again (design loop 229 · 230); right starts the next round on 🔥. */
+  onPairReview?: (ok: boolean) => void;
 }) {
   const reduced = useReducedMotion();
   const shown = useCountUp(score, reduced);
@@ -92,7 +133,7 @@ export function ResultStage({ id, art, score, correct, total, maxCombo, bestBefo
         <div className="rs-gauge-label" aria-hidden={!track || undefined}><span>{gauge.left}</span><em>{gauge.right}</em></div>
         {track?.fresh ? <span className="rs-stamp rs-medal-stamp" aria-hidden="true">{track.fresh} 달성!</span> : gauge.isNew ? <span className="rs-stamp" data-first={bestBefore <= 0 || undefined} aria-hidden="true">{bestBefore <= 0 ? '첫 기록!' : 'NEW!'}</span> : null}
       </div>}
-      {chips ?? (pairs ? <div className="rs-pair-row"><PairTray pairs={pairs}/><span className="rs-combo"><span className="rs-chip-icon combo" aria-hidden="true">✦</span>{maxCombo}<small> 콤보</small></span></div> : <ul className="rs-chips" aria-label="이번 판 기록">
+      {chips ?? (pairs ? <PairBoard pairs={pairs.map(p => ({ ...p, miss: p.miss ?? 0 }))} combo={maxCombo} onReview={onPairReview}/> : <ul className="rs-chips" aria-label="이번 판 기록">
         <li><span className="rs-chip-icon ok" aria-hidden="true">✔</span>{correct}<small>/{total} {correctLabel}</small></li>
         <li><span className="rs-chip-icon combo" aria-hidden="true">✦</span>{maxCombo}<small> 콤보</small></li>
       </ul>)}

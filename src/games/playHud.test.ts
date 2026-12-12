@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, weakOp } from './playHud.ts';
+import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -361,4 +361,23 @@ test('quiz next: the topic after this one in a mixed deck, across block edges (d
   assert.notEqual(quizNext(mixed, 0)!.topic, mixed[0]);
   assert.equal(quizNext(mixed, mixed.length - 1), null, 'no next on the last question');
   assert.equal(quizNext(makeQuizDeck('flags', 7).map(q => q.topic), 2), null, 'single topic: no chip');
+});
+
+test('pairReview asks the most mixed-up pair again from three meanings of the round', () => {
+  const d = [{ en: 'star', ko: '별', miss: 3 }, { en: 'book', ko: '책', miss: 1 }, { en: 'apple', ko: '사과', miss: 0 }, { en: 'chair', ko: '의자', miss: 0 }];
+  const r = pairReview(d);
+  assert.equal(r.found, 4);
+  assert.equal(r.misses, 4);
+  assert.equal(r.pick, 0);
+  assert.equal(r.choices.length, 3);
+  assert.ok(r.choices.includes('별'));
+  assert.equal(r.choices.indexOf('별'), 'star'.length % 3);
+  assert.deepEqual(r.choices.filter(c => c !== '별'), ['책', '사과']);
+});
+
+test('pairReview has nothing to ask when no pair was mixed up or meanings run short', () => {
+  assert.equal(pairReview([{ en: 'star', ko: '별', miss: 0 }, { en: 'book', ko: '책', miss: 0 }, { en: 'cat', ko: '고양이', miss: 0 }]).pick, -1);
+  assert.equal(pairReview([{ en: 'star', ko: '별', miss: 2 }, { en: 'book', ko: '책', miss: 0 }]).pick, -1);
+  assert.deepEqual(pairReview([]), { found: 0, misses: 0, pick: -1, choices: [] });
+  assert.equal(pairReview([{ en: 'star', ko: '별', miss: 1 }, { en: 'sun', ko: '별', miss: 0 }, { en: 'book', ko: '책', miss: 0 }]).pick, -1);
 });
