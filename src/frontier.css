@@ -702,7 +702,7 @@
 @keyframes fr-gauge-fill{from{width:0}}
 .fr-gauge-tick{position:absolute;top:8px;left:calc(var(--at) * 100%);width:22px;height:22px;margin-left:-11px;display:grid;place-items:center;font:900 12px system-ui;color:#3a2a00;border-radius:50%;background:#3a3f48;color:#c8ccd4;border:2px solid #8a93a0;box-shadow:0 2px 0 #0007}
 .fr-gauge-tick[data-on]{background:#ffd23f;color:#3a2a00;border-color:#fff6c9}
-.frontier-overlay .fr-gauge-tick small{position:absolute;top:24px;font:800 10px system-ui;color:#d6c79e;white-space:nowrap}
+.frontier-overlay .fr-gauge-tick small{display:block;position:absolute;top:24px;font:800 10px system-ui;color:#d6c79e;white-space:nowrap}
 .fr-gauge-me{position:absolute;top:-6px;left:calc(var(--v) * 100%);transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#fff7e2;color:#5a3d00;font:900 12px system-ui;white-space:nowrap;box-shadow:0 2px 0 #0007}
 .fr-gauge-me:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff7e2}
 .fr-plates[data-strip]{gap:0;border-radius:16px;overflow:hidden;border:2px solid #d6a548;box-shadow:0 4px 0 #0008;animation:fb-drop .4s .15s both}
