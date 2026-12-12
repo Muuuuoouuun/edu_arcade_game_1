@@ -402,3 +402,17 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 @keyframes legion-quick{to{translate:0 -3px}}
 .legion-squad[data-quiet]{display:none}
 @media(prefers-reduced-motion:reduce){.legion-game .legion-quick{animation:none}}
+
+/* Design loop 231 · 232 — result v6: a lane loss shows its plan as the squad strip's gold ‘+’ slot (the sentence stays on the
+   retry button only), a record shows ‘이전 최고 n +m’ instead of a full bar, and big screens gather the three rows and scale up. */
+.lr-lane-need{margin-left:4px;font:900 13px/1.15 var(--round),system-ui,sans-serif;color:#ffe39a;white-space:nowrap}
+.lr-lane-need small{display:block;font:800 10px/1.3 Pretendard,system-ui,sans-serif;color:#d9c9a0}
+.lr-record-chip{width:auto}
+.lr-record .lr-prev{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 10px;border-radius:10px;background:#0d2a2ccc;border:1px solid #efd18a66;font:800 12px/1.3 Pretendard,system-ui,sans-serif;color:#d9e8de}
+.lr-record .lr-prev b{color:#fff3dd}
+.lr-record .lr-prev em{font-style:normal;font-size:14px;color:#7cf0a0}
+@media (min-width:1000px) and (min-height:700px){
+  .dialog.legion-result{grid-template-rows:auto auto auto;align-content:center;row-gap:22px}
+  .dialog.legion-result>*:not(.lr-rays){zoom:1.28}
+}
+@media(max-height:540px){.lr-record.lr-record-chip{margin-top:8px}.lr-record .lr-prev{padding:1px 8px;font-size:11px}.lr-record .lr-prev em{font-size:13px}}

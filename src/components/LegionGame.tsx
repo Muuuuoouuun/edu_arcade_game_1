@@ -240,7 +240,6 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
   const r=legionResult(state,prevBest),kills=useCountUp(state.kills,reduced);
   const move=nextMove(state,r.need,PADS),foe=r.fellAt?raidFoe(r.fellAt):null,gp=move?PADS[move.pad].point:null;
   const ratio=r.newRecord?1:Math.min(1,state.kills/Math.max(1,prevBest));
-  const flagAt=r.newRecord?Math.min(.9,prevBest/Math.max(1,state.kills)):1;
   const hot=r.hotLane===null?null:LANES[r.hotLane][1];
   const crestMark=r.tone==='won'?<path d="m21 36 8 8 15-17" className="lr-crest-mark"/>:r.tone==='record'?<path d="M32 22l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" className="lr-crest-star"/>:<path d="m22 24 20 22M42 24 22 46" className="lr-crest-mark"/>;
   const retryBtn=(main:boolean)=><button key="retry" className={`lr-btn ${main?'lr-btn-main':'lr-btn-sub'}`} onClick={onRetrySame} aria-label={r.won?'같은 배치로 한 번 더':`같은 배치로 재도전${main&&r.promise?`: ${r.promise}`:''}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 7"/><path d="M20 3v6h-6"/></svg><span>{r.won?'한 번 더':'재도전'}{main&&r.promise?<small>{r.promise}</small>:null}</span></button>;
@@ -261,7 +260,7 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         <span className="lr-label">격퇴</span>
         <strong className="lr-kills">{kills}</strong>
         {r.newRecord&&prevBest>0?<span className="lr-stamp">{state.kills>=prevBest*1.5?`BEST ×${(state.kills/prevBest).toFixed(1)}`:'NEW RECORD'}</span>:null}
-        <div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/>{prevBest>0?<em className="lr-flag" style={{left:`${Math.round(flagAt*100)}%`}}>{r.newRecord?'이전':'최고'} {prevBest}</em>:null}</div>{r.newRecord&&prevBest>0?<span className="lr-sr">신기록 +{r.overBest}</span>:<span>{r.newRecord?<b>첫 기록!</b>:<><b>{r.toBest}</b>마리 더!</>}</span>}</div>
+        {r.newRecord&&prevBest>0?<div className="lr-record lr-record-chip"><span className="lr-prev">이전 최고 <b>{prevBest}</b><em>+{r.overBest}</em></span></div>:<div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/>{prevBest>0?<em className="lr-flag" style={{left:'100%'}}>최고 {prevBest}</em>:null}</div><span>{r.newRecord?<b>첫 기록!</b>:<><b>{r.toBest}</b>마리 더!</>}</span></div>}
       </div>
       <figure className="lr-map" aria-label={`뚫린 적, 진입로별: ${r.breaches.map((n,i)=>`${LANE_NAMES[i]} ${n}`).join(', ')}`}>
         <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">{LANE_PATHS.map((d,i)=><polyline key={i} points={d} className="lr-lane" data-hot={r.hotLane===i||undefined}/>)}</svg>
@@ -276,7 +275,8 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         <span className="lr-squad-t" aria-hidden="true">출전</span>
         {r.squad.map(u=><span key={u.kind} className="lr-tok" aria-hidden="true"><LegionPortrait kind={u.kind} index={UNIT_DEFS[u.kind].sprite}/><b>×{u.n}</b></span>)}
         {r.need?<span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.need} index={UNIT_DEFS[r.need].sprite}/></span>:null}
-        {move?<div className="lr-plan"><span className="lr-sr">{r.hint} </span><em aria-hidden="true">다음 판 작전 · 지도에 표시</em><ol>{move.plan.map(t=><li key={t}>{t}</li>)}</ol></div>:<p><span className="lr-sr">{r.won?`마을 체력 ${state.hp}/20. `:''}{r.hint}</span><span aria-hidden="true">{r.say}</span></p>}
+        {!move&&r.laneNeed?<><span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.laneNeed.kind} index={UNIT_DEFS[r.laneNeed.kind].sprite}/></span><span className="lr-lane-need" aria-hidden="true">{r.laneNeed.text}<small>다음 판 작전</small></span></>:null}
+        {move?<div className="lr-plan"><span className="lr-sr">{r.hint} </span><em aria-hidden="true">다음 판 작전 · 지도에 표시</em><ol>{move.plan.map(t=><li key={t}>{t}</li>)}</ol></div>:<p><span className="lr-sr">{r.won?`마을 체력 ${state.hp}/20. `:''}{r.hint}</span>{r.laneNeed?null:<span aria-hidden="true">{r.say}</span>}</p>}
       </div>
       {saveFailed?<p className="lr-save" role="status">기록을 저장하지 못했어요</p>:null}
     </section>

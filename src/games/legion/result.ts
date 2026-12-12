@@ -21,6 +21,8 @@ export type LegionResult = {
   /** Map tab after a boss breach: what one boss and one plain monster cost the village. */ heartRule: [string, string] | null;
   /** Raids left to a win on a loss (1 = fell on the last raid), null on a win. */ toWin: number | null;
   /** Small line under the retry button: the lane plan the retry should carry out, else null. */ promise: string | null;
+  /** Design loop 231 · 232: on a lane loss, the squad strip's gold ‘+’ slot — which lane gets one more front squad. */
+  laneNeed: { lane: number; kind: UnitKind; text: string } | null;
   /** 1-3 on a win by village hp left (18+ / 10+ / else), 0 on a loss. */ stars: 0 | 1 | 2 | 3;
   primary: 'retry' | 'reset';
 };
@@ -68,6 +70,7 @@ export function legionResult(s: Pick<LegionState, 'phase' | 'wave' | 'kills' | '
     subtitle: won ? `습격 ${WAVE_COUNT}번을 모두 막았어요` : tone === 'record' ? `제${fellAt} 습격까지 버텼어요` : `제${fellAt} 습격에서 무너졌어요`,
     hintKind, need, bossLane, heartRule: bossLane === null ? null : ['보스 ❤20', '일반 ❤1'],
     toWin: fellAt === null ? null : WAVE_COUNT - fellAt + 1, promise: !won && hintKind === 'lane' ? say : null,
+    laneNeed: !won && hintKind === 'lane' && hotLane !== null ? { lane: hotLane, kind: 'shield', text: `${lane} 길 +1` } : null,
     squad: [...counts].map(([kind, n]) => ({ kind, n: Math.ceil(n / UNIT_DEFS[kind].count) })), say, laneCall, stars,
     primary: !won && (hintKind === 'squad' || opening.length === 0) ? 'reset' : 'retry',
   };
