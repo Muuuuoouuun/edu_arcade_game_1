@@ -4,7 +4,7 @@ import type { QuizMode } from '../games/quizData';
 import { Art } from './Art';
 import { Icon } from './Icon';
 import { Trophy } from './HubBar';
-import { nextStarHint, quizPick, quizTopicStats, rouletteSteps, starCollection } from '../lib/quizTopics';
+import { nextStarHint, pickOffer, quizPick, quizTopicStats, rouletteSteps, starCollection } from '../lib/quizTopics';
 import type { RoundRecord } from '../lib/storage';
 
 /** Small picture for each topic token. Decorative: the token's name is the accessible label. */
@@ -28,7 +28,7 @@ export function QuizSetup({ initialMode, rounds, best, sound, onSound, onStart, 
   const timers = useRef<number[]>([]);
   const stop = () => { timers.current.forEach(t => clearTimeout(t)); timers.current = []; setLit(null); };
   useEffect(() => () => timers.current.forEach(t => clearTimeout(t)), []);
-  const stats = quizTopicStats(rounds), pick = quizPick(stats), shelf = starCollection(stats);
+  const stats = quizTopicStats(rounds), pick = quizPick(stats), shelf = starCollection(stats), offer = lit === null && !landed ? pickOffer(pick, mode) : null;
   const count = quizQuestionCount(mode);
   const choose = (m: QuizMode) => { stop(); setLanded(null); setMode(m); };
   const spin = () => {
@@ -43,19 +43,14 @@ export function QuizSetup({ initialMode, rounds, best, sound, onSound, onStart, 
   return <main className={`qs qs-v2${lit !== null ? ' qs-spinning' : ''}`} id="main">
     <header className="hub-bar qs-bar">
       <button className="hub-sq" onClick={onExit} aria-label="게임 목록으로"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="hub-back"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h1 className="hub-logo qs-title">상식 팡팡<small>60초 · 4지선다</small></h1>
+      <h1 className="hub-logo qs-title">상식 팡팡<small>60초 · 4지선다 · <span aria-hidden="true">🔥</span>5콤보</small></h1>
       {shelf.got > 0 ? <span className="hub-stars qs-shelf" role="img" aria-label={`모은 별 ${shelf.max}개 중 ${shelf.got}개`}><i aria-hidden="true">★</i><b aria-hidden="true">{shelf.got}<small>/{shelf.max}</small></b></span> : null}
       {best > 0 ? <span className={`hub-stars qs-best${shelf.got > 0 ? ' qs-best-side' : ''}`} role="img" aria-label={`최고 기록 ${best}점`}><Trophy size={18}/><b aria-hidden="true">{best.toLocaleString('ko-KR')}</b></span> : null}
       <button className="hub-sq" onClick={onSound} aria-label={sound ? '효과음 끄기' : '효과음 켜기'} aria-pressed={sound}><Icon name={sound ? 'sound' : 'muted'} size={22}/></button>
     </header>
     <section className="qs-host" aria-label="안내">
-      <p className="qs-bubble">{landed ? <>두구두구… <b>{quizModeLabel(landed)}</b>!</> : lit !== null ? <>어디서 멈출까? <b>두근두근!</b></> : pick ? <>{pick.lead}<b>{pick.label}</b>{pick.tail}</> : '오늘은 어떤 상식?'}</p>
+      {offer && pick ? <button className="qs-bubble qs-bubble-pick" onClick={() => { choose(offer.mode); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`.qs-tk-${offer.mode}`)?.focus()); }} aria-label={offer.aria}><span aria-hidden="true">{pick.lead}<b>{pick.label}</b>{pick.tail}</span><span className="qs-pick" aria-hidden="true">{offer.action}</span></button> : <p className="qs-bubble">{landed ? <>두구두구… <b>{quizModeLabel(landed)}</b>!</> : lit !== null ? <>어디서 멈출까? <b>두근두근!</b></> : pick ? <>{pick.lead}<b>{pick.label}</b>{pick.tail}</> : '오늘은 어떤 상식?'}</p>}
       <Art kind="quiz" className="qs-owl"/>
-      <ul className="qs-rules" aria-label="규칙">
-        <li><i className="qs-r-time" aria-hidden="true">⏱</i>60초</li>
-        <li className="qs-rule-4"><i className="qs-r-four" aria-hidden="true">4</i>지선다</li>
-        <li><i className="qs-r-fire" aria-hidden="true">🔥</i>5콤보</li>
-      </ul>
     </section>
     <div className="qs-topics" role="group" aria-label="퀴즈 주제 선택">
       {QUIZ_MODES.map((m, i) => {
@@ -67,7 +62,7 @@ export function QuizSetup({ initialMode, rounds, best, sound, onSound, onStart, 
           <span className="qs-nm">{quizModeLabel(m)}</span>
           {st.plays ? <span className="qs-st" aria-hidden="true"><span className="qs-stars">{[0, 1, 2].map(k => <i key={k} className={k < st.stars ? 'on' : ''}>★</i>)}</span>{hint ? <span className={`qs-next${hint.done ? ' done' : ''}`}>{hint.done ? hint.text : <>다음 ★ <b>{hint.text}</b></>}</span> : null}</span>
             : <span className="qs-q" aria-hidden="true"><b>?</b>{n}문제</span>}
-          {!st.plays ? <span className="qs-new" aria-hidden="true">처음!</span> : null}
+          {!st.plays && !rec ? <span className="qs-new" aria-hidden="true">처음!</span> : null}
           {rec ? <span className="qs-rec-tag" aria-hidden="true">부엉이 추천</span> : null}
           {mode === m && lit === null ? <span className="qs-stamp" aria-hidden="true">✓</span> : null}
         </button>;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nextStarHint, quizPick, quizTopicStats, rouletteSteps, starCollection } from './quizTopics.ts';
+import { nextStarHint, pickOffer, quizPick, quizTopicStats, rouletteSteps, starCollection } from './quizTopics.ts';
 import type { RoundRecord } from './storage.ts';
 
 const q = (quizMode: RoundRecord['quizMode'], score: number, correct: number, total: number): RoundRecord => ({ game: 'quiz', quizMode, score, correct, total, combo: 1, date: '2026-12-01T09:00:00.000Z' });
@@ -41,4 +41,17 @@ test('star shelf and next-star hint on the topic picker (design loop 174)', () =
   assert.deepEqual(nextStarHint(stats.idioms), { text: '★ 완성!', done: true });
   assert.equal(nextStarHint(stats['world-history']), null, 'never played: the card keeps its question count');
   assert.deepEqual(nextStarHint({ plays: 1, best: 0, stars: 0 }), { text: '3개 중 1개', done: false });
+});
+
+test('owl bubble picks (design loop 242): ‘고르기 ›’ offers the suggested topic until it is the chosen one', () => {
+  const s = quizTopicStats([q('flags', 900, 11, 14), q('mixed', 600, 7, 12)]);
+  const pick = quizPick(s)!;
+  assert.equal(pick.mode, 'korean-history');
+  const offer = pickOffer(pick, 'mixed')!;
+  assert.equal(offer.mode, pick.mode, 'the button picks exactly what the bubble says');
+  assert.equal(offer.action, '고르기 ›');
+  assert.equal(offer.aria, '처음 보는 한국사 어때? 부엉이 추천 한국사 고르기');
+  assert.equal(pickOffer(pick, 'korean-history'), null, 'already chosen: plain words');
+  assert.equal(pickOffer(null, 'mixed'), null, 'no suggestion');
+  assert.equal(pickOffer(quizPick(quizTopicStats([]))!, 'mixed'), null, 'first visit: 모두 섞기 is the pick and the default');
 });

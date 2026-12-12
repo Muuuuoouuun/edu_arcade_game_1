@@ -43,6 +43,15 @@ export function quizPick(stats: Record<QuizMode, TopicStat>): QuizPick | null {
 }
 
 /**
+ * The owl's bubble as a button (design loop 241 · 242): ‘고르기 ›’ picks the suggested topic in one tap. Null when
+ * there is no suggestion or it is already the chosen topic — then the bubble is plain words again.
+ */
+export function pickOffer(pick: QuizPick | null, chosen: QuizMode): { mode: QuizMode; action: string; aria: string } | null {
+  if (!pick || pick.mode === chosen) return null;
+  return { mode: pick.mode, action: '고르기 ›', aria: `${pick.lead}${pick.label}${pick.tail} 부엉이 추천 ${pick.label} 고르기`.replace(/\s+/g, ' ').trim() };
+}
+
+/**
  * Roulette path for 🎲 골라 줘: indices the light visits, ending on `target`, after `laps` full turns,
  * with a delay before each step that grows so the light slows down. Total stays near one second.
  */

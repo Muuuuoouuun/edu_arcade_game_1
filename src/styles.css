@@ -1492,3 +1492,10 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .at-weakp{height:26px;font-size:12px}
   .at-eqs[data-cards] .at-eq{min-width:0}.at-eqs[data-cards] .at-eq b{font-size:16px}
 }
+/* Design loop 241 · 242: the owl's bubble picks its topic · rules said once in the title tag · desktop topic board height */
+.qs-bubble-pick{display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.qs-bubble-pick b{color:#e8452f}
+.qs-pick{display:inline-flex;align-items:center;padding:3px 9px;border-radius:10px;background:linear-gradient(#ffe27a,#f5b423);color:#4a2600;font:900 12px/1 system-ui,sans-serif;box-shadow:0 2px 0 #b07a00}
+.qs-bubble-pick:active{transform:translateY(2px)}
+.qs-bubble-pick:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (min-width:1000px) and (min-height:620px){.qs .qs-topics{max-height:480px;align-self:center}}
