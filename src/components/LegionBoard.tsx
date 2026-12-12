@@ -5,7 +5,7 @@ import type { SpriteAsset } from '../games/defense/art';
 import { DEPLOY, LANES, UNIT_DEFS, WORLD } from '../games/legion/data';
 import { deploymentIssue } from '../games/legion/engine';
 import { legionStatus } from '../games/legion/status';
-import { laneDuel, laneLeft, raidBoss, rosterTone, squadQuiet, type RosterTone, type SquadHealth } from '../games/legion/battleView';
+import { laneDuel, laneLeft, laneCalm, raidBoss, rosterTone, squadQuiet, type SquadHealth } from '../games/legion/battleView';
 import { legionWolfAsset, legionWolfDirectionalAsset, LEGION_WOLF_SIZE, LEGION_WOLF_DIRECTIONS, WOLF_BASE, WOLF_DIRECTIONAL_HIT, WOLF_DIRECTIONAL_WALK, WOLF_ILLUSTRATION, WOLF_WALK } from '../games/legion/wolfMotion';
 import { legionShieldAsset, LEGION_SHIELD_ATLAS } from '../games/legion/shieldMotion';
 import { advanceShieldMotion, legionShieldDisplayAsset, LEGION_SHIELD_WALK_ATLAS } from '../games/legion/shieldWalk';
@@ -171,7 +171,7 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
     ctx.fillStyle='#c8283a';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tag,tx+15,ty+20);ctx.restore();
    }
    if(f.heavy){oval(ctx,cx+14,y+h/2,16,16,'#e0483a');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 24px system-ui';ctx.fillText('!',cx+14,y+h/2+1);ctx.textAlign='left';ctx.font='900 30px system-ui';}
-   const d=duel?.lanes[lane];if(d){duelGauge(ctx,d,6,y+h+10,duel!.next?.lane===lane);rosterBadge(ctx,d.roster,6+330+12,y+h+10+17,rosterTone(duel!,lane));}
+   const d=duel?.lanes[lane];if(d){const tone=rosterTone(duel!,lane);duelGauge(ctx,d,6,y+h+10,duel!.next?.lane===lane,laneCalm(duel!,lane));if(tone==='full')rosterBadge(ctx,d.roster,6+330+12,y+h+10+17);}
    return;
   }
   // Raid: monster portrait + count left + a bar that drains as the lane is cleared (cycle 44).
@@ -197,16 +197,16 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
 }
 
 /** Prep lane duel (design loop 103 · 104): tug-of-war of the placed army against the coming raid, a ⚔ medal at the line. */
-function duelGauge(ctx:CanvasRenderingContext2D,d:{share:number;state:'open'|'thin'|'safe';boss?:boolean},x:number,y:number,next:boolean){
+function duelGauge(ctx:CanvasRenderingContext2D,d:{share:number;state:'open'|'thin'|'safe';boss?:boolean},x:number,y:number,next:boolean,calm=false){
  const w=330,h=34,line=x+w*d.share;
  ctx.save();
  ctx.fillStyle='#0008';ctx.beginPath();ctx.roundRect(x,y+5,w,h,h/2);ctx.fill();
  ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.save();ctx.clip();
- const red=ctx.createLinearGradient(0,y,0,y+h);red.addColorStop(0,'#ff7a6a');red.addColorStop(1,'#c8283a');ctx.fillStyle=red;ctx.fillRect(x,y,w,h);
+ const red=ctx.createLinearGradient(0,y,0,y+h);red.addColorStop(0,calm?'#647780':'#ff7a6a');red.addColorStop(1,calm?'#38474e':'#c8283a');ctx.fillStyle=red;ctx.fillRect(x,y,w,h);
  if(d.share>0){const teal=ctx.createLinearGradient(0,y,0,y+h);teal.addColorStop(0,'#5ee0d0');teal.addColorStop(1,'#1b9e93');ctx.fillStyle=teal;ctx.fillRect(x,y,line-x,h);}
  const danger=d.boss&&d.state!=='safe';
  ctx.restore();ctx.lineWidth=next||danger?6:4;ctx.strokeStyle=danger?'#ffe08a':next?'#ffd23f':'#e8c46a';ctx.stroke();
- const label=danger?'보스 위험!':d.state==='open'?'무방비':d.state==='thin'?'막는 중':'든든';
+ const label=danger?'보스 위험!':d.state==='open'?(calm?'비었음':next?'무방비 · 먼저!':'무방비'):d.state==='thin'?'막는 중':'든든';
  ctx.font='900 21px Pretendard,system-ui,sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#0009';ctx.shadowOffsetY=2;
  if(d.share<.5){ctx.textAlign='right';ctx.fillText(label,x+w-16,y+h/2+1);}else{ctx.textAlign='left';ctx.fillText(label,x+16,y+h/2+1);}
  ctx.shadowColor='transparent';
@@ -217,19 +217,9 @@ function duelGauge(ctx:CanvasRenderingContext2D,d:{share:number;state:'open'|'th
  ctx.restore();
 }
 
-/** 길마다 '우리' badge (design loop 131 · 132): who holds this lane, faces × soldiers; red 비었음! when nobody. */
-function rosterBadge(ctx:CanvasRenderingContext2D,roster:{kind:UnitKind;count:number}[],x:number,cy:number,tone:RosterTone='full'){
+/** 길마다 '우리' badge (design loop 131 · 132): who holds this lane, faces × soldiers. Since 227 · 228 only lanes with troops get one. */
+function rosterBadge(ctx:CanvasRenderingContext2D,roster:{kind:UnitKind;count:number}[],x:number,cy:number){
  const h=40,y=cy-h/2,face=32;
- if(tone!=='full'){ // design loop 176: a quiet dashed ‘우리 0’, or the gold ‘＋ 여기 먼저!’ on the lane the prep hint points at
-  ctx.save();ctx.textBaseline='middle';ctx.font='900 15px Pretendard,system-ui,sans-serif';const tag='우리',tw=ctx.measureText(tag).width;
-  const gold=tone==='next',text=gold?'＋ 여기 먼저!':'0';ctx.font='900 19px Pretendard,system-ui,sans-serif';const w=Math.max(126,12+tw+10+ctx.measureText(text).width+16);
-  if(gold){ctx.fillStyle='#a26a00';ctx.beginPath();ctx.roundRect(x,y+5,w,h,h/2);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#ffd23f66';ctx.beginPath();ctx.roundRect(x-3,y-3,w+6,h+6,(h+6)/2);ctx.stroke();
-   const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#f0b232');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff3c4';ctx.stroke();}
-  else{ctx.fillStyle='#16302fee';ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();ctx.setLineDash([7,5]);ctx.lineWidth=3;ctx.strokeStyle='#ffffff66';ctx.stroke();ctx.setLineDash([]);}
-  ctx.textAlign='left';ctx.font='900 15px Pretendard,system-ui,sans-serif';ctx.fillStyle=gold?'#7a4a00':'#ffe9a6';ctx.fillText(tag,x+12,cy+1);
-  ctx.font='900 19px Pretendard,system-ui,sans-serif';ctx.fillStyle=gold?'#4a2600':'#cfe0da';ctx.fillText(text,x+12+tw+10,cy+1);
-  ctx.restore();return;
- }
  ctx.save();ctx.font='900 19px Pretendard,system-ui,sans-serif';ctx.textBaseline='middle';
  const tag='우리',tw=ctx.measureText(tag).width,empty=roster.length===0,emptyText='비었음!',ew=ctx.measureText(emptyText).width;
  const parts=roster.map(r=>({r,lw:ctx.measureText(`×${r.count}`).width}));

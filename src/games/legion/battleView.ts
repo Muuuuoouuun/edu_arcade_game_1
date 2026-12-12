@@ -350,6 +350,17 @@ export function rosterTone(view: DuelView, lane: number): RosterTone {
   return view.next?.lane === lane ? 'next' : 'empty';
 }
 
+/**
+ * Design loop 227 · 228: only the lane to fill first stays red. Another empty, unguarded lane with no boss coming is
+ * drawn calm (grey ‘비었음’) and gets no badge, so a fresh prep shows one red ‘무방비 · 먼저!’ instead of three.
+ * With no lane to point at (nothing affordable, or no duel view) every lane keeps its plain colours.
+ */
+export function laneCalm(view: DuelView, lane: number): boolean {
+  const d = view.lanes[lane];
+  if (!d || !view.next || view.next.lane === lane) return false;
+  return d.state === 'open' && d.roster.length === 0 && !d.boss;
+}
+
 export type QuickReinforce = { kind: UnitKind; point: Point; lane: number; count: number; text: string; aria: string };
 
 /**

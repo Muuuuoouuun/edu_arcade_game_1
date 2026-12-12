@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -335,4 +335,21 @@ test('quickReinforce: the reinforceSpot squad in one tap, with how many the gold
   assert.equal(squadQuiet({ alive: 2, total: 3, fill: .95, low: false }), false, 'a lost soldier keeps the bar');
   assert.equal(squadQuiet({ alive: 3, total: 3, fill: .5, low: false }), false);
   assert.equal(squadQuiet(null), false);
+});
+
+test('laneCalm: one red lane to fill first, other empty lanes calm, boss and filled lanes never calm (design loop 227 · 228)', () => {
+  const s = createLegion();
+  const v = laneDuel(s, SIX), lane = v.next!.lane;
+  const calm = [0, 1, 2].map(i => laneCalm(v, i));
+  assert.equal(calm[lane], false, 'the lane to fill first stays red');
+  assert.deepEqual(calm, [0, 1, 2].map(i => i !== lane && !v.lanes[i].boss));
+  const one = actLegion(s, { type: 'deploy', kind: 'shield', point: SIX[lane].point });
+  const v1 = laneDuel(one, SIX);
+  assert.equal(laneCalm(v1, lane), false, 'a filled lane is not calm');
+  assert.equal(laneCalm(v1, v1.next!.lane), false, 'red moves on to the next open lane');
+  assert.equal([0, 1, 2].filter(i => !laneCalm(v1, i) && v1.lanes[i].roster.length === 0).length, 1 + [0, 1, 2].filter(i => v1.lanes[i].roster.length === 0 && v1.lanes[i].boss && i !== v1.next!.lane).length);
+  const boss = { ...v, lanes: v.lanes.map((d, i) => i === lane ? d : { ...d, boss: true }) };
+  assert.deepEqual([0, 1, 2].map(i => laneCalm(boss, i)), [false, false, false], 'a boss lane stays red');
+  assert.deepEqual([0, 1, 2].map(i => laneCalm({ ...v, next: null }, i)), [false, false, false], 'nothing to point at: plain colours');
+  assert.equal(laneCalm({ lanes: [], heavy: null, next: null }, 0), false);
 });
