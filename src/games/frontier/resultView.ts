@@ -12,6 +12,10 @@ export type FrontierResult={
  chain:SoloChainResult|null;
  /** Win only (design loop 171 · 172): the three stars with what each one asks for; the first missed one says how much was short. */
  goals:StarGoal[]|null;
+ /** Win only (design loop 223 · 224): the hp gauge with ★ ticks under the crown, and the next-star goal for the retry button. */
+ gauge:StarGauge|null;
+ /** Win only: best stars on this map × mode counting this win, and whether this win raised it. */
+ best:{stars:number;isNew:boolean}|null;
  /** Main button: retry, or on a win the lobby's next mode when it is a different one. */
  primary:{label:string;next:Mode|null};
 };
@@ -35,6 +39,26 @@ export function starGoals(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):StarG
   if(!on)missing=false;
   return {label:`${word} ${need}+`,on,short};
  })];
+}
+
+export type StarGauge={word:string;value:number;max:number;ticks:{at:number;need:number;on:boolean}[];next:2|3|null;need:number;goal:string|null};
+/**
+ * One gauge for the star cut-offs (design loop 223 · 224): gate (or hero) hp kept out of its max, ★ ticks at the
+ * frontierStars shares, and how much more the next star needs — the retry button's ‘★3 도전 · 성문 +27’. Null on a loss.
+ */
+export function starGauge(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):StarGauge|null{
+ if(s.phase!=='won')return null;
+ const solo=s.mode==='solo',max=solo?Math.max(1,s.hero.maxHp):GATE_MAX,value=Math.max(0,Math.min(max,Math.ceil(solo?s.hero.hp:s.coreHp))),word=solo?'체력':'성문';
+ const stars=frontierStars(s),ticks=STAR_SHARES.map((share,i)=>({at:share,need:Math.ceil(max*share),on:stars>=i+2}));
+ const miss=ticks.findIndex(t=>!t.on),next=miss<0?null:(miss+2) as 2|3,need=miss<0?0:Math.max(1,ticks[miss].need-value);
+ return {word,value,max,ticks,next,need,goal:next?`★${next} 도전 · ${word} +${need}`:null};
+}
+
+/** Best stars after this round: the stored best before it (0 = never cleared) against this win's stars. Null on a loss. */
+export function bestStars(won:boolean,stars:number,before:number|null):{stars:number;isNew:boolean}|null{
+ if(!won||before===null)return null;
+ const prev=Math.max(0,Math.min(3,Math.floor(before)));
+ return {stars:Math.max(prev,stars),isNew:stars>prev};
 }
 
 /** 1-3 stars on a win: gate hp kept (defense/command) or hero hp kept (solo). 0 on a loss. */
@@ -88,7 +112,7 @@ export function soloChainResult(s:Pick<Frontier,'mode'|'phase'|'kills'|'crystals
 }
 
 /** Everything the result overlay shows, read from the finished battle. */
-export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
+export function frontierResult(s:Frontier,next:Mode|null=null,bestBefore:number|null=null):FrontierResult{
  const won=s.phase==='won',cause=won?null:s.coreHp<=0?'gate':'hero';
  const stars=frontierStars(s),wave=Math.max(1,Math.min(WAVES,s.wave));
  const nodes:ResultNode[]=s.mode==='solo'?[]:Array.from({length:WAVES},(_,i)=>won?'gold':i<wave-1?'ok':i===wave-1?'x':'ahead');
@@ -121,7 +145,7 @@ export function frontierResult(s:Frontier,next:Mode|null=null):FrontierResult{
  }
  const title=won?'임무 완료!':cause==='gate'?'성문 함락':'영웅 쓰러짐';
  const primary=won&&next&&next!==s.mode?{label:`다음: ${MODES[next].name}`,next}:{label:won?'한 번 더':'다시!',next:null};
- return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s),goals:starGoals(s)};
+ return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s),goals:starGoals(s),gauge:starGauge(s),best:bestStars(won,stars,bestBefore)};
 }
 
 export type DefeatMap={pad:number|null;timeline:{t:number;label:string;bad:boolean}[];plan:string[]};

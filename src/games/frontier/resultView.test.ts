@@ -123,3 +123,22 @@ test('tactic cards reuse the in-battle button icons (design loop 208)', () => {
  const lobby=readFileSync(new URL('./FrontierLobby.tsx',import.meta.url),'utf8');
  assert.ok(!lobby.includes('fr-chain-chips')&&!lobby.includes('fr-cause'),'the solo loss no longer stacks chip and cause lines');
 });
+
+test('starGauge and bestStars: ★ ticks, the next-star goal and the best-record chip (design loop 223 · 224)', async () => {
+  const { starGauge, bestStars, frontierStars } = await import('./resultView.ts');
+  const { createFrontier } = await import('./engine.ts');
+  const won = (hp: number) => ({ ...createFrontier('defense'), phase: 'won' as const, coreHp: hp });
+  const g = starGauge(won(132))!;
+  assert.equal(g.max, 180); assert.equal(g.value, 132); assert.deepEqual(g.ticks.map(t => [t.need, t.on]), [[90, true], [159, false]]);
+  assert.equal(g.next, 3); assert.equal(g.need, 27); assert.equal(g.goal, '★3 도전 · 성문 +27');
+  assert.equal(starGauge(won(60))!.goal, '★2 도전 · 성문 +30');
+  const full = starGauge(won(180))!; assert.equal(full.next, null); assert.equal(full.goal, null);
+  for (const hp of [1, 60, 89, 90, 158, 159, 180]) assert.equal(starGauge(won(hp))!.ticks.filter(t => t.on).length + 1, frontierStars(won(hp)));
+  assert.equal(starGauge({ ...createFrontier('defense'), phase: 'lost' as const }), null);
+  const solo = { ...createFrontier('solo'), phase: 'won' as const }; solo.hero = { ...solo.hero, hp: 1 };
+  assert.match(starGauge(solo)!.goal!, /^★2 도전 · 체력 \+\d+$/);
+  assert.deepEqual(bestStars(true, 2, 0), { stars: 2, isNew: true });
+  assert.deepEqual(bestStars(true, 2, 3), { stars: 3, isNew: false });
+  assert.deepEqual(bestStars(true, 3, 2), { stars: 3, isNew: true });
+  assert.equal(bestStars(false, 0, 2), null); assert.equal(bestStars(true, 2, null), null);
+});
