@@ -730,3 +730,7 @@
 @keyframes fr-best-pop{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.fr-chain-best[data-new]{animation:none}}
 .fr-chain:has(.fr-chain-best){margin-bottom:10px}
+/* Design loop 263 · 264: 업그레이드도 목표는 하나 — quiet towers lose the ready glow, the break pills stay on one line */
+.frontier .frontier-pads button[data-quiet][data-ring][data-ready]:not([data-armed]){animation:none;box-shadow:0 3px 0 #6e4a12}
+.frontier-here-plus[data-up]{font-size:9px;padding-bottom:1px}
+.frontier-break em{white-space:nowrap}

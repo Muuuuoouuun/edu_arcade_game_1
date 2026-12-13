@@ -84,6 +84,29 @@ export function bestPad(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>)
   return widestPad(s);
 }
 
+/**
+ * 업그레이드도 목표는 하나 (design loop 263 · 264): once every 성문 방어 pad has a tower and an upgrade is
+ * affordable, the one tower to raise — lowest level first, then the most path covered, then the one nearer
+ * the gate. Null while an empty pad is left, nothing is affordable or upgradable, or outside 성문 방어 play.
+ */
+export function upgradeGoal(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>): number | null {
+  return s.gold >= TOWER_COST.upgrade ? upgradeTarget(s) : null;
+}
+
+/** The tower `upgradeGoal` picks, whatever the gold — also what the 다음 목표 saves toward, so the goal never jumps. */
+export function upgradeTarget(s: Pick<Frontier, 'mode' | 'phase' | 'towers'>): number | null {
+  if (s.mode !== 'defense' || s.phase !== 'playing') return null;
+  if (PADS.some((_, i) => padVisible(s.mode, i) && !s.towers.some(t => t.pad === i))) return null;
+  let best: { pad: number; level: number; cover: number } | null = null;
+  for (const t of s.towers) {
+    if (!padVisible(s.mode, t.pad) || t.level >= TOWER_COST.maxLevel) continue;
+    const cover = pathCover(PADS[t.pad]);
+    if (!best || t.level < best.level || (t.level === best.level && (cover > best.cover + 1e-6
+      || (Math.abs(cover - best.cover) <= 1e-6 && distance(PADS[t.pad], CORE) < distance(PADS[best.pad], CORE))))) best = { pad: t.pad, level: t.level, cover };
+  }
+  return best?.pad ?? null;
+}
+
 /** Gate health a biting wolf takes per hit (mirrors `stepFrontier`). */
 export const GATE_BITE = 10;
 

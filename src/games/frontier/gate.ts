@@ -99,9 +99,21 @@ export function affordableBuilds(s: Pick<Frontier, 'mode' | 'phase' | 'towers' |
   return Math.max(0, Math.min(empty, Math.floor(Math.max(0, s.gold) / TOWER_COST.build)));
 }
 
-/** Other empty pads that could be built while a goal pad is showing: drawn small and without a tag (still tappable). */
+/** How many upgrades the gold buys right now, capped by the towers not yet at the top level (the gold chip's ‘업 ×N’). */
+export function affordableUpgrades(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>): number {
+  if (s.mode !== 'defense' || s.phase !== 'playing') return 0;
+  const open = s.towers.filter(t => padVisible(s.mode, t.pad) && t.level < TOWER_COST.maxLevel).length;
+  return Math.max(0, Math.min(open, Math.floor(Math.max(0, s.gold) / TOWER_COST.upgrade)));
+}
+
+/**
+ * Other pads that could be bought while a goal pad is showing: drawn small and without a tag (still tappable).
+ * Empty pads go quiet beside any goal; towers that could be upgraded only beside an upgrade goal (design loop 264),
+ * so while a build is the goal the towers keep their ‘업!’.
+ */
 export function quietPad(s: Pick<Frontier, 'mode' | 'phase' | 'hero' | 'towers' | 'gold'>, pad: number, goal: number | null): boolean {
   if (s.mode !== 'defense' || s.phase !== 'playing' || goal === null || pad === goal) return false;
   const info = padInfo(s, pad);
-  return info.kind === 'build' && info.short === 0;
+  if (info.short !== 0) return false;
+  return info.kind === 'build' || (info.kind === 'upgrade' && s.towers.some(t => t.pad === goal));
 }

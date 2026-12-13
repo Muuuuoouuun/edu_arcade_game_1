@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CALL_BONUS, DEFENSE_PREP, PADS, actFrontier, createFrontier, stepFrontier, type Frontier } from './engine.ts';
-import { bestPad, coachPad, foesLeft, gateAlarm, gateFill, pathCover, waveBreak, waveNodes, waveSize } from './waveView.ts';
+import { CALL_BONUS, DEFENSE_PREP, PADS, TOWER_COST, actFrontier, createFrontier, stepFrontier, type Frontier } from './engine.ts';
+import { affordableUpgrades, nextGoal, quietPad } from './gate.ts';
+import { readFileSync } from 'node:fs';
+import { bestPad, coachPad, foesLeft, gateAlarm, gateFill, pathCover, waveBreak, upgradeGoal, upgradeTarget, waveNodes, waveSize } from './waveView.ts';
 
 const run = (s: Frontier, seconds: number) => { for (let t = 0; t < seconds; t += .05) s = stepFrontier(s, .05, { x: 0, z: 0 }); return s; };
 
@@ -98,4 +100,50 @@ test('gate alarm: ring right after a bite, wolves biting, low at a third', () =>
   assert.equal(gateAlarm({ ...s, enemies: [{ ...wolf, attack: { target: 'core' } as never }, { ...wolf, id: 2, attack: { target: 'hero' } as never }, { ...wolf, id: 3 }] })!.biting, 1);
   assert.equal(gateAlarm({ ...s, mode: 'solo' }), null);
   assert.equal(gateAlarm({ ...s, phase: 'won' }), null);
+});
+
+test('업그레이드도 목표는 하나 (design loop 263 · 264): one tower to raise once every pad is built', () => {
+  const s = createFrontier('defense');
+  s.phase = 'playing';
+  const cover = [0, 1, 2, 3].map(i => pathCover(PADS[i]));
+  const byCover = [0, 1, 2, 3].sort((a, b) => cover[b] - cover[a]);
+  s.towers = [0, 1, 2].map(pad => ({ pad, level: 1 })) as typeof s.towers;
+  s.gold = TOWER_COST.upgrade * 3;
+  assert.equal(upgradeGoal(s), null, 'an empty pad is still left: the build goal leads');
+  assert.equal(quietPad(s, 1, 3), false, 'beside a build goal the towers keep their 업!');
+  s.towers = [0, 1, 2, 3].map(pad => ({ pad, level: 1 })) as typeof s.towers;
+  assert.equal(upgradeGoal(s), byCover[0], 'same level: the tower that covers the most path');
+  s.towers[byCover[0]].level = 2;
+  assert.equal(upgradeGoal(s), byCover[1], 'a lower level comes first');
+  s.towers = [0, 1, 2, 3].map(pad => ({ pad, level: 2 })) as typeof s.towers;
+  s.towers[byCover[0]].level = TOWER_COST.maxLevel;
+  assert.equal(upgradeGoal(s), byCover[1], 'a tower at the top level is skipped');
+  const goal = upgradeGoal(s)!;
+  assert.deepEqual([0, 1, 2, 3].map(i => quietPad(s, i, goal)), [0, 1, 2, 3].map(i => i !== goal && i !== byCover[0]), 'other affordable towers go quiet; the maxed one keeps its tag');
+  s.gold = TOWER_COST.upgrade - 1;
+  assert.equal(upgradeGoal(s), null, '89 gold: nothing affordable (the 다음 목표 takes over)');
+  assert.equal(upgradeTarget(s), goal, 'the target holds while saving');
+  assert.equal(nextGoal(s, upgradeTarget(s))!.pad, goal, '…and the 다음 목표 saves toward the same tower, so it never jumps');
+  assert.equal(affordableUpgrades(s), 0);
+  s.gold = TOWER_COST.upgrade;
+  assert.equal(affordableUpgrades(s), 1);
+  s.gold = TOWER_COST.upgrade * 2;
+  assert.equal(affordableUpgrades(s), 2);
+  s.gold = TOWER_COST.upgrade * 9;
+  assert.equal(affordableUpgrades(s), 3, 'capped by the towers below the top level');
+  s.towers.forEach(t => { t.level = TOWER_COST.maxLevel; });
+  assert.equal(upgradeGoal(s), null, 'all at the top level');
+  assert.equal(affordableUpgrades(s), 0);
+  const c = createFrontier('command');
+  c.phase = 'playing'; c.gold = 999; c.towers = [0, 1, 2, 3].map(pad => ({ pad, level: 1 })) as typeof c.towers;
+  assert.equal(upgradeGoal(c), null, 'only 성문 방어');
+  assert.equal(affordableUpgrades(c), 0);
+  const tsx = readFileSync(new URL('../../frontier.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  assert.match(tsx, /readyGoal\(state,bp\)\?\?upgradeGoal\(state\)/, 'the upgrade goal shares the gold 여기 tag');
+  assert.match(tsx, /여기 업!/);
+  assert.equal(tsx.split('nextGoal(state,widestPad(state)??upgradeTarget(state))').length, 3, 'chip and pads save toward the same tower');
+  assert.match(tsx, /\(추천, 여기 업\)/);
+  assert.match(tsx, /업 ×\{u\}/);
+  assert.match(css, /button\[data-quiet\]\[data-ring\]\[data-ready\]:not\(\[data-armed\]\)\{animation:none/);
+  assert.match(css, /\.frontier-break em\{white-space:nowrap\}/);
 });
