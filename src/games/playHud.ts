@@ -320,6 +320,21 @@ export function comboHint(combo: number): string {
   return f.combo === FEVER_COMBO - 1 ? `콤보 ${f.combo}/${FEVER_COMBO} · 하나 더면 피버!` : `콤보 ${f.combo}/${FEVER_COMBO}`;
 }
 
+/* Design loop 249 · 250: word catch v6 — on wide screens the combo lives in one place, the pips under
+   the card; the ribbon flame chip goes. In fever the pip line says how long the streak is. */
+
+/** Pip line text for word catch: the plain hint, or ‘n콤보 · FEVER! 점수 ×2’ once in fever. */
+export function wordComboHint(combo: number): string {
+  const f = comboFlame(combo);
+  return f.fever ? `${f.combo}콤보 · FEVER! 점수 ×2` : comboHint(combo);
+}
+
+/** Screen-reader name of the combo display (the same words the flame chip used). */
+export function comboAria(combo: number): string {
+  const f = comboFlame(combo);
+  return `콤보 ${f.combo}${f.fever ? ', 피버 점수 2배' : ''}`;
+}
+
 /* Design loop 121 · 122: memory ‘봤어요’ — a card turned once keeps a mark on its back; the tray counts the cards never turned. */
 
 /** Adds a turned card to the seen list once. */

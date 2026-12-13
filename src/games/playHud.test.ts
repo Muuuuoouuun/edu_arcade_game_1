@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
+import { wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -384,4 +384,14 @@ test('pairReview has nothing to ask when no pair was mixed up or meanings run sh
 
 test('weakPill spells the weak operation out for the math result catch line', () => {
   assert.deepEqual(weakPill({ sign: '－', name: '뺄셈', right: 6, total: 10 }), { label: '약점 뺄셈', score: '6/10', aria: '약점 뺄셈, 10문제 중 6개 맞힘' });
+});
+
+test('word catch combo line: plain hint, streak length in fever, one aria name (design loop 249 · 250)', () => {
+  assert.equal(wordComboHint(0), '콤보 0/5');
+  assert.equal(wordComboHint(4), '콤보 4/5 · 하나 더면 피버!');
+  assert.equal(wordComboHint(5), '5콤보 · FEVER! 점수 ×2');
+  assert.equal(wordComboHint(9), '9콤보 · FEVER! 점수 ×2');
+  assert.equal(comboAria(3), '콤보 3');
+  assert.equal(comboAria(7), '콤보 7, 피버 점수 2배');
+  assert.equal(comboAria(-2), '콤보 0');
 });

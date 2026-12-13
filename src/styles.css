@@ -1504,3 +1504,11 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .hub-days span[data-tag]{position:relative}
 .hub-days span[data-tag]::after{content:attr(data-tag);position:absolute;left:50%;top:-11px;transform:translateX(-50%);padding:1px 5px;border-radius:7px;background:#fff;color:#6a3fd6;font:900 9px/1.2 Pretendard,system-ui,sans-serif;white-space:nowrap}
 @media not ((orientation:landscape) and (max-height:600px)){.hub-days{margin-top:14px}.hub-days em{display:none}}
+/* Design loop 249 · 250: word catch v6 — one combo display. Wide screens drop the ribbon flame chip (the pips under the card carry the combo and its name); fever turns the pip line into an orange pill with the streak length. */
+@media(min-width:481px){
+  .app-shell[data-chrome=game] main.game-word .ribbon-flame{display:none}
+  .app-shell[data-chrome=game] .game-word .word-pips[data-fever]{background:linear-gradient(#ffa24a,#ff5a1f);box-shadow:0 3px 0 #b8400f;padding:5px 14px 5px 10px;transform:translateX(-50%) scale(1.08)}
+}
+.word-pips>svg{width:14px;height:17px;margin-left:4px;color:#ff6a1f;flex:none}
+.word-pips[data-fever]>b,.word-pips[data-fever]>svg{color:#fff}
+.word-pips[data-fever]>i[data-on]{box-shadow:0 0 0 2px #ffe08a,0 0 8px #ff9a3c}
