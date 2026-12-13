@@ -305,6 +305,19 @@ export function pairWords(cards: { id: number; pair: number; label: string }[], 
   return en && ko ? { en: en.label, ko: ko.label } : null;
 }
 
+/** Design loop 257 · 258: a matched pair's number, 1-based in the order it was found (the same number on both tickets), or null. */
+export function pairNumber(pair: number, matched: readonly number[]): number | null {
+  const i = matched.indexOf(pair);
+  return i < 0 ? null : i + 1;
+}
+
+export type ShelfRow = { n: number; en: string; ko: string };
+/** The wide-screen 찾은 단어 shelf (design loop 257 · 258): found pairs in found order, the empty slots left, and its label. */
+export function matchedShelf(cards: { id: number; pair: number; label: string }[], matched: readonly number[], total = MEMORY_PAIRS): { rows: ShelfRow[]; empty: number; label: string } {
+  const rows = matched.flatMap((pair, i) => { const w = pairWords(cards, pair); return w ? [{ n: i + 1, ...w }] : []; });
+  return { rows, empty: Math.max(0, total - rows.length), label: `찾은 단어 ${rows.length}/${total}` };
+}
+
 /** Which card of the fresh pair carries the 짝! stamp: the one dealt later, so it sits on the second card found. */
 export function stampCard(cards: { id: number; pair: number }[], fresh: number | null): number | null {
   if (fresh === null) return null;

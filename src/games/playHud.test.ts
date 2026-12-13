@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
+import { railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -410,4 +410,19 @@ test('number pop rail head and lit pips (design loop 253 · 254)', async () => {
   }
   assert.match(css, /main\.game-memory \.combo-pips>i\[data-on\]\{background:linear-gradient/);
   assert.match(css, /@media \(orientation:landscape\)\{\n  \.app-shell\[data-chrome=game\] main\.game-math \.ribbon-flame\{display:none\}/);
+});
+
+test('pairNumber · matchedShelf (design loop 257 · 258): found order numbers, both words, empty slots', () => {
+  const cards = makeMemoryCards(11);
+  const [a, b] = [cards[0].pair, cards.find(c => c.pair !== cards[0].pair)!.pair];
+  assert.equal(pairNumber(b, [b, a]), 1);
+  assert.equal(pairNumber(a, [b, a]), 2);
+  assert.equal(pairNumber(a, []), null);
+  const shelf = matchedShelf(cards, [b, a]);
+  assert.deepEqual(shelf.rows.map(r => r.n), [1, 2]);
+  assert.deepEqual(shelf.rows[0], { n: 1, ...pairWords(cards, b)! });
+  assert.equal(shelf.empty, MEMORY_PAIRS - 2);
+  assert.equal(shelf.label, `찾은 단어 2/${MEMORY_PAIRS}`);
+  assert.deepEqual(matchedShelf(cards, []), { rows: [], empty: MEMORY_PAIRS, label: `찾은 단어 0/${MEMORY_PAIRS}` });
+  assert.equal(matchedShelf(cards, [99]).rows.length, 0, 'unknown pairs are skipped');
 });

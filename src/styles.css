@@ -1521,3 +1521,25 @@ main.game-math .combo-pips>i[data-on],main.game-quiz .combo-pips>i[data-on],main
   .app-shell[data-chrome=game] .game-math .math-track[data-fever]{background:linear-gradient(#ff9a3c55,#ff5e3a33);border-color:#ffd23f;box-shadow:0 0 14px #ff8a3c88}
   .app-shell[data-chrome=game] .game-math .math-track>em{position:absolute;bottom:-11px;left:50%;translate:-50% 0;padding:2px 6px;border-radius:8px;background:#fff;color:#e8592c;font:900 11px/1 system-ui;font-style:normal;box-shadow:0 2px 0 #0003;white-space:nowrap}
 }
+/* design loop 257 · 258: a matched pair is a pale word ticket (its own word big, scaled to the card) with the pair's found number;
+   pale mint, not cream, so the face-down cards still pull the eye first */
+main.game-memory .memory-card{container-type:inline-size}
+body main.game-memory .memory-card[data-look=done]{background:linear-gradient(#f1fbf1,#d9f1dd);border:2px solid #ffd23fb3;box-shadow:0 3px 0 #0f5a33,inset 0 0 0 2px #ffffff80;color:#1d4a30;opacity:.94}
+body main.game-memory .mc-done>span{font:400 clamp(15px,16cqi,30px)/1.15 Jua,var(--round);color:#1d4a30;overflow-wrap:anywhere}
+body main.game-memory .mc-done>small{font:800 clamp(11px,8.5cqi,16px)/1.2 system-ui,sans-serif;color:#4f7a5c}
+body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 0 #1d8a4f}
+.mc-no{position:absolute;left:5px;top:5px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#6533d4;color:#fff;font:900 11px/20px system-ui,sans-serif;font-style:normal;box-shadow:0 2px 0 #3d1d8a}
+.memory-shelf{display:none}
+@media(min-width:1240px) and (min-height:640px){
+.app-shell[data-chrome=game] main.game-memory .memory-shelf{display:block;position:absolute;z-index:4;top:50%;left:calc((100% - 720px)/4);translate:-50% -50%;width:clamp(176px,calc((100% - 720px)/2 - 48px),210px);padding:14px 14px 10px;border-radius:18px;background:#0e4a2bd9;box-shadow:inset 0 0 0 2px #ffd23f66,0 6px 0 #0004;color:#fff}
+.memory-shelf h3{display:flex;justify-content:space-between;margin:0 0 10px;font:400 19px Jua,var(--round);color:#ffe08a}
+.memory-shelf h3 b{font-weight:400;color:#fff}
+.memory-shelf ol{margin:0;padding:0;list-style:none}
+.memory-shelf li{display:flex;align-items:center;gap:7px;height:34px;padding:0 9px;margin-bottom:6px;border-radius:10px;background:#f1fbf1;color:#1d4a30;font:400 16px Jua,var(--round);animation:shelf-in .35s ease both}
+.memory-shelf li i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:#6533d4;color:#fff;font:900 11px system-ui,sans-serif;font-style:normal}
+.memory-shelf li b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memory-shelf li em{margin-left:auto;font-style:normal;font-size:14px;color:#4f7a5c;white-space:nowrap}
+.memory-shelf li[data-empty]{background:none;border:2px dashed #ffffff40;animation:none}
+}
+@keyframes shelf-in{from{transform:translateX(-12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.memory-shelf li{animation:none}}
