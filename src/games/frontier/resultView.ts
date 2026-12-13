@@ -78,6 +78,11 @@ export type SoloChainResult={
  sub:string;
  /** Two cards that follow the stuck step, drawn with the in-battle button icons. */
  tactics:[Tactic,Tactic];
+ /**
+  * Design loop 255 · 256: the gold flag under the stuck step — this map's best solo run before this one (‘최고 4/6’,
+  * ‘최고 ◆ 2/3’, …) or ‘새 최고!’ when this run went further. Null with no earlier record, or a tie at the exit step.
+  */
+ best:{text:string;label:string;isNew:boolean}|null;
 };
 /** The HUD buttons' icon paths (frontier.tsx), shared so a tactic card looks like the button it means. */
 export const ACT_ICON_PATH={attack:'M5 19 19 5M13 5h6v6M8 13l3 3',dash:'M3 12h11M10 6l6 6-6 6M19 5v14',use:'M12 3l5 6-5 12-5-12z',gem:'M3 21h.01M7 17h.01M11 13h.01M17 3l4 4.5-4 5.5-4-5.5z',exit:'M4 12h12M12 6l6 6-6 6M20 4v16'} as const;
@@ -94,7 +99,29 @@ export const SURROUND_METRES=4;
  * The solo loss chain (design loop 151 · 152): kills, gems and the exit in the in-battle ribbon's order,
  * the first unmet one is where the run got stuck, plus the wolves round the hero when it fell. Null otherwise.
  */
-export function soloChainResult(s:Pick<Frontier,'mode'|'phase'|'kills'|'crystals'|'hero'|'enemies'|'level'|'time'>):SoloChainResult|null{
+/** Top of the solo reach scale: 6 wolves + 3 gems + reaching the exit step (9), and a win (10). */
+export const REACH_MAX=10;
+/**
+ * How far a solo run got, on one scale in the ribbon's order (design loop 255 · 256): wolves 0–6, then +gems 0–3
+ * once all wolves are down, 9 = only the exit left, 10 = won. Gems picked up before the wolves are done don't count yet —
+ * the chain doesn't either.
+ */
+export function soloReach(s:{phase:string;kills:number;crystals:readonly unknown[]}):number{
+ if(s.phase==='won')return REACH_MAX;
+ const wolves=Math.min(SOLO_EXIT.kills,Math.max(0,s.kills));
+ return wolves<SOLO_EXIT.kills?wolves:wolves+Math.min(SOLO_EXIT.crystals,s.crystals.length);
+}
+/** The flag text for a stored best reach seen from the step this run got stuck on (see SoloChainResult.best). */
+export function reachFlag(stuck:number,now:number,before:number|null):SoloChainResult['best']{
+ if(before===null)return null;
+ if(now>before)return {text:'새 최고!',label:'새 최고 기록',isNew:true};
+ const k=SOLO_EXIT.kills,g=SOLO_EXIT.crystals;
+ const text=before>=REACH_MAX?'최고 돌파!':before>=k+g?(stuck===2?null:'최고 출구까지'):before>=k?(stuck===1?`최고 ${before-k}/${g}`:`최고 ◆ ${before-k}/${g}`):`최고 ${before}/${k}`;
+ if(!text)return null;
+ return {text,label:text.replace('◆ ','수정 ').replace('!',''),isNew:false};
+}
+
+export function soloChainResult(s:Pick<Frontier,'mode'|'phase'|'kills'|'crystals'|'hero'|'enemies'|'level'|'time'>,reachBefore:number|null=null):SoloChainResult|null{
  if(s.mode!=='solo'||s.phase!=='lost')return null;
  const metres=Math.round(Math.hypot(s.hero.x-EXIT.x,s.hero.z-EXIT.z));
  const met=[s.kills>=SOLO_EXIT.kills,s.crystals.length>=SOLO_EXIT.crystals,false];
@@ -108,11 +135,11 @@ export function soloChainResult(s:Pick<Frontier,'mode'|'phase'|'kills'|'crystals
  return {steps,cause,chips:[`⭐ Lv${s.level}`,`⏱ ${clock(s.time)}`],
   near:short>=1&&short<=2?{n:short,text:`${short}${stuck===0?'마리':'개'}만 더!`}:null,
   sub:[why,`Lv${s.level}`,clock(s.time)].filter(Boolean).join(' · '),
-  tactics:soloTactics(steps[stuck].id,metres)};
+  tactics:soloTactics(steps[stuck].id,metres),best:reachFlag(stuck,soloReach(s),reachBefore)};
 }
 
 /** Everything the result overlay shows, read from the finished battle. */
-export function frontierResult(s:Frontier,next:Mode|null=null,bestBefore:number|null=null):FrontierResult{
+export function frontierResult(s:Frontier,next:Mode|null=null,bestBefore:number|null=null,reachBefore:number|null=null):FrontierResult{
  const won=s.phase==='won',cause=won?null:s.coreHp<=0?'gate':'hero';
  const stars=frontierStars(s),wave=Math.max(1,Math.min(WAVES,s.wave));
  const nodes:ResultNode[]=s.mode==='solo'?[]:Array.from({length:WAVES},(_,i)=>won?'gold':i<wave-1?'ok':i===wave-1?'x':'ahead');
@@ -145,7 +172,7 @@ export function frontierResult(s:Frontier,next:Mode|null=null,bestBefore:number|
  }
  const title=won?'임무 완료!':cause==='gate'?'성문 함락':'영웅 쓰러짐';
  const primary=won&&next&&next!==s.mode?{label:`다음: ${MODES[next].name}`,next}:{label:won?'한 번 더':'다시!',next:null};
- return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s),goals:starGoals(s),gauge:starGauge(s),best:bestStars(won,stars,bestBefore)};
+ return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s,reachBefore),goals:starGoals(s),gauge:starGauge(s),best:bestStars(won,stars,bestBefore)};
 }
 
 export type DefeatMap={pad:number|null;timeline:{t:number;label:string;bad:boolean}[];plan:string[]};

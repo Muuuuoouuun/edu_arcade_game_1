@@ -1,10 +1,11 @@
 import {SOLO_EXIT,createFrontier,type Mode} from './engine.ts';
 import type {FrontierTheme} from './themes';
-import {STAR_SHARES} from './resultView.ts';
+import {REACH_MAX,STAR_SHARES} from './resultView.ts';
 
 /** Per map × mode training record for the frontier lobby (clear stamp, NEW, which card to offer next). */
 /** `stars`: best win grade 1–3 (design loop 179 · 180); a clear stored before stars were kept reads as 1. */
-export type FrontierEntry={plays:number;clears:number;stars?:number};
+/** `reach` (design loop 255 · 256): the furthest a solo run got, as soloReach scores it (0–10); absent on old saves. */
+export type FrontierEntry={plays:number;clears:number;stars?:number;reach?:number};
 export type FrontierProgress=Partial<Record<FrontierTheme,Partial<Record<Mode,FrontierEntry>>>>;
 export const FRONTIER_PROGRESS_KEY='arcana.frontier.progress.v1';
 export const LOBBY_MODES:Mode[]=['defense','command','solo'];
@@ -19,7 +20,7 @@ export function parseProgress(raw:string|null):FrontierProgress{
  const out:FrontierProgress={};
  for(const theme of THEMES){const t=(data as Record<string,unknown>)[theme];if(!t||typeof t!=='object')continue;
   for(const mode of LOBBY_MODES){const e=(t as Record<string,unknown>)[mode] as Record<string,unknown>|undefined;if(!e||typeof e!=='object')continue;
-   const plays=count(e.plays),clears=count(e.clears),stars=Math.min(3,count(e.stars));if(plays||clears)(out[theme]??={})[mode]=clears&&stars?{plays:Math.max(plays,clears),clears,stars}:{plays:Math.max(plays,clears),clears};}}
+   const plays=count(e.plays),clears=count(e.clears),stars=Math.min(3,count(e.stars)),reach=mode==='solo'&&typeof e.reach==='number'?Math.min(REACH_MAX,count(e.reach)):null;if(plays||clears){const entry:FrontierEntry=clears&&stars?{plays:Math.max(plays,clears),clears,stars}:{plays:Math.max(plays,clears),clears};if(reach!==null)entry.reach=reach;(out[theme]??={})[mode]=entry;}}}
  return out;
 }
 
@@ -31,6 +32,17 @@ export function recordFrontier(p:FrontierProgress,theme:FrontierTheme,mode:Mode,
  const prev=p[theme]?.[mode]??{plays:0,clears:0};
  const next=event==='play'?{...prev,plays:prev.plays+1}:{plays:Math.max(prev.plays,prev.clears+1),clears:prev.clears+1,stars:Math.max(entryStars(prev),Math.max(1,Math.min(3,Math.floor(stars))))};
  return {...p,[theme]:{...p[theme],[mode]:next}};
+}
+
+/** The best solo reach kept for a map, or null when none was kept. A clear saved before reach existed counts as a win. */
+export function entryReach(e:FrontierEntry|undefined):number|null{
+ if(!e)return null;if(typeof e.reach==='number')return e.reach;return e.clears>0?REACH_MAX:null;
+}
+/** Keeps a solo run's reach when it went further than the stored best. Returns the same object when nothing changes. */
+export function recordReach(p:FrontierProgress,theme:FrontierTheme,reach:number):FrontierProgress{
+ const prev=p[theme]?.solo,r=Math.max(0,Math.min(REACH_MAX,Math.floor(reach))),best=entryReach(prev);
+ if(best!==null&&best>=r&&typeof prev?.reach==='number')return p;
+ return {...p,[theme]:{...p[theme],solo:{...(prev??{plays:0,clears:0}),reach:Math.max(r,best??0)}}};
 }
 
 export type LobbyCard={mode:Mode;cleared:boolean;isNew:boolean;next:boolean};

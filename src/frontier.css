@@ -724,3 +724,9 @@
 /* Design loop 247 · 248: bubble above the head when it would cover a pack tag — tail points down at the hero. */
 .frontier-reach-bubble{border:2px solid #f0a020}
 .frontier-reach-bubble[data-side=up]:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:6px solid transparent;border-bottom:0;border-top-color:#f0a020}
+/* design loop 255 · 256: this map's best solo run under the stuck step — the run's own stamp sits on top, the record below */
+.fr-chain-best{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:2px 7px;border-radius:8px;background:linear-gradient(#ffe08a,#f0b030);color:#4a2a00;font:900 10px/1.1 system-ui,sans-serif;font-style:normal;white-space:nowrap;box-shadow:0 2px 0 #0004}
+.fr-chain-best[data-new]{background:linear-gradient(#fff3b0,#ffc531);box-shadow:0 0 0 2px #fff6,0 2px 0 #0004;animation:fr-best-pop .5s .5s both}
+@keyframes fr-best-pop{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fr-chain-best[data-new]{animation:none}}
+.fr-chain:has(.fr-chain-best){margin-bottom:10px}

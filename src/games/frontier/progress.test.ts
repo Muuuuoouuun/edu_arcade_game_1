@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {briefingView,cardStar,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier} from './progress.ts';
+import {briefingView,cardStar,entryReach,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier,recordReach} from './progress.ts';
 
 test('parseProgress keeps valid counts and drops junk',()=>{
  assert.deepEqual(parseProgress(null),{});
@@ -120,4 +120,20 @@ test('mapTab counts the stars on that map like the header (design loop 235 · 23
  assert.equal(mapTab(p,'forest').maxStars,9);
  assert.equal(cardStar(p,'forest','defense').short,'성문 159+');
  assert.equal(cardStar(p,'forest','solo').short,null,'three stars: nothing next');
+});
+
+test('recordReach (design loop 255 · 256): keeps the furthest solo run, old saves still read',()=>{
+ let p=recordReach({},'forest',3);
+ assert.equal(entryReach(p.forest?.solo),3);
+ assert.equal(recordReach(p,'forest',2),p,'a shorter run changes nothing');
+ assert.equal(recordReach(p,'forest',3),p,'a tie changes nothing');
+ p=recordReach(p,'forest',7);
+ assert.deepEqual(p.forest?.solo,{plays:0,clears:0,reach:7});
+ assert.equal(entryReach(p.frost?.solo),null,'per map');
+ assert.equal(entryReach({plays:2,clears:1}),10,'a clear saved before reach existed counts as a win');
+ assert.equal(recordReach({forest:{solo:{plays:2,clears:1}}},'forest',4).forest?.solo?.reach,10);
+ assert.equal(entryReach({plays:3,clears:0}),null);
+ assert.deepEqual(parseProgress(JSON.stringify({forest:{solo:{plays:4,clears:0,reach:5},defense:{plays:1,clears:0,reach:5}}})),{forest:{solo:{plays:4,clears:0,reach:5},defense:{plays:1,clears:0}}});
+ assert.equal(parseProgress(JSON.stringify({forest:{solo:{plays:1,clears:0,reach:99}}})).forest?.solo?.reach,10);
+ assert.equal(parseProgress(JSON.stringify({forest:{solo:{plays:1,clears:0,reach:'x'}}})).forest?.solo?.reach,undefined);
 });
