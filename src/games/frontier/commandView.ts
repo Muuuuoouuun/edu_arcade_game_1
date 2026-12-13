@@ -1,5 +1,5 @@
-import { BEACON, CORE, PADS, PATH, distance, travel, type Frontier, type Point } from './engine.ts';
-import { padInfo, padVisible } from './gate.ts';
+import { BEACON, CORE, PADS, PATH, TOWER_COST, distance, travel, type Frontier, type Point } from './engine.ts';
+import { COMMAND_BUILD_REACH, padInfo, padVisible } from './gate.ts';
 import { WOOD_ATTACK } from './woodAttack.ts';
 import { BEACON_CAPTURE } from './beacon.ts';
 
@@ -155,14 +155,28 @@ export function opStep(chain: ChainStep[] | null): OpStep | null {
 
 /** While the 작전 is still ‘노포 짓기’ with no tower up, the buildable pad nearest the hero gets the ‘＋ 여기 짓기!’ tag (215 · 216). */
 export function firstBuildPad(s: Frontier): number | null {
-  if (s.towers.length || commandChain(s)?.[0].state !== 'now') return null;
-  let best: number | null = null, bestD = Infinity;
+  const t = buildTarget(s);
+  return t && !t.far ? t.pad : null;
+}
+
+export type BuildTarget = { pad: number; far: boolean; metres: number };
+
+/**
+ * 칩이 가리키는 곳은 언제나 지도에 하나 (design loop 267 · 268): while ① 노포 짓기 is the step and no tower
+ * stands, the empty pad nearest the squad that the gold can pay for — even when it is out of build reach.
+ * `far` then means the tag reads ‘➜ 가서 짓기 · Nm’ (a tap still sends the squad, as any far pad does) until
+ * the squad is within reach and it becomes ‘＋ 여기 짓기!’. A pad the squad is already walking to keeps the tag,
+ * so it never hops to another pad passed on the way. Null otherwise.
+ */
+export function buildTarget(s: Frontier): BuildTarget | null {
+  if (s.mode !== 'command' || s.phase !== 'playing' || s.towers.length || s.gold < TOWER_COST.build || commandChain(s)?.[0].state !== 'now') return null;
+  const aim = PADS.findIndex((p, i) => padVisible(s.mode, i) && distance(s.hero.target, p) < 1);
+  if (aim >= 0) { const d = distance(s.hero, PADS[aim]); return { pad: aim, far: d > COMMAND_BUILD_REACH, metres: Math.round(d) }; }
+  let best: BuildTarget | null = null, bestD = Infinity;
   PADS.forEach((p, i) => {
     if (!padVisible(s.mode, i)) return;
-    const info = padInfo(s, i);
-    if (info.kind !== 'build' || info.short > 0) return;
     const d = distance(s.hero, p);
-    if (d < bestD) { bestD = d; best = i; }
+    if (d < bestD) { bestD = d; best = { pad: i, far: d > COMMAND_BUILD_REACH, metres: Math.round(d) }; }
   });
   return best;
 }

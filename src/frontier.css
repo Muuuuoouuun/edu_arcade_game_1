@@ -734,3 +734,6 @@
 .frontier .frontier-pads button[data-quiet][data-ring][data-ready]:not([data-armed]){animation:none;box-shadow:0 3px 0 #6e4a12}
 .frontier-here-plus[data-up]{font-size:9px;padding-bottom:1px}
 .frontier-break em{white-space:nowrap}
+/* Design loop 267 · 268: 가서 짓기 — the nearest pad still out of reach wears the gold tag and a gold rim */
+.frontier .frontier-pads button[data-here][data-coin]:not([data-armed]){scale:1.22;box-shadow:0 0 0 3px #ffd23f,0 0 16px #ffd23fcc}
+.frontier .frontier-pads .frontier-here-tag[data-go] .frontier-here-plus{font-size:10px}

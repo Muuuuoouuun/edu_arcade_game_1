@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actFrontier, BEACON, createFrontier, CORE, distance, PATH, stepFrontier } from './engine.ts';
-import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain, opStep, firstBuildPad } from './commandView.ts';
+import { actFrontier, BEACON, createFrontier, CORE, distance, PADS, PATH, stepFrontier } from './engine.ts';
+import { COMMAND_BUILD_REACH } from './gate.ts';
+import { readFileSync } from 'node:fs';
+import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain, opStep, buildTarget, firstBuildPad } from './commandView.ts';
 
 const playing = () => actFrontier(createFrontier('command'), { type: 'start' });
 
@@ -147,4 +149,34 @@ test('작전 칩: one big live step, the rest as numbered dots; first-build tag 
   const done = opStep([{ id: 'build', state: 'done', text: '노포 2/2' }, { id: 'beacon', state: 'done', text: '봉화 ✓' }, { id: 'gate', state: 'done', text: '성문' }])!;
   assert.equal(done.n, 3);
   assert.equal(opStep(null), null);
+});
+
+test('가서 짓기 (design loop 267 · 268): the chip build step always has one pad on the map', () => {
+  const s = playing();
+  const near = buildTarget(s)!;
+  assert.equal(near.far, false, 'at the start a pad is in reach');
+  assert.equal(firstBuildPad(s), near.pad, 'the 216 tag is unchanged');
+  const home = { ...s, hero: { ...s.hero, x: CORE.x, z: CORE.z } };
+  assert.equal(commandChain(home)![0].state, 'now', 'back at the gate the step is still ① 노포 짓기');
+  assert.equal(firstBuildPad(home), null, 'nothing in build reach from the gate');
+  const far = buildTarget(home)!;
+  assert.equal(far.far, true);
+  const nearest = PADS.map((p, i) => ({ i, d: distance(CORE, p) })).sort((a, b) => a.d - b.d)[0];
+  assert.equal(far.pad, nearest.i, 'the pad nearest the squad');
+  assert.equal(far.metres, Math.round(nearest.d));
+  assert.ok(far.metres > COMMAND_BUILD_REACH);
+  const close = { ...home, hero: { ...home.hero, x: PADS[far.pad].x + 3, z: PADS[far.pad].z } };
+  assert.deepEqual(buildTarget(close), { pad: far.pad, far: false, metres: 3 }, 'within reach it turns into 여기 짓기');
+  const other = PADS.findIndex((_, i) => i !== far.pad);
+  const walking = actFrontier(home, { type: 'move', point: PADS[other] });
+  assert.equal(buildTarget(walking)!.pad, other, 'the pad the squad walks to keeps the tag');
+  assert.ok(distance(walking.hero, PADS[far.pad]) < distance(walking.hero, PADS[other]), '…even while another pad is nearer');
+  assert.equal(buildTarget({ ...home, gold: 59 }), null, 'no gold, no tag');
+  assert.equal(buildTarget({ ...home, towers: [{ pad: far.pad, level: 1 }] as typeof home.towers }), null, 'after the first tower');
+  assert.equal(buildTarget(actFrontier(s, { type: 'move', point: RALLY })), null, 'not while the squad heads for the beacon');
+  assert.equal(buildTarget(createFrontier('command')), null, 'not before the start');
+  const tsx = readFileSync(new URL('../../frontier.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /go=mode==='command'\?buildTarget\(state\):null/);
+  assert.match(tsx, /가서 짓기 · \{go\.metres\}m/);
+  assert.match(tsx, /\(추천, 가서 짓기 \$\{go\.metres\}m\)/);
 });
