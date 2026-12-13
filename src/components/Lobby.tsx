@@ -2,7 +2,7 @@ import type React from 'react';
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { dailyChallenge, dailyLadder, dailyRotation, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
+import { dailyChallenge, dailyLadder, dailyReach, dailyRotation, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
 import { MEDAL_LABEL, type Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { Icon } from './Icon';
@@ -22,7 +22,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
 }) {
   const daily = dailyChallenge(now, stats, rounds);
   const rotation = dailyRotation(now, daily.game);
-  const ladder = dailyLadder(daily, stats[daily.game]?.best ?? 0);
+  const ladder = dailyLadder(daily, stats[daily.game]?.best ?? 0), reach = ladder ? null : dailyReach(daily, stats[daily.game]?.best ?? 0);
   const stars = starTotal(rounds);
   const info = GAME_INFO[daily.game];
   const cards = hubCards(stats, CARDS), shelf = medalShelf(cards);
@@ -37,13 +37,14 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
       <div className="hub-daily-copy">
         <h2 id="hub-daily-title">{info.title}</h2>
         {goalText ? <p className="hub-goal-text">{goalText}</p> : <p className="hub-goal-text">오늘 <b>{daily.goal.toLocaleString('ko-KR')}점</b> 넘기면 ★ 1개</p>}
-        {daily.first ? null : <div className={`hub-goal${ladder ? ' is-ladder' : ''}`} role="img" aria-label={`오늘 최고 ${n(daily.today)}점, 목표 ${n(daily.goal)}점${ladder ? `, 더 가면 ${MEDAL_LABEL[ladder.medal]} 메달 ${n(ladder.at)}점` : ''}`}>
+        {daily.first ? null : <div className={`hub-goal${ladder ? ' is-ladder' : reach ? ' is-reach' : ''}`} role="img" aria-label={`오늘 최고 ${n(daily.today)}점, 목표 ${n(daily.goal)}점${ladder ? `, 더 가면 ${MEDAL_LABEL[ladder.medal]} 메달 ${n(ladder.at)}점` : reach ? `, 내 최고 ${n(reach.best)}점이면 넘어요` : ''}`}>
           {ladder ? <><i style={{ width: `${ladder.fill * 100}%` }}/><span className={`hub-goal-star${daily.done ? ' is-on' : ''}`} style={{ left: `${ladder.star * 100}%` }} aria-hidden="true">★</span><em className={`hub-goal-medal tr-${ladder.medal}`} aria-hidden="true">{MARK[ladder.medal]}</em></>
+            : reach ? <><i style={{ width: `${reach.fill * 100}%` }}/><span className={`hub-goal-star${daily.done ? ' is-on' : ''}`} style={{ left: `${reach.star * 100}%` }} aria-hidden="true">★</span><em className="hub-goal-best" aria-hidden="true">🏆</em></>
             : <><i style={{ width: `${daily.fill * 100}%` }}/><em aria-hidden="true">★</em></>}
         </div>}
-        {daily.first ? null : <p className="hub-goal-nums" aria-hidden="true">오늘 <b>{n(daily.today)}</b>점{ladder ? <s> · <u>{MEDAL_LABEL[ladder.medal]} 메달 {n(ladder.at)}</u></s> : <s> · 내 최고 {n(stats[daily.game]?.best ?? 0)}점</s>}</p>}
+        {daily.first ? null : <p className="hub-goal-nums" aria-hidden="true">오늘 <b>{n(daily.today)}</b>점{ladder ? <s> · <u>{MEDAL_LABEL[ladder.medal]} 메달 {n(ladder.at)}</u></s> : reach && !daily.done ? <s> · <u>최고 {n(reach.best)}이면 ★!</u></s> : <s> · 내 최고 {n(stats[daily.game]?.best ?? 0)}점</s>}</p>}
         <div className="hub-days" aria-label={`도전 순서 ${rotation.order.map(g => GAME_INFO[g].title).join(', ')}. 내일은 ${GAME_INFO[rotation.tomorrow].title}`}>
-          {rotation.order.map(g => <span key={g} className={g === rotation.today ? 'is-today' : g === rotation.tomorrow ? 'is-next' : undefined} aria-hidden="true">{SHORT[g]}</span>)}
+          {rotation.order.map(g => <span key={g} className={g === rotation.today ? 'is-today' : g === rotation.tomorrow ? 'is-next' : undefined} data-tag={g === rotation.tomorrow && g !== rotation.today ? '내일' : undefined} aria-hidden="true">{SHORT[g]}</span>)}
           <em aria-hidden="true">내일은 {GAME_INFO[rotation.tomorrow].title} ▸</em>
         </div>
       </div>

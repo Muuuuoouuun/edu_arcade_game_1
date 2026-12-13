@@ -112,6 +112,19 @@ export function dailyRotation(now: number, today: GameId): DailyRotation {
   return { order: DAILY_GAMES, today, tomorrow: DAILY_GAMES[((day % n) + n) % n] };
 }
 
+export type DailyReach = { star: number; fill: number; best: number };
+/**
+ * The bar up to the player's own best (design loop 245 · 246): with no medal ladder (사이언스 카트, or the next medal no
+ * higher than the goal) and a best already past today's goal, the bar ends at the best — 🏆 at the end, ★ at goal/best —
+ * and the numbers say the best is enough. Null for a first round or a best not past the goal.
+ */
+export const REACH_STAR_MAX = 0.8;
+export function dailyReach(daily: DailyChallenge, best: number): DailyReach | null {
+  if (daily.first || daily.goal <= 0 || best <= daily.goal) return null;
+  // ★ stays clear of the 🏆 coin at the end: a goal close to the best still reads as ‘just before it’ (246).
+  return { star: Math.min(REACH_STAR_MAX, daily.goal / best), fill: Math.min(1, daily.today / best), best };
+}
+
 export type DailyLadder = { medal: Medal; at: number; star: number; fill: number };
 /**
  * The daily bar as a ladder (design loop 177 · 178): when the game's next medal sits above today's star goal, the bar

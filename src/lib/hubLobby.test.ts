@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyLadder, dailyRotation, hubCards, medalShelf, starTotal } from './hubLobby.ts';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyLadder, dailyReach, dailyRotation, hubCards, medalShelf, starTotal } from './hubLobby.ts';
 import type { GameStats, RoundRecord } from './storage.ts';
 
 const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
@@ -123,4 +123,19 @@ test('daily ladder: the bar runs on to the next medal above the star goal (desig
   assert.equal(dailyLadder({ ...day, game: 'math', goal: 4700 }, 5200), null, 'every medal won: the bar ends at the ★');
   assert.equal(dailyLadder({ ...day, game: 'race', goal: 2000 }, 2210), null, 'science kart has no medals');
   assert.equal(dailyLadder({ ...day, goal: 0, first: true }, 0), null, 'first round: no bar at all');
+});
+
+test('daily reach (design loop 246): with no ladder and a best past the goal, the bar ends at the best', () => {
+  const kart = { game: 'race' as const, goal: 2000, today: 0, fill: 0, done: false, first: false, newPlayer: false };
+  assert.equal(dailyLadder(kart, 2210), null, 'kart: no medal ladder');
+  const r = dailyReach(kart, 2210)!;
+  assert.equal(r.best, 2210);
+  assert.equal(r.star, 0.8, '★ at goal/best (0.905), kept clear of the 🏆 coin');
+  assert.ok(Math.abs(dailyReach({ ...kart, goal: 1000 }, 2210)!.star - 1000 / 2210) < 1e-9, 'far below the best: at goal/best');
+  assert.equal(r.fill, 0);
+  assert.ok(Math.abs(dailyReach({ ...kart, today: 1105 }, 2210)!.fill - 0.5) < 1e-9, "today's best fills toward the best");
+  assert.equal(dailyReach({ ...kart, today: 2300, done: true }, 2300)!.fill, 1);
+  assert.equal(dailyReach(kart, 2000), null, 'a best only at the goal: the bar ends at the ★ as before');
+  assert.equal(dailyReach(kart, 1500), null);
+  assert.equal(dailyReach({ ...kart, goal: 0, first: true }, 2210), null, 'first round');
 });

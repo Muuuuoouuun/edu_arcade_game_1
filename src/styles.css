@@ -1499,3 +1499,8 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .qs-bubble-pick:active{transform:translateY(2px)}
 .qs-bubble-pick:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 @media (min-width:1000px) and (min-height:620px){.qs .qs-topics{max-height:480px;align-self:center}}
+/* Design loop 245 · 246: the daily bar up to the player's own best (🏆) · '내일' tag on the day chips, said once */
+.hub-goal em.hub-goal-best{background:radial-gradient(#ffe7a0,#f3b53a);box-shadow:0 3px 0 #9a6410;font-size:14px}
+.hub-days span[data-tag]{position:relative}
+.hub-days span[data-tag]::after{content:attr(data-tag);position:absolute;left:50%;top:-11px;transform:translateX(-50%);padding:1px 5px;border-radius:7px;background:#fff;color:#6a3fd6;font:900 9px/1.2 Pretendard,system-ui,sans-serif;white-space:nowrap}
+@media not ((orientation:landscape) and (max-height:600px)){.hub-days{margin-top:14px}.hub-days em{display:none}}
