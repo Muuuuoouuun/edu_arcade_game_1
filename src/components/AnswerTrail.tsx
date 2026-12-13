@@ -3,6 +3,7 @@ import { REVIEW_COMBO, catchBar, missedWords, reviewPick, trailView } from '../g
 import type { TrailItem } from '../games/answerTrail';
 import { quizDrill, weakOp, weakPill, type QuizTopicScore } from '../games/playHud';
 import { QUIZ_TOPICS, type QuizTopic } from '../games/quizData';
+import { nextStar } from '../lib/resultBadge';
 
 /**
  * Result trail for 숫자 · 워드 · 상식 (design loop 101 · 102): every answer in order, misses are buttons
@@ -22,16 +23,16 @@ export function AnswerTrail({ trail, math, combo, topics, words, onReview, onDri
   const solved = (t: TrailItem) => math ? `${t.prompt} = ${t.answer}` : t.prompt;
   const answer = (choice: string) => { if (!item) return; const ok = choice === item.answer; setTried({ ok, choice }); onReview(ok); };
   return <div className="at">
-    {(words || math) && onSheet ? (() => { const bar = catchBar(trail), verb = math ? '맞힘' : '잡음', pill = math && weak ? weakPill(weak) : null; return <div className="at-row at-catch" role="img" aria-label={`${bar.total}문제 중 ${bar.right}개 ${verb}, 최고 콤보 ${combo}${pill ? `, ${pill.aria}` : ''}`}>
-      <span className="at-n" aria-hidden="true">{bar.right}<small>/{bar.total} {verb}</small></span><span className="at-bar" aria-hidden="true"><i style={{ width: `${Math.round(bar.fill * 100)}%` }}/></span><span className="at-combo" aria-hidden="true">✦{combo}</span>
+    {(words || math) && onSheet ? (() => { const bar = catchBar(trail), verb = math ? '맞힘' : '잡음', pill = math && weak ? weakPill(weak) : null, star = nextStar(bar.right, bar.total); return <div className="at-row at-catch" role="img" aria-label={`${bar.total}문제 중 ${bar.right}개 ${verb}${star ? `, ${star.aria}` : ''}, 최고 콤보 ${combo}${pill ? `, ${pill.aria}` : ''}`}>
+      <span className="at-n" aria-hidden="true">{bar.right}<small>/{bar.total} {verb}</small>{star ? <em className="at-star" data-all={star.next === null || undefined}>{star.label}</em> : null}</span><span className="at-bar" aria-hidden="true"><i style={{ width: `${Math.round(bar.fill * 100)}%` }}/></span><span className="at-combo" aria-hidden="true">✦{combo}</span>
       {pill && weak ? <span className="at-weakp" data-op={weak.sign} aria-hidden="true"><b>{weak.sign}</b>{pill.label}<small>{pill.score}</small></span> : null}
-    </div>; })() : <div className="at-row" role="group" aria-label={`푼 순서, ${view.total}문제 중 ${view.right}개 맞힘, 최고 콤보 ${combo}`}>
-      <span className="at-n" aria-hidden="true">{view.right}<small>/{view.total} 맞힘</small><span className="at-combo">✦{combo}</span></span>
+    </div>; })() : (() => { const star = nextStar(view.right, view.total); return <div className="at-row" role="group" aria-label={`푼 순서, ${view.total}문제 중 ${view.right}개 맞힘${star ? `, ${star.aria}` : ''}, 최고 콤보 ${combo}`}>
+      <span className="at-n" aria-hidden="true">{view.right}<small>/{view.total} 맞힘</small>{star ? <em className="at-star" data-all={star.next === null || undefined}>{star.label}</em> : null}<span className="at-combo">✦{combo}</span></span>
       {view.hidden ? <span className="at-more" aria-hidden="true">앞 {view.hidden}개</span> : null}
       {view.cells.map(c => c.ok
         ? <i key={c.n} className={`at-c ok${c.gap ? ' gap' : ''}`} aria-hidden="true">✓</i>
         : <button key={c.n} className={`at-c x${c.gap ? ' gap' : ''}${open === c.n - 1 ? ' on' : ''}`} aria-expanded={open === c.n - 1} aria-label={`${c.n}번째 문제, 틀림, ${c.n - 1 === pick && !tried ? '다시 풀기' : '정답 보기'}`} onClick={() => setOpen(open === c.n - 1 ? null : c.n - 1)}>✕</button>)}
-    </div>}
+    </div>; })()}
     {topics ? <div className="at-topics" role="list" aria-label="주제별 성적" data-drill={drill ? true : undefined}>{(drill ? pills.rows : topics).map(t => t === drill
       // design loop 193 · 194: the weak pill starts a round of that topic only
       ? <span key={t.topic} role="listitem"><button className="at-topic at-drill" data-topic={t.topic} data-weak onClick={() => onDrill!(t.topic as QuizTopic)} aria-label={`약점 ${topicName(t)}, ${t.total}문제 중 ${t.right}개. ${topicName(t)}만 다시 풀기`}><b aria-hidden="true">{t.glyph}</b><span aria-hidden="true">{t.right}/{t.total}</span><em aria-hidden="true"><span className="at-drill-long">{topicName(t)}만</span><span className="at-drill-short">연습</span> ▶</em></button></span>

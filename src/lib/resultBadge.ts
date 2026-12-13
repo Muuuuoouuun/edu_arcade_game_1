@@ -11,6 +11,21 @@ export function resultStars(correct: number, total: number): 0 | 1 | 2 | 3 {
   return 0;
 }
 
+export type NextStar = { stars: number; next: number | null; need: number; label: string; aria: string };
+/**
+ * Design loop 261 · 262: the star rule made visible next to the answer count — how many more right answers the next
+ * star needs, on resultStars' own ⅓ · ⅔ · all scale (found by stepping, so it always agrees with resultStars). Null with no questions.
+ */
+export function nextStar(correct: number, total: number): NextStar | null {
+  if (!(total > 0)) return null;
+  const right = Math.max(0, Math.min(total, Math.floor(correct))), stars = resultStars(right, total);
+  if (stars >= 3) return { stars, next: null, need: 0, label: '★ 모두 정답!', aria: '별 3개 모두' };
+  let c = right + 1;
+  while (c < total && resultStars(c, total) <= stars) c++;
+  const next = stars + 1, need = c - right;
+  return { stars, next, need, label: `★${next}까지 ${need}개`, aria: `별 ${next}개까지 ${need}문제 더` };
+}
+
 /** Ribbon text and tone. A first or new record wins over stars; a round with no answers gets an encouraging line. */
 export function resultBanner(score: number, bestBefore: number, stars: number, total: number): { text: string; tone: ResultTone } {
   if (score > 0 && bestBefore <= 0) return { text: '첫 기록!', tone: 'record' };

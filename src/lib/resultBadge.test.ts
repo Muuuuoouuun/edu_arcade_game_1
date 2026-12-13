@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isEmptyRound, medalTier, medalTrack, pauseMedal, pairStars, recordGauge, resultBanner, resultPlan, resultStars } from './resultBadge.ts';
+import { isEmptyRound, medalTier, medalTrack, pauseMedal, pairStars, recordGauge, resultBanner, resultPlan, resultStars, nextStar } from './resultBadge.ts';
 
 test('stars follow accuracy thirds', () => {
   assert.equal(resultStars(0, 0), 0);
@@ -98,4 +98,19 @@ test('메달 길 on the pause sheet: evenly spaced medals, the best as a post, o
   assert.ok(top.nodes.every(x => x.on && !x.next));
   assert.equal(pauseMedal('race', 100, 0), null, 'race has its own pit stop');
   assert.equal(pauseMedal('quiz', 400, 0)!.tier, 0, 'reaching a step counts');
+});
+
+test('nextStar (design loop 261 · 262): agrees with resultStars, counts the answers to the next star', () => {
+  assert.equal(nextStar(0, 0), null);
+  assert.deepEqual(nextStar(10, 45), { stars: 0, next: 1, need: 5, label: '★1까지 5개', aria: '별 1개까지 5문제 더' });
+  assert.equal(nextStar(16, 45)!.label, '★2까지 14개');
+  assert.equal(nextStar(30, 45)!.label, '★3까지 15개');
+  assert.deepEqual(nextStar(45, 45), { stars: 3, next: null, need: 0, label: '★ 모두 정답!', aria: '별 3개 모두' });
+  assert.equal(nextStar(0, 1)!.label, '★1까지 1개', 'one question: the only right answer gives every star');
+  for (let total = 1; total <= 50; total++) for (let c = 0; c < total; c++) {
+    const n = nextStar(c, total)!;
+    assert.equal(n.stars, resultStars(c, total));
+    assert.ok(resultStars(c + n.need, total) > n.stars, `${c}/${total} reaches the next star`);
+    assert.equal(resultStars(c + n.need - 1, total), n.stars, `${c}/${total} needs exactly ${n.need}`);
+  }
 });
