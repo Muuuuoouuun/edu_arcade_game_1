@@ -127,3 +127,34 @@ export function compassStep(deg: number): { word: string; glyph: string } {
   const [word, glyph] = COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
   return { word, glyph };
 }
+
+/* Design loop 247 · 248: the miss / reach bubble sat under the hammer ring and covered the wolf-pack
+   tag beside the hero on short landscape screens (‘27m m’). It now hops above the hero's head when it
+   would overlap a pack tag, and stays below otherwise. */
+
+/** Bubble height on screen (px): 14px text + padding, as frontier.css draws it. */
+export const BUBBLE_H = 24;
+/** Pack tag height on screen (px), as .frontier-pack draws it. */
+export const PACK_H = 30;
+
+/** Rough on-screen width of the bubble text (px): Hangul ~14px, digits / Latin ~8px, plus padding and the arrow chip. */
+export function bubbleWidth(text: string, glyph = false): number {
+  let w = 26 + (glyph ? 26 : 0);
+  for (const ch of text) w += /[ㄱ-힝]/.test(ch) ? 14 : ch === ' ' ? 4 : 8.5;
+  return Math.round(w);
+}
+
+type Box = { x: number; y: number; w: number; h: number };
+const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * Which side of the hero the bubble goes: 'down' (under the ring, the old place) unless that box
+ * overlaps a pack tag and the box above the head does not. cx is the bubble centre, downTop / upTop
+ * the two candidate tops; packs are tag centres with their widths.
+ */
+export function bubbleSide(cx: number, width: number, downTop: number, upTop: number, packs: { x: number; y: number; width: number }[]): 'up' | 'down' {
+  const box = (top: number): Box => ({ x: cx - width / 2, y: top, w: width, h: BUBBLE_H });
+  const tags = packs.map(p => ({ x: p.x - p.width / 2, y: p.y - PACK_H / 2, w: p.width, h: PACK_H }));
+  const down = box(downTop), up = box(upTop);
+  return tags.some(t => hits(down, t)) && !tags.some(t => hits(up, t)) ? 'up' : 'down';
+}

@@ -721,3 +721,6 @@
 .fl .fl-star[data-earned] .fl-next{position:static;height:auto;padding:0 0 0 8px;margin-left:2px;border:0;border-left:1.5px solid #8a5a1066;border-radius:0;background:none;box-shadow:none;color:#5a3a00;font-size:11px}
 .fl .fl-star[data-earned] .fl-next b{color:#3a2000}
 @media (min-width:900px) and (min-height:620px){.fl .fl-map .fl-mstar{font-size:14px}.fl-mstar i{font-size:11px}}
+/* Design loop 247 · 248: bubble above the head when it would cover a pack tag — tail points down at the hero. */
+.frontier-reach-bubble{border:2px solid #f0a020}
+.frontier-reach-bubble[data-side=up]:after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:6px solid transparent;border-bottom:0;border-top-color:#f0a020}

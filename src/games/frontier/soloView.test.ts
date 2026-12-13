@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, type Frontier } from './engine.ts';
 import { frontierObjectives } from './marker.ts';
-import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, strikeReach, compassStep, trailPoints, wolfPacks, MISS_BUBBLE } from './soloView.ts';
+import { crystalPop, exitBanner, markerText, pinWidth, soloChain, soloRibbon, soloTarget, strikeReach, compassStep, trailPoints, wolfPacks, MISS_BUBBLE, bubbleSide, bubbleWidth, BUBBLE_H } from './soloView.ts';
 import { HERO_ATTACK } from './heroAttack.ts';
 
 const solo = (patch: Partial<Frontier> = {}): Frontier => ({ ...actFrontier(createFrontier('solo'), { type: 'start' }), ...patch });
@@ -105,4 +105,18 @@ test('늑대 쪽: a screen angle becomes one of eight words and arrows', () => {
   assert.equal(at(-23), '↗오른쪽 위');
   assert.equal(at(359), '→오른쪽');
   assert.equal(at(720 + 90), '↓아래');
+});
+
+test('bubble side: hops above the head only when it would cover a pack tag (design loop 247 · 248)', () => {
+  // 844×390 capture: bubble under the ring at y≈222, pack tag ×2 32m centred just under it.
+  const w = bubbleWidth('오른쪽 늑대 27m', true);
+  assert.ok(w > 120 && w < 200, `width ${w}`);
+  assert.equal(bubbleSide(420, w, 222, 140, [{ x: 456, y: 232, width: 88 }]), 'up');
+  // Tag far away (desktop): stay under the ring.
+  assert.equal(bubbleSide(600, w, 520, 430, [{ x: 1100, y: 240, width: 88 }]), 'down');
+  assert.equal(bubbleSide(600, w, 520, 430, []), 'down');
+  // Tags both above and below: keep the old place rather than jump onto another tag.
+  assert.equal(bubbleSide(420, w, 222, 140, [{ x: 456, y: 232, width: 88 }, { x: 430, y: 150, width: 88 }]), 'down');
+  // Edges just touching do not count.
+  assert.equal(bubbleSide(420, 100, 222, 140, [{ x: 420, y: 222 + BUBBLE_H + 15, width: 88 }]), 'down');
 });
