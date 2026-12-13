@@ -20,6 +20,17 @@
 .arcana-title-content:has(.arcana-mode-picker){min-height:100svh;display:grid;grid-template-columns:1fr minmax(380px,540px);grid-template-rows:auto 1fr;column-gap:50px;row-gap:26px;padding-block:24px 34px}
 .arcana-title-content:has(.arcana-mode-picker) .arcana-title-top{grid-column:1/-1}
 .arcana-title-content:has(.arcana-mode-picker) .arcana-title-brand{align-self:center;margin:0;width:auto}
+/* design loop 259 · 260: on big screens the mode cards grow in steps (zoom keeps bubble, 출격! and bars in proportion) instead of
+   staying 540×340 up to 1920, and the wordmark gets a soft dark backdrop so its subtitle doesn't sink into the art. Phones keep --z 1. */
+.arcana-title-content:has(.arcana-mode-picker){--z:1}
+@media(min-width:1000px) and (min-height:600px){
+.arcana-title-content:has(.arcana-mode-picker){grid-template-columns:1fr minmax(380px,calc(540px * var(--z)));max-width:calc(1340px + 440px * (var(--z) - 1))}
+.arcana-title-content:has(.arcana-mode-picker) .arcana-mode-picker{zoom:var(--z)}
+.arcana-title-content:has(.arcana-mode-picker) .arcana-title-brand{position:relative;isolation:isolate}
+.arcana-title-content:has(.arcana-mode-picker) .arcana-title-brand::before{content:'';position:absolute;z-index:-1;inset:-60px -40px;background:radial-gradient(closest-side,#061412d9 35%,#06141280 70%,#0610 100%);pointer-events:none}
+}
+@media(min-width:1400px) and (min-height:860px){.arcana-title-content:has(.arcana-mode-picker){--z:1.2}}
+@media(min-width:1800px) and (min-height:1000px){.arcana-title-content:has(.arcana-mode-picker){--z:1.4}}
 .arcana-mode-picker{align-self:center;width:100%;margin:0;padding:0;text-align:left}
 @media(max-width:700px) and (orientation:portrait){.arcana-title-content:has(.arcana-mode-picker){display:flex;gap:22px;padding:18px 18px 26px}.arcana-title-content:has(.arcana-mode-picker) .arcana-title-top{align-self:stretch}.arcana-title-content:has(.arcana-mode-picker) .arcana-title-brand{margin:6px auto 0}.arcana-mode-picker{max-width:460px;margin:auto auto 0;flex-shrink:0}}
 @media(max-height:540px) and (orientation:landscape){.arcana-title-content:has(.arcana-mode-picker){grid-template-columns:minmax(220px,1fr) minmax(360px,1.4fr);grid-template-rows:36px 1fr;column-gap:24px;row-gap:4px;padding:10px 24px 16px}.arcana-title-content:has(.arcana-mode-picker) .arcana-title-top{position:static;min-height:36px}.arcana-title-content:has(.arcana-mode-picker) .arcana-title-brand{align-self:center;margin:0;width:100%}.arcana-title-content:has(.arcana-mode-picker) .arcana-wordmark{font-size:clamp(44px,7.6vw,64px)}}

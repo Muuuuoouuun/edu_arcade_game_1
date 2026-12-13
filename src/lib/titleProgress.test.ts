@@ -104,3 +104,19 @@ test('title cards v5 (design loop 196): in portrait 출격! sits at the nameplat
   assert.match(block, /\.is-sortie \.ah-plate\{justify-content:flex-start;height:46px;padding:0 124px 0 16px\}/, 'the plate leaves room for it');
   assert.doesNotMatch(block, /ah-card-frontier\.is-sortie \.ah-start/, 'no per-card exception');
 });
+
+test('title cards v6 (design loop 260): big screens scale the picker in steps, phones stay at 1, the wordmark gets a backdrop', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../arcana-shell.css', import.meta.url), 'utf8');
+  const block = (q: string) => { const i = css.indexOf(q); assert.ok(i >= 0, q); return css.slice(i, css.indexOf('}', css.indexOf('{', i + q.length) + 1) + 1); };
+  assert.match(block('@media(min-width:1400px) and (min-height:860px)'), /--z:1\.2/);
+  assert.match(block('@media(min-width:1800px) and (min-height:1000px)'), /--z:1\.4/);
+  const desk = css.slice(css.indexOf('@media(min-width:1000px) and (min-height:600px){'), css.indexOf('@media(min-width:1400px) and (min-height:860px)'));
+  assert.match(desk, /\.arcana-mode-picker\{zoom:var\(--z\)\}/);
+  assert.match(desk, /minmax\(380px,calc\(540px \* var\(--z\)\)\)/, 'the column grows with the cards');
+  assert.match(desk, /grid-template-columns:1fr minmax/, 'plain 1fr keeps the brand column at least as wide as the ARCANA wordmark (minmax(0,1fr) let it run into the cards at 1024)');
+  assert.match(desk, /\.arcana-title-brand::before\{[^}]*radial-gradient/);
+  // phone blocks never set --z, so landscape / portrait phones keep 1
+  for (const q of ['@media(max-width:700px) and (orientation:portrait)', '@media(max-height:540px) and (orientation:landscape)'])
+    for (let i = css.indexOf(q); i >= 0; i = css.indexOf(q, i + 1)) { const end = css.indexOf('\n@media', i + 1); assert.doesNotMatch(css.slice(i, end < 0 ? undefined : end), /--z:/, q); }
+});
