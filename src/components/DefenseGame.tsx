@@ -1,5 +1,5 @@
 import {LandscapeGate,usePortrait} from './LandscapeGate';
-import type {GateInfo} from './gateView';
+import {loadingGate,type GateInfo} from './gateView';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { NATIVE_BACKGROUND } from '../lib/nativeEvents';
 import { DefenseSprite } from './DefenseBoard';
@@ -55,7 +55,7 @@ export default function DefenseGame({ blocked: externalBlocked, onExit, onFinish
   const [legionOpen, setLegionOpen] = useState(startInLegion);
   const modeRef = useRef<'camp' | 'battle'>('camp');
   const portrait=usePortrait(),rotate=(mode==='battle'||legionOpen)&&portrait,blocked=externalBlocked||rotate;
-  const [legionGate,setLegionGate]=useState<GateInfo|null>(null);
+  const [legionGate,setLegionGate]=useState<GateInfo|null>(()=>loadingGate('군단 방어','shield'));// design loop 251 · 252: named at once, chips when LegionGame reports
   const hapticsRef = useRef(sound);
   hapticsRef.current = sound;
   const [campaign, setCampaign] = useState(readCampaign);
@@ -301,7 +301,7 @@ export default function DefenseGame({ blocked: externalBlocked, onExit, onFinish
     : state.hero === 'tao'
       ? '영웅 기본 공격 사거리 +65 · 필살기 둔화 4초 → 6초'
       : '영웅 기본 공격 사거리 +65 · 필살기에 4초 둔화 추가';
-  const exitLegion = () => startInLegion ? onExit() : setLegionOpen(false);
+  const exitLegion = () => { if (startInLegion) { onExit(); return; } setLegionOpen(false); setLegionGate(loadingGate('군단 방어', 'shield')); };
 if (legionOpen) return <div className="defense-root"><div className="landscape-content" inert={rotate||undefined}><Suspense fallback={<main id="main" className="arcana-loading">군단을 모으는 중…</main>}><LegionGame blocked={blocked} sound={sound} onExit={exitLegion} exitLabel={startInLegion ? '타이틀로 돌아가기' : undefined} onGate={setLegionGate}/></Suspense></div><LandscapeGate active={rotate} info={legionGate} onExit={exitLegion} exitLabel={startInLegion ? '타이틀로 돌아가기' : '마을로 돌아가기'}/></div>;
   return <div className="defense-root" data-theme={themeId}><div className="landscape-content" inert={rotate||undefined}>{mode === 'camp' ? <DefenseCamp onLegion={() => { if (!blockedRef.current) setLegionOpen(true); }} themeId={themeId} onSelectTheme={chooseTheme} themeStorageFailed={themeStorageFailed} campaign={campaign} onDepart={begin} onChooseHero={chooseHero} onSelectDifficulty={difficulty => { if (!blockedRef.current) persist(selectDifficulty(campaignRef.current, difficulty)); }} onTrain={train} onExit={() => { if (!blockedRef.current) onExit(); }} storageFailed={storageFailed}/> : <>
     <div inert={state.paused || blocked || !!arriving || terminal || state.phase === 'promotion' || undefined}>

@@ -48,3 +48,12 @@
 .lg-help kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;margin:0 1px;border-radius:6px;background:#f4ead2;color:#16292f;font:900 12px system-ui;vertical-align:1px}
 @media(max-height:640px){.landscape-gate{gap:8px;padding-top:70px}.landscape-gate h2{font-size:28px}.lg-phone{width:100px;height:100px}.lg-emblem{width:56px;height:56px}.landscape-gate[data-help]{padding-bottom:112px}.landscape-gate .lg-help{padding:9px 12px}.lg-lock{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.landscape-gate .lg-help{animation:none}}
+/* Design loop 251 · 252: one font for the gate on every page (frontier.html never loaded Pretendard, so it fell back to a thin Noto Sans KR) and empty chip places while a lazy game loads. */
+@font-face{font-family:GatePretendard;src:url('/fonts/Pretendard-Regular.woff2') format('woff2');font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:GatePretendard;src:url('/fonts/Pretendard-Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+.landscape-gate,.landscape-gate *{font-family:GatePretendard,Pretendard,'Noto Sans KR',system-ui,sans-serif}
+.lg-chips-loading>.lg-chip-skel{width:84px;padding:0;border-color:#d6a54855;background:linear-gradient(90deg,#24302f 0%,#3a4a48 50%,#24302f 100%) 0 0/200% 100%;animation:lg-skel 1.2s linear infinite}
+.lg-chips-loading>.lg-chip-skel:first-child{width:118px}
+@keyframes lg-skel{from{background-position:200% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.lg-chips-loading>.lg-chip-skel{animation:none}}
+@media (max-width:440px){.lg-chips-loading>.lg-chip-skel{width:68px}.lg-chips-loading>.lg-chip-skel:first-child{width:100px}}

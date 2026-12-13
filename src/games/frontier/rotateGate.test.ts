@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createFrontier } from './engine.ts';
 import { frontierGate } from './rotateGate.ts';
 import { readFileSync } from 'node:fs';
-import { gateHint, gateLine, share, GATE_HELP_AFTER } from '../../components/gateView.ts';
+import { gateHint, gateLine, share, GATE_HELP_AFTER, loadingGate, LOADING_CHIPS } from '../../components/gateView.ts';
 
 test('frontier gate: goals before the battle, live progress once it runs', () => {
   const ready = frontierGate(createFrontier('solo'));
@@ -36,4 +36,20 @@ test('gate hint (design loop 204): before the battle it promises the briefing, a
   // (mobile browsers zoom out to fit, shrinking the gate and pushing its bottom off-screen).
   const css = readFileSync(new URL('../../defense.css', import.meta.url), 'utf8');
   assert.match(css, /\.defense-root:has\(>\.landscape-gate\)\{[^}]*overflow:clip/);
+});
+
+test('loading gate: names the mode at once, keeps chip places, one gate font (design loop 251 · 252)', () => {
+  const g = loadingGate('군단 방어', 'shield');
+  assert.equal(g.title, '군단 방어'); assert.equal(g.icon, 'shield'); assert.equal(g.paused, false); assert.equal(g.loading, true);
+  assert.deepEqual(g.chips, []);
+  assert.equal(gateLine(g), '가로로 돌려요');
+  assert.equal(gateHint(g), '전장 싣는 중… 돌리면 바로 출격 준비');
+  assert.equal(LOADING_CHIPS, 3);
+  // Legion starts with the loading gate instead of none, and goes back to it on leaving.
+  const defense = readFileSync(new URL('../../components/DefenseGame.tsx', import.meta.url), 'utf8');
+  assert.match(defense, /useState<GateInfo\|null>\(\(\)=>loadingGate\('군단 방어','shield'\)\)/);
+  // Every page draws the gate in the same font (frontier.html never loaded Pretendard on its own).
+  const css = readFileSync(new URL('../../components/landscapeGate.css', import.meta.url), 'utf8');
+  assert.match(css, /@font-face\{font-family:GatePretendard;src:url\('\/fonts\/Pretendard-Bold\.woff2'\)/);
+  assert.match(css, /\.landscape-gate,\.landscape-gate \*\{font-family:GatePretendard/);
 });
