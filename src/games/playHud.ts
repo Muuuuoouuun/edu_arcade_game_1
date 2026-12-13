@@ -329,6 +329,15 @@ export function wordComboHint(combo: number): string {
   return f.fever ? `${f.combo}콤보 · FEVER! 점수 ×2` : comboHint(combo);
 }
 
+/* Design loop 253 · 254: number pop v6 — on landscape the left fever rail is the one combo display
+   (the ribbon flame chip goes, as in word catch 250); its head shows the streak once there is one. */
+
+/** Head of the math fever rail: ‘피버’ before any streak, then ‘🔥n’. */
+export function railLabel(combo: number): string {
+  const f = comboFlame(combo);
+  return f.combo > 0 ? `🔥${f.combo}` : '피버';
+}
+
 /** Screen-reader name of the combo display (the same words the flame chip used). */
 export function comboAria(combo: number): string {
   const f = comboFlame(combo);

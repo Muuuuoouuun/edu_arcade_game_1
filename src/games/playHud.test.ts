@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
+import { railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -394,4 +394,20 @@ test('word catch combo line: plain hint, streak length in fever, one aria name (
   assert.equal(comboAria(3), '콤보 3');
   assert.equal(comboAria(7), '콤보 7, 피버 점수 2배');
   assert.equal(comboAria(-2), '콤보 0');
+});
+
+test('number pop rail head and lit pips (design loop 253 · 254)', async () => {
+  assert.equal(railLabel(0), '피버');
+  assert.equal(railLabel(3), '🔥3');
+  assert.equal(railLabel(12), '🔥12');
+  // Lit pips are declared after every game's own pip colours, so they win (portrait fever showed empty pips).
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const lit = css.lastIndexOf('main.game-math .combo-pips>i[data-on]');
+  for (const game of ['.game-math .combo-pips>i{', 'main.game-quiz .combo-pips>i{', 'main.game-memory .combo-pips>i{']) {
+    const own = css.lastIndexOf(game);
+    assert.ok(own > 0 && own < lit, `${game} comes before the lit rule`);
+  }
+  assert.match(css, /main\.game-memory \.combo-pips>i\[data-on\]\{background:linear-gradient/);
+  assert.match(css, /@media \(orientation:landscape\)\{\n  \.app-shell\[data-chrome=game\] main\.game-math \.ribbon-flame\{display:none\}/);
 });
