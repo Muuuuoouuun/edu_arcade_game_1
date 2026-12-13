@@ -207,3 +207,14 @@ test('pickUrgency flashes only when the box is close, choices show and no lane i
   assert.equal(pickUrgency({ ...near, phase: 'paused' })!.urgent, false, 'not while paused');
   assert.equal(pickUrgency({ ...base, gateIndex: base.gates.length }), null);
 });
+
+test('간격은 리본 아래 한 자리 (design loop 265 · 266): the gap line sits once in the podium, not on a step', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync(new URL('../../components/RaceGame.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  const step = tsx.slice(tsx.indexOf('className={`kr-step'), tsx.indexOf('<span className="kr-face"'));
+  assert.ok(step.length > 0 && !step.includes('kr-gap'), 'no gap tag inside a podium step');
+  assert.match(tsx, /\{podium\.some\(e => e\.me\) && \(gap \|\| loss\) \? <em className="kr-gap"/, 'one gap tag, first in the podium');
+  assert.doesNotMatch(css, /\.kr-p\d \.kr-gap|\.kr-step \.kr-gap|\.kr-gap:after/, 'no per-rank nudges or tail left');
+  assert.match(css, /\.kr-gap\{position:absolute;left:50%;top:12px;/);
+  assert.match(css, /@media \(min-width:1200px\) and \(min-height:760px\)\{\.result-stage:has\(\.kr-podium\)\{zoom:1\.3\}\}/);
+});

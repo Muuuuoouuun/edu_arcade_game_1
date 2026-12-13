@@ -207,11 +207,12 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 .kr-aha-stamp{position:absolute;right:30px;bottom:-14px;padding:3px 12px;border:3px solid #fff;border-radius:12px;color:#fff;font:900 16px var(--round,system-ui);rotate:-6deg;background:linear-gradient(#ff8a8a,#e8384f);box-shadow:0 4px 0 #9c1d30;animation:kr-aha .3s cubic-bezier(.3,1.6,.5,1) both}
 .kr-aha-stamp[data-ok]{background:linear-gradient(#5fd889,#2fae5c);box-shadow:0 4px 0 #1d7a3e}
 @keyframes kr-aha{from{opacity:0;transform:translateY(8px) scale(.9)}}
-.kr-gap{position:absolute;left:50%;bottom:calc(100% + 72px);z-index:2;translate:-50% 0;padding:2px 9px;border-radius:10px;background:linear-gradient(#ff8a8a,#e8384f);border:3px solid #fff;color:#fff;font:900 13px var(--round,system-ui);font-style:normal;white-space:nowrap;rotate:-4deg;box-shadow:0 4px 0 #9c1d30}
-.kr-gap:after{content:'';position:absolute;left:50%;bottom:-9px;translate:-50% 0;border:6px solid transparent;border-top-color:#fff}
+/* Design loop 265 · 266 · one place for the gap line: centred just under the ribbon, whatever the place (no per-rank nudges) */
+.kr-gap{position:absolute;left:50%;top:12px;z-index:3;translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 8px);padding:2px 4px 2px 11px;border-radius:14px;background:linear-gradient(#ff8a8a,#e8384f);border:3px solid #fff;color:#fff;font:900 14px/20px var(--round,system-ui);font-style:normal;white-space:nowrap;box-shadow:0 4px 0 #9c1d30}
+@media (min-width:1200px) and (min-height:760px){.result-stage:has(.kr-podium){zoom:1.3}}
 .result-stage .rs-stamp[data-first]{border-color:#7b4dff;background:#fff;color:#5b3fc8}
 .kr-go-boost{position:absolute;right:-8px;top:-14px;padding:2px 8px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#ffb35c,#f06a1c);border:3px solid #fff;color:#fff;font:900 12px system-ui;text-shadow:none;box-shadow:0 3px 0 #a8460c;white-space:nowrap}
-@media(orientation:landscape) and (max-height:540px){.kr-gap{bottom:calc(100% + 58px);font-size:12px}.kr-box{width:26px;height:26px}.kr-track{gap:5px}}
+@media(orientation:landscape) and (max-height:540px){.kr-gap{font-size:12px;line-height:18px}.kr-box{width:26px;height:26px}.kr-track{gap:5px}}
 @media(max-width:420px){.kr-track{gap:3px;padding:5px 6px}.kr-lap{gap:2px;padding:2px 3px}.kr-box{width:24px;height:24px;font-size:12px}.kr-lap em{width:9px}.kr-run{align-items:center}}
 .rs-main:has(.kr-aha)>:not(.kr-run){opacity:.12;filter:blur(1px);transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.kr-aha,.kr-aha-stamp{animation:none}}
@@ -225,11 +226,11 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 .kr-tally span{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:13px;background:linear-gradient(#ff8a8a,#e8384f);border:2px solid #fff;box-shadow:0 3px 0 #9c1d30;color:#fff;font:900 13px system-ui,sans-serif;white-space:nowrap}
 .kr-tally span[data-loss=empty]{background:linear-gradient(#b9a8ff,#7a5ae8);box-shadow:0 3px 0 #3a1a88}
 .kr-tally span[data-loss=miss]{background:linear-gradient(#8fd3ff,#3d8ee8);box-shadow:0 3px 0 #1a4a8a}
-@media(orientation:landscape) and (max-height:540px){.kr-tally{justify-content:flex-end;align-self:flex-end;margin-left:auto}.kr-step .kr-gap{bottom:calc(100% + 64px)}.kr-p4 .kr-gap{translate:-64% 0}.kr-p4 .kr-gap:after{left:64%}.kr-p3 .kr-gap{bottom:calc(100% + 80px)}.kr-p2 .kr-gap{translate:-24% 0}.kr-p2 .kr-gap:after{left:24%}}
-.kr-loss{display:block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#fff;color:#c8283a;font:900 11px/1.5 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #0003}
+@media(orientation:landscape) and (max-height:540px){.kr-tally{justify-content:flex-end;align-self:flex-end;margin-left:auto}}
+.kr-loss{display:block;margin:0;padding:1px 8px;border-radius:9px;background:#fff;color:#c8283a;font:900 11px/1.5 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #0003}
 .kr-loss[data-flips]{background:#ffd23f;color:#5a2a00}
-.kr-gap[data-alone]{padding:0;border:0;background:none;box-shadow:none}.kr-gap[data-alone]:after{display:none}.kr-gap[data-alone] .kr-loss{margin:0;border:3px solid #fff;box-shadow:0 4px 0 #9c1d30}
-@media (max-width:560px){.kr-p4 .kr-gap{translate:-74% 0}.kr-p4 .kr-gap:after{left:74%}}
+.kr-gap[data-alone]{padding:0;border:0;background:none;box-shadow:none}.kr-gap[data-alone] .kr-loss{border:3px solid #fff;box-shadow:0 4px 0 #9c1d30}
+@media (max-width:380px){.kr-gap{font-size:12px;padding-left:8px}.kr-loss{padding:1px 6px}}
 
 /* Design loop 170: ready panel — how to play in three numbered steps (169 mockup). */
 .race-steps{list-style:none;margin:16px 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;counter-reset:rs}
