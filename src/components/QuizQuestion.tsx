@@ -1,10 +1,12 @@
+import type { CSSProperties } from 'react';
 import { QUIZ_TOPICS } from '../games/quizData';
 import type { QuizQuestion as Question } from '../games/quizData';
-import { QUIZ_GLYPH } from '../games/playHud';
+import { QUIZ_GLYPH, ahaMark, quizAhaMs } from '../games/playHud';
 import type { QuizBead, QuizNext } from '../games/playHud';
 
-export function QuizQuestion({ question, index, next, aha, beads, onNext }: { question: Question; index: number; next: QuizNext | null; aha: boolean; beads: { beads: QuizBead[]; correct: number; total: number } | null; onNext: () => void }) {
+export function QuizQuestion({ question, index, next, aha, beads, onNext, choices }: { question: Question; index: number; next: QuizNext | null; aha: boolean; choices?: readonly string[]; beads: { beads: QuizBead[]; correct: number; total: number } | null; onNext: () => void }) {
   const label = QUIZ_TOPICS[question.topic].label;
+  const mark = aha ? ahaMark(choices ?? question.choices, question.answer) : null;
   return <div className={`quiz-question ${question.flag ? 'with-flag' : ''}`} data-topic={question.topic}>
     <div className="quiz-question-meta">
       <b className="quiz-medal" data-topic={question.topic} aria-hidden="true">{QUIZ_GLYPH[question.topic]}</b>
@@ -15,8 +17,8 @@ export function QuizQuestion({ question, index, next, aha, beads, onNext }: { qu
       {question.flag ? <img className="quiz-flag" src={`/flags/${question.flag}.svg`} alt={question.flagDescription} draggable={false}/> : null}
       <h2>{question.prompt}</h2>
     </div>
-    {aha ? <button className="quiz-aha" onClick={onNext} aria-label={`아하! 정답은 ${question.answer}. ${question.explanation} 눌러서 다음 문제`}>
-      <b>아하! 정답은 {question.answer}</b><span>{question.explanation}</span><i className="quiz-aha-bar" aria-hidden="true"/>
+    {aha ? <button className="quiz-aha" onClick={onNext} style={{ '--aha-ms': `${quizAhaMs(question.explanation)}ms` } as CSSProperties} aria-label={`아하! 정답은 ${mark ? `${mark.slot}번 ` : ''}${question.answer}. ${question.explanation} 눌러서 다음 문제`}>
+      <b>아하! 정답은 {mark ? <i className="quiz-aha-mark" data-slot={mark.slot} aria-hidden="true">{mark.shape}</i> : null}{question.answer}</b><span>{question.explanation}</span><i className="quiz-aha-bar" aria-hidden="true"/><em className="quiz-aha-next" aria-hidden="true">다음 ▶</em>
     </button> : beads ? <div className="quiz-beads" role="img" aria-label={`지금까지 ${beads.total}문제 중 ${beads.correct}개 정답`}>
       {beads.beads.map((b, i) => <i key={beads.total - beads.beads.length + i} data-ok={b.ok || undefined} data-miss={!b.ok || undefined}>{b.ok ? b.glyph : '✕'}</i>)}
       <i data-now="">?</i>

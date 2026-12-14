@@ -1552,3 +1552,17 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
   .dialog.play-sheet>.ps-ribbon,.dialog.play-sheet>.ps-chips,.dialog.play-sheet>.ps-medal,.dialog.play-sheet>.ps-tip,.dialog.play-sheet>.ps-go{zoom:1.45}
   .dialog.play-sheet .ps-corner{zoom:1.3}
 }
+/* Design loop 273 · 274 · 상식 아하 v5: 정답 칸 모양 칩, ‘다음 ▶’ 알약, 해설 길이만큼 읽는 시간(--aha-ms), 데스크톱 글자. */
+.quiz-aha{padding-bottom:24px}
+.quiz-aha .quiz-aha-bar{right:84px;bottom:10px;animation-duration:var(--aha-ms,1.6s)}
+.quiz-aha-mark{display:inline-grid;place-items:center;width:1.3em;height:1.3em;margin:0 4px 0 2px;border-radius:6px;background:#7d5cff;color:#fff;font:900 .78em/1 system-ui;font-style:normal;vertical-align:.1em}
+.quiz-aha-mark[data-slot="1"]{background:#ff4f7e}.quiz-aha-mark[data-slot="2"]{background:#33b862}.quiz-aha-mark[data-slot="3"]{background:#7d5cff}.quiz-aha-mark[data-slot="4"]{background:#ffa51a}
+.quiz-aha-next{position:absolute;right:10px;bottom:4px;padding:3px 9px;border-radius:10px;background:#4a3700;color:#fff6c8;font:900 12px/1.2 system-ui;font-style:normal}
+@media (max-width:999px){.quiz-aha{font-size:15px}}
+@media (min-width:1000px) and (min-height:700px){
+  .app-shell main.game-quiz .quiz-aha{font-size:18px;padding:12px 100px 26px 60px}
+  .app-shell main.game-quiz .quiz-aha b{font-size:21px}
+  .app-shell main.game-quiz .quiz-aha:before{font-size:30px;left:16px;top:12px}
+  .app-shell main.game-quiz .quiz-aha .quiz-aha-bar{left:60px;right:104px}
+  .app-shell main.game-quiz .quiz-aha-next{font-size:15px;right:14px;bottom:6px}
+}

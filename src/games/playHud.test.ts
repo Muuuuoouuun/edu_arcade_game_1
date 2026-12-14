@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
+import { railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, QUIZ_AHA_MAX_MS, quizAhaMs, ahaMark, CHOICE_SHAPES, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -439,4 +439,19 @@ test('일시정지 v4 (design loop 269 · 270): the pause sheet scales up only o
   assert.match(block, /\.dialog\.play-sheet \.ps-corner\{zoom:1\.3\}/);
   const phone = css.match(/@media\(max-height:430px\)\{\.dialog\.play-sheet[^\n]*/)?.[0] ?? '';
   assert.ok(phone && !phone.includes('zoom'), 'the short-phone block has no zoom');
+});
+
+test('quiz aha v5 (design loop 273 · 274): reading time follows the explanation, chip points at the right tile', () => {
+  assert.equal(quizAhaMs(), QUIZ_AHA_MS, 'no explanation: the old pause');
+  assert.equal(quizAhaMs('짧아요'), QUIZ_AHA_MS + 3 * 45);
+  const mid = '백제는 온조가 세운 나라로, 고구려·신라와 함께 삼국 시대를 이루었어요.';
+  assert.ok(quizAhaMs(mid) > 2600 && quizAhaMs(mid) < QUIZ_AHA_MAX_MS, `a 30-letter explanation gets about 3 s (${quizAhaMs(mid)})`);
+  assert.equal(quizAhaMs('가'.repeat(200)), QUIZ_AHA_MAX_MS, 'capped');
+  assert.equal(quizAhaMs('가 나 다'), quizAhaMs('가나다'), 'spaces are not letters');
+  assert.equal(feedbackDelay('quiz', false, mid), quizAhaMs(mid));
+  assert.equal(feedbackDelay('quiz', true, mid), 280, 'a hit stays quick');
+  assert.equal(feedbackDelay('word', false, mid), WORD_AHA_MS, 'only the quiz reads longer');
+  assert.deepEqual(ahaMark(['1914년', '1789년', '1492년', '1776년'], '1789년'), { slot: 2, shape: CHOICE_SHAPES[1] });
+  assert.deepEqual(ahaMark(['온조', '왕건', '김수로', '주몽'], '온조'), { slot: 1, shape: '●' });
+  assert.equal(ahaMark(['a', 'b'], 'z'), null);
 });

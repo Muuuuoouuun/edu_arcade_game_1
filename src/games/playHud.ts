@@ -50,6 +50,12 @@ export function answerMark(choice: string, feedback: { selected: string; answer:
 /** Shape badges for the four quiz choices, so they differ by shape as well as colour. */
 export const CHOICE_SHAPES = ['●', '▲', '■', '◆'] as const;
 
+/** The shape chip in ‘아하! 정답은 ▲ 온조’ (design loop 273 · 274): the correct choice's slot and shape, so the card points at the tile. */
+export function ahaMark(choices: readonly string[], answer: string): { slot: number; shape: string } | null {
+  const slot = choices.indexOf(answer);
+  return slot < 0 || slot >= CHOICE_SHAPES.length ? null : { slot: slot + 1, shape: CHOICE_SHAPES[slot] };
+}
+
 /* Design loop 50: memory card faces, pair tray and the shared pause sheet. */
 
 export const MEMORY_PAIRS = 6;
@@ -244,10 +250,23 @@ export const MATH_AHA_MS = 1100;
 /** How long a missed quiz question stays up with its one-line explanation (the clock holds meanwhile). */
 export const QUIZ_AHA_MS = 1600;
 
+/** Longest a quiz miss holds its aha card (design loop 273 · 274). */
+export const QUIZ_AHA_MAX_MS = 3600;
+
+/**
+ * Reading time for a quiz aha card (design loop 273 · 274): 1.6 s plus 45 ms a letter of the explanation, at most
+ * 3.6 s — a 40-letter explanation used to vanish after 1.6 s, before a child could read it. The clock holds meanwhile.
+ */
+export function quizAhaMs(explanation?: string): number {
+  if (!explanation) return QUIZ_AHA_MS;
+  const letters = [...explanation.replace(/\s+/g, '')].length;
+  return Math.min(QUIZ_AHA_MAX_MS, QUIZ_AHA_MS + Math.round(letters * 45));
+}
+
 /** Feedback pause before the next question: quick on a hit, longer on a quiz miss so the aha card can be read. */
-export function feedbackDelay(game: string, correct: boolean): number {
+export function feedbackDelay(game: string, correct: boolean, explanation?: string): number {
   if (correct) return 280;
-  return game === 'quiz' ? QUIZ_AHA_MS : game === 'word' ? WORD_AHA_MS : game === 'math' ? MATH_AHA_MS : 850;
+  return game === 'quiz' ? quizAhaMs(explanation) : game === 'word' ? WORD_AHA_MS : game === 'math' ? MATH_AHA_MS : 850;
 }
 
 /** Word catch miss (design loop 113 · 114): the question card turns into the ‘뜻 = word’ pair, so it stays up a little longer. */

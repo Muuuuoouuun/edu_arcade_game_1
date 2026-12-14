@@ -108,9 +108,9 @@ export function useRound(game: GameId, seed: number, quizMode: QuizMode = 'mixed
   useEffect(() => {
     if (!state.feedback || state.phase !== 'playing') return;
     const complete = game === 'quiz' && state.index + 1 === quizDeck.length;
-    const timer = window.setTimeout(() => dispatch({ type: 'next', complete }), feedbackDelay(game, state.feedback.correct));
+    const timer = window.setTimeout(() => dispatch({ type: 'next', complete }), feedbackDelay(game, state.feedback.correct, quizQuestion?.explanation));
     return () => clearTimeout(timer);
-  }, [state.feedback, state.phase, state.index, game, quizDeck.length]);
+  }, [state.feedback, state.phase, state.index, game, quizDeck.length, quizQuestion]);
   useEffect(() => {
     if (state.flipped.length !== 2 || state.phase !== 'playing') return;
     const first = cards.find(c => c.id === state.flipped[0])!;
