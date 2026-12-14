@@ -46,11 +46,11 @@ function PairBoard({ pairs, combo, onReview }: { pairs: PairDomino[]; combo: num
   return <div className="rs-pair-row" data-v2="">
     <div className="rs-pair-sum" role="img" aria-label={`짝 ${MEMORY_PAIRS}쌍 중 ${r.found}쌍, 최고 콤보 ${combo}${r.misses ? `, 헷갈림 ${r.misses}번` : ''}`}>
       <b aria-hidden="true">{r.found}<small>/{MEMORY_PAIRS} 짝</small></b>
-      <span className="rs-pair-bar" aria-hidden="true"><i style={{ width: `${(r.found / MEMORY_PAIRS) * 100}%` }}/></span>
+      <span className="rs-pair-pips" aria-hidden="true">{Array.from({ length: MEMORY_PAIRS }, (_, i) => <i key={i} data-miss={r.pips[i] || undefined} data-off={i >= r.pips.length || undefined}/>)}</span>
       <span className="rs-pair-cb" aria-hidden="true">✦{combo} 콤보</span>
       {r.misses ? <span className="rs-pair-ms" aria-hidden="true">헷갈림 {r.misses}번</span> : null}
     </div>
-    <ul className="rs-tray" aria-label={`찾은 짝꿍 ${pairs.length}쌍`}>{pairs.map((p, i) => {
+    <ul className="rs-tray" aria-label={`찾은 짝꿍 ${pairs.length}쌍`}>{pairs.map((p, i) => p.miss ? (() => {
       const re = i === pick && !tried;
       const body = <><b className="ko" aria-hidden="true">{re ? '' : p.ko}</b><b className={`en${p.en.length >= 8 ? ' long' : ''}`} aria-hidden="true">{p.en}</b>
         {re ? <i className="rs-pair-miss re" aria-hidden="true">다시! 🔥{REVIEW_COMBO}</i> : p.miss ? <i className="rs-pair-miss" aria-hidden="true">헷갈림 {p.miss}번</i> : null}</>;
@@ -58,7 +58,7 @@ function PairBoard({ pairs, combo, onReview }: { pairs: PairDomino[]; combo: num
         {re ? <button type="button" className="rs-pair-btn" aria-expanded={open} aria-label={`${p.en}, 헷갈린 짝 다시 풀기. 맞히면 다음 판 콤보 ${REVIEW_COMBO}`} onClick={() => setOpen(!open)}>{body}</button>
           : <span className="rs-pair-btn" aria-label={`${p.en} ${p.ko}${p.miss ? `, 헷갈림 ${p.miss}번` : ''}`}>{body}</span>}
       </li>;
-    })}</ul>
+    })() : null)}{r.clean.length ? <li className="rs-pair-clean"><span aria-label={`헷갈림 없이 찾은 짝 ${r.clean.length}쌍: ${r.clean.join(', ')}`}><b aria-hidden="true">✓ {r.clean.length}짝 깔끔</b><small aria-hidden="true">{r.clean.join(' · ')}</small></span></li> : null}</ul>
     {ask && open ? <section className="rs-retry" aria-live="polite" aria-label={`${ask.en} 뜻 고르기`}>
       <p className="rs-retry-q"><b>{ask.en}</b>{tried ? <>= <em>{ask.ko}</em></> : ' 뜻은?'}</p>
       {tried ? <span className={`at-stamp${tried.ok ? '' : ' no'}`} aria-hidden="true">{tried.ok ? '복습 성공!' : '아깝다!'}</span>

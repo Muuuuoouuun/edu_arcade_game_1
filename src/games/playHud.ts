@@ -506,7 +506,7 @@ export function pairDominoes(found: { pair: number; en: string; ko: string }[], 
     .map(({ en, ko, miss }) => ({ en, ko, miss }));
 }
 
-export type PairReview = { found: number; misses: number; pick: number; choices: string[] };
+export type PairReview = { found: number; misses: number; pick: number; choices: string[]; /** Design loop 285 · 286: per pair found, whether it was mixed up (one pip each). */ pips: boolean[]; /** Pairs found with no wrong flip, folded into one ‘✓ n짝 깔끔’ cell. */ clean: string[] };
 
 /**
  * 짝꿍 찾기 result v2 (design loop 229 · 230): one summary line (pairs found of six, wrong flips in all) and one
@@ -516,10 +516,11 @@ export type PairReview = { found: number; misses: number; pick: number; choices:
  */
 export function pairReview(dominoes: PairDomino[]): PairReview {
   const found = dominoes.length, misses = dominoes.reduce((a, d) => a + d.miss, 0);
+  const pips = dominoes.map(d => d.miss > 0), clean = dominoes.filter(d => d.miss <= 0).map(d => d.en);
   const first = dominoes[0];
   const others = first ? [...new Set(dominoes.slice(1).map(d => d.ko).filter(ko => ko && ko !== first.ko))].slice(0, 2) : [];
-  if (!first || first.miss <= 0 || others.length < 2) return { found, misses, pick: -1, choices: [] };
+  if (!first || first.miss <= 0 || others.length < 2) return { found, misses, pick: -1, choices: [], pips, clean };
   const at = [...first.en].length % 3, choices = [...others];
   choices.splice(at, 0, first.ko);
-  return { found, misses, pick: 0, choices };
+  return { found, misses, pick: 0, choices, pips, clean };
 }

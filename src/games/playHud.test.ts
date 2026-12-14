@@ -378,7 +378,7 @@ test('pairReview asks the most mixed-up pair again from three meanings of the ro
 test('pairReview has nothing to ask when no pair was mixed up or meanings run short', () => {
   assert.equal(pairReview([{ en: 'star', ko: '별', miss: 0 }, { en: 'book', ko: '책', miss: 0 }, { en: 'cat', ko: '고양이', miss: 0 }]).pick, -1);
   assert.equal(pairReview([{ en: 'star', ko: '별', miss: 2 }, { en: 'book', ko: '책', miss: 0 }]).pick, -1);
-  assert.deepEqual(pairReview([]), { found: 0, misses: 0, pick: -1, choices: [] });
+  assert.deepEqual(pairReview([]), { found: 0, misses: 0, pick: -1, choices: [], pips: [], clean: [] });
   assert.equal(pairReview([{ en: 'star', ko: '별', miss: 1 }, { en: 'sun', ko: '별', miss: 0 }, { en: 'book', ko: '책', miss: 0 }]).pick, -1);
 });
 
@@ -454,4 +454,15 @@ test('quiz aha v5 (design loop 273 · 274): reading time follows the explanation
   assert.deepEqual(ahaMark(['1914년', '1789년', '1492년', '1776년'], '1789년'), { slot: 2, shape: CHOICE_SHAPES[1] });
   assert.deepEqual(ahaMark(['온조', '왕건', '김수로', '주몽'], '온조'), { slot: 1, shape: '●' });
   assert.equal(ahaMark(['a', 'b'], 'z'), null);
+});
+
+test('pairReview pips and clean pairs: mixed-up pairs orange, the rest folded into one cell (design loop 285 · 286)', () => {
+  const d = [{ en: 'star', ko: '별', miss: 2 }, { en: 'book', ko: '책', miss: 1 }, { en: 'apple', ko: '사과', miss: 0 }, { en: 'chair', ko: '의자', miss: 0 }];
+  const r = pairReview(d);
+  assert.deepEqual(r.pips, [true, true, false, false]);
+  assert.deepEqual(r.clean, ['apple', 'chair']);
+  const tidy = pairReview([{ en: 'star', ko: '별', miss: 0 }, { en: 'book', ko: '책', miss: 0 }]);
+  assert.deepEqual(tidy.pips, [false, false]);
+  assert.deepEqual(tidy.clean, ['star', 'book']);
+  assert.deepEqual(pairReview([]).pips, []);
 });
