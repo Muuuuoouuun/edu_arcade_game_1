@@ -233,7 +233,7 @@ export function lossLine(podium: Pick<PodiumEntry, 'me' | 'time'>[], reviews: Pi
 }
 
 export type ReadyStep = { title: string; sub: string };
-export type KartReady = { topic: string | null; steps: [ReadyStep, ReadyStep, ReadyStep]; items: { item: Item; name: string }[]; chips: string[]; goal: string; record: string | null };
+export type KartReady = { topic: string | null; steps: [ReadyStep, ReadyStep, ReadyStep]; items: { item: Item; name: string }[]; chips: string[]; goal: string; record: string | null; /** Mini track on the ready panel (design loop 289 · 290): start place and the karts to pass before 1위. */ track: { from: number; cars: number } };
 /**
  * Science kart ready panel (design loop 169 · 170): how to play in three numbered steps — read the question,
  * drive into the answer lane, use the item — with the first box's real topic, small lap/time chips, the
@@ -253,6 +253,7 @@ export function kartReady(s: Pick<RaceState, 'gates'>, place: number, best: numb
     chips: [`${LAPS}바퀴`, raceClock(0, RACE_LIMIT).label],
     goal: place > 1 ? `${place}위 출발 → 1위!` : '1위를 지켜!',
     record: best > 0 ? `${best.toLocaleString('ko-KR')} 넘기` : null,
+    track: { from: Math.max(1, Math.round(place) || 1), cars: Math.max(1, Math.round(place) || 1) - 1 },
   };
 }
 

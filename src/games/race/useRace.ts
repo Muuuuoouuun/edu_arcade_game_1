@@ -34,6 +34,7 @@ export function useRace(canvas: RefObject<HTMLCanvasElement | null>, blocked: bo
   const hold = useCallback((key: string, down: boolean) => { if (down) held.current.add(key); else held.current.delete(key); syncInput(); }, [syncInput]);
   const nudge = useCallback((direction: number) => update(s => s.phase === 'racing' ? { ...s, targetLane: null, x: Math.max(-1.45, Math.min(1.45, s.x + direction * 0.32)) } : s), [update]);
   const start = () => { if (!assets) return; unlockAudio(); playSound('start'); release(); update(startRace); };
+  const startRef = useRef(start); startRef.current = start;
   const restart = (boost = false) => { unlockAudio(); playSound('start'); release(); update(() => { const fresh = createRace(newSeed()); return startRace(boost ? withStartBoost(fresh) : fresh); }); };
 
   useEffect(() => {
@@ -87,6 +88,8 @@ export function useRace(canvas: RefObject<HTMLCanvasElement | null>, blocked: bo
     const keydown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLElement && /INPUT|TEXTAREA/.test(event.target.tagName)) return;
       if (event.key === 'Escape' && !event.repeat) { if (['paused', 'racing', 'countdown'].includes(stateRef.current.phase)) { event.preventDefault(); if (stateRef.current.phase === 'paused') resume(); else pause(); } return; }
+      // Space or Enter starts from the ready panel (design loop 289 · 290); a focused button already clicks on its own.
+      if (stateRef.current.phase === 'ready' && (event.code === 'Space' || event.key === 'Enter') && !event.repeat && !(event.target instanceof HTMLButtonElement)) { event.preventDefault(); startRef.current(); return; }
       if (stateRef.current.phase !== 'racing') return;
       if (map[event.key]) { event.preventDefault(); hold(map[event.key], true); }
       if (event.repeat) return;

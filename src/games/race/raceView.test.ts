@@ -151,6 +151,9 @@ test('kart ready: three how-to steps with the first box topic, laps and time chi
   assert.equal(touch.goal, '1위를 지켜!');
   assert.equal(touch.record, null, 'no record yet: nothing to beat');
   assert.equal(kartReady({ gates: [] }, 4, 0, false).topic, null);
+  assert.deepEqual(kartReady(s, 4, 0, false).track, { from: 4, cars: 3 }, 'mini track: 4위 with three karts to pass (design loop 290)');
+  assert.deepEqual(touch.track, { from: 1, cars: 0 });
+  assert.deepEqual(kartReady(s, NaN, 0, false).track, { from: 1, cars: 0 }, 'a broken place never draws a negative road');
 });
 
 test('track load bar (design loop 238): share of pictures loaded, never an empty bar', () => {
