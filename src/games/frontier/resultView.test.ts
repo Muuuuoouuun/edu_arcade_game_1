@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFrontier,type Frontier} from './engine.ts';
-import {ACT_ICON_PATH,REACH_MAX,clock,defeatMap,frontierResult,frontierStars,soloChainResult,soloReach,soloTactics,starGoals} from './resultView.ts';
+import {ACT_ICON_PATH,REACH_MAX,clock,defeatMap,lossFix,frontierResult,frontierStars,soloChainResult,soloReach,soloTactics,starGoals} from './resultView.ts';
 import {readFileSync} from 'node:fs';
-import {widestPad} from './waveView.ts';
+import {widestPad,widestPads} from './waveView.ts';
 
 const end=(mode:Frontier['mode'],patch:Partial<Frontier>):Frontier=>({...createFrontier(mode),phase:'lost',...patch});
 
@@ -161,4 +161,24 @@ test('soloReach · reachFlag (design loop 255 · 256): one scale in ribbon order
  assert.equal(at(6,[0,1,2],9),null,'a tie at the exit step says nothing');
  assert.equal(at(1,[],REACH_MAX)!.text,'최고 돌파!');
  assert.equal(frontierResult(end('solo',{kills:1,crystals:[],hero}),null,null,3).chain!.best!.text,'최고 3/6');
+});
+
+test('lossFix (design loop 275 · 276): one cause → one fix, with slots that match the numbered pads on the map', () => {
+ const none=end('defense',{coreHp:0,gold:180,towers:[]});
+ assert.deepEqual(lossFix(none),{icon:'🏹',value:'0',label:'노포',slots:3,text:'금화 180이면 노포 3개!',sub:'금색 고리부터 · 노포 3개'});
+ assert.equal(frontierResult(none).fix?.slots,3,'the result carries it');
+ const m=defeatMap(none)!;
+ assert.equal(m.pads.length,3,'three numbered pads for three slots');
+ assert.equal(m.pad,m.pads[0]);
+ assert.equal(m.pad,widestPad({mode:'defense',towers:[]}),'pad 1 is still the widest');
+ assert.equal(new Set(m.pads).size,3,'three different pads');
+ assert.deepEqual(widestPads({mode:'defense',towers:[]},2),m.pads.slice(0,2));
+ assert.equal(lossFix(end('defense',{coreHp:0,gold:70,towers:[]}))?.text,'금색 고리 자리에 노포부터!','one tower’s worth: no count');
+ assert.equal(defeatMap(end('defense',{coreHp:0,gold:70,towers:[]}))!.pads.length,1);
+ const one={pad:0,level:1,cooldown:0,heading:0,actionTime:null,targetId:null,released:false};
+ assert.equal(lossFix(end('defense',{coreHp:0,gold:130,towers:[one]}))?.text,'금화 130이면 노포 +2');
+ assert.equal(lossFix(end('defense',{coreHp:0,gold:20,towers:[one]}))?.icon,'▲','no gold left: upgrade');
+ assert.equal(lossFix(end('defense',{coreHp:30,gold:180}))?.label,'영웅','the hero fell, not the gate');
+ assert.equal(lossFix({...end('defense',{coreHp:90}),phase:'won'}),null);
+ assert.equal(lossFix(end('solo',{coreHp:0})),null,'solo keeps its chain card');
 });

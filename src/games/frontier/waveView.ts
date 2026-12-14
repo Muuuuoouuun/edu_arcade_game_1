@@ -69,6 +69,19 @@ export function widestPad(s: Pick<Frontier, 'mode' | 'towers'>): number | null {
   return best;
 }
 
+/** The n best empty pads in widestPad order (design loop 275 · 276): where the 1 · 2 · 3 towers of a retry go. */
+export function widestPads(s: Pick<Frontier, 'mode' | 'towers'>, n: number): number[] {
+  const out: number[] = [];
+  let towers = s.towers;
+  while (out.length < n) {
+    const pad = widestPad({ mode: s.mode, towers });
+    if (pad === null) break;
+    out.push(pad);
+    towers = [...towers, { pad } as Frontier['towers'][number]];
+  }
+  return out;
+}
+
 /**
  * First-visit coach for 성문 방어: until the first tower stands, point at the pad that covers the most
  * path (ties go to the one nearer the gate). Gone once anything is built or a pad is already selected.

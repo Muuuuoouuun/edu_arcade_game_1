@@ -1,5 +1,5 @@
 import {EXIT,MODES,SOLO_EXIT,TOWER_COST,createFrontier,type Frontier,type Mode} from './engine.ts';
-import {WAVES,widestPad} from './waveView.ts';
+import {WAVES,widestPads} from './waveView.ts';
 
 export type ResultNode='ok'|'x'|'ahead'|'gold';
 export type ResultPlate={k:'kills'|'towers'|'gold'|'time'|'gate'|'beacon'|'crystals'|'level'|'stars';icon:string;value:string;label:string;hot:boolean};
@@ -10,6 +10,8 @@ export type FrontierResult={
  plates:ResultPlate[];tip:{chip:string;text:string};stars:0|1|2|3;
  /** Solo loss only (design loop 151 · 152): the 늑대 → 수정 → 출구 chain in place of the plates, and why the hero fell. */
  chain:SoloChainResult|null;
+ /** Gate/hero loss in 성문 방어 · 지휘 (design loop 275 · 276): one cause → one fix in place of the four plates and the plan box. */
+ fix:LossFix|null;
  /** Win only (design loop 171 · 172): the three stars with what each one asks for; the first missed one says how much was short. */
  goals:StarGoal[]|null;
  /** Win only (design loop 223 · 224): the hp gauge with ★ ticks under the crown, and the next-star goal for the retry button. */
@@ -172,10 +174,26 @@ export function frontierResult(s:Frontier,next:Mode|null=null,bestBefore:number|
  }
  const title=won?'임무 완료!':cause==='gate'?'성문 함락':'영웅 쓰러짐';
  const primary=won&&next&&next!==s.mode?{label:`다음: ${MODES[next].name}`,next}:{label:won?'한 번 더':'다시!',next:null};
- return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s,reachBefore),goals:starGoals(s),gauge:starGauge(s),best:bestStars(won,stars,bestBefore)};
+ return {won,cause,title,subtitle,nodes,gems,plates,tip,stars,primary,chain:soloChainResult(s,reachBefore),fix:lossFix(s),goals:starGoals(s),gauge:starGauge(s),best:bestStars(won,stars,bestBefore)};
 }
 
-export type DefeatMap={pad:number|null;timeline:{t:number;label:string;bad:boolean}[];plan:string[]};
+export type LossFix={icon:string;value:string;label:string;slots:number;text:string;sub:string};
+
+/**
+ * 진 판: 원인 하나 → 처방 하나 (design loop 275 · 276). What was missing (🏹 0 · 노포) and the one fix the gold
+ * left on the table buys: ‘금화 180이면 노포 3개!’ with 1 · 2 · 3 slots that match the numbered pads on the map.
+ * A hero loss names the hero; with no gold to spend, the fix is an upgrade. Null for wins and solo (its chain card).
+ */
+export function lossFix(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'gold'|'towers'>):LossFix|null{
+ if(s.phase!=='lost'||s.mode==='solo')return null;
+ if(s.coreHp>0)return {icon:'♥',value:'0',label:'영웅',slots:0,text:'영웅은 노포 뒤에서 싸워요',sub:'노포 뒤에서 싸우기'};
+ const can=Math.min(3,Math.floor(s.gold/TOWER_COST.build)),built=s.towers.length;
+ if(!built)return {icon:'🏹',value:'0',label:'노포',slots:Math.max(1,can),text:can>1?`금화 ${s.gold}이면 노포 ${can}개!`:'금색 고리 자리에 노포부터!',sub:can>1?`금색 고리부터 · 노포 ${can}개`:'금색 고리 자리부터'};
+ if(can)return {icon:'🏹',value:String(built),label:'노포',slots:can,text:`금화 ${s.gold}이면 노포 +${can}`,sub:`노포 ${can}개 더`};
+ return {icon:'▲',value:String(built),label:'노포',slots:0,text:`노포를 강화해요 (금화 ${TOWER_COST.upgrade})`,sub:'노포 강화부터'};
+}
+
+export type DefeatMap={pad:number|null;pads:number[];timeline:{t:number;label:string;bad:boolean}[];plan:string[]};
 
 /**
  * The 작전 지도 under a gate loss (design-loop 91): the pad to build first next time
@@ -184,11 +202,11 @@ export type DefeatMap={pad:number|null;timeline:{t:number;label:string;bad:boole
  */
 export function defeatMap(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'time'|'firstBreachAt'|'towers'|'gold'>):DefeatMap|null{
  if(s.phase!=='lost'||s.mode==='solo'||s.coreHp>0)return null;
- const pad=s.mode==='defense'?widestPad({mode:'defense',towers:[]}):null;
+ const fix=lossFix(s),pads=s.mode==='defense'?widestPads({mode:'defense',towers:[]},Math.max(1,fix?.slots??1)):[],pad=pads[0]??null;
  const first=s.firstBreachAt??s.time;
  const timeline=[{t:0,label:'출발',bad:false},{t:first,label:'첫 늑대 도착',bad:true},{t:s.time,label:'성문 함락',bad:true}];
  const plan=s.mode==='command'
   ?['분대를 성문 앞 길목에 세워요','봉화는 첫 웨이브를 막은 뒤에']
   :[`금색 고리 자리에 노포 먼저 (금화 ${TOWER_COST.build})`,s.towers.length?`노포를 강화해요 (금화 ${TOWER_COST.upgrade})`:`금화 ${TOWER_COST.build*2}이면 두 번째 노포도 바로`];
- return {pad,timeline,plan};
+ return {pad,pads,timeline,plan};
 }
