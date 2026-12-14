@@ -439,3 +439,11 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .lr-call-tok > *{max-width:100%;max-height:100%}
 .lr-call-tok::after{content:'+';position:absolute;right:-1px;top:-3px;width:13px;height:13px;border-radius:50%;background:#ffd36a;color:#4a2c00;font:900 12px/13px system-ui,sans-serif;text-align:center}
 @media (prefers-reduced-motion:reduce){.lr-call[data-need]{animation:none}}
+/* Design loop 291 · 292 · 습격 사이 v4: 보스 예고가 +2 자리 위 말풍선으로 (가운데 배너 · 자리 꼬리표를 하나로). */
+.legion-game .legion-board-wrap .legion-spot>.legion-spot-call{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:16px;background:linear-gradient(#5a1420,#300a12);border:2px solid #ffd36a;color:#fff;font-weight:900;font-size:14px;line-height:1.15;text-align:left;white-space:nowrap;box-shadow:0 6px 16px #0007;pointer-events:none;animation:legion-spot-call .35s ease-out both}
+.legion-game .legion-board-wrap .legion-spot>.legion-spot-call:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top-color:#ffd36a;border-bottom:0}
+.legion-game .legion-board-wrap .legion-spot>.legion-spot-call>i{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:radial-gradient(#ff8a6a,#b8202c);border:2px solid #ffe08a;font-style:normal;font-size:16px}
+.legion-game .legion-board-wrap .legion-spot>.legion-spot-call b{display:block;width:auto;height:auto;border-radius:0;background:none;color:#ffd36a;font:inherit;font-size:14px;box-shadow:none}
+.legion-game .legion-board-wrap .legion-spot>.legion-spot-call small{display:block;font-size:11px;font-weight:800;color:#ffc9c0}
+@keyframes legion-spot-call{from{opacity:0;transform:translateX(-50%) translateY(6px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.legion-game .legion-board-wrap .legion-spot>.legion-spot-call{animation:none}}

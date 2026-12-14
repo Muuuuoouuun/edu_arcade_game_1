@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, laneRow, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, bossSpotCall, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, laneRow, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -408,4 +408,13 @@ test('laneRow: one word and tone per lane — 먼저! / 비었음 / 든든 / 막
   assert.equal(forced('safe', true).word, '든든', 'a held boss lane is calm green');
   assert.equal(laneRow(v, 9), null);
   assert.equal(laneRow(laneDuel({ ...s, phase: 'wave' }, SIX), 0), null, 'no rows during a raid');
+});
+
+test('bossSpotCall (design loop 291 · 292): the boss call sits on the +2 spot only when that spot is the boss lane pair', () => {
+  const pair = { lane: 2, kind: 'shield' as const, second: { x: 1, y: 1 } };
+  assert.deepEqual(bossSpotCall({ lane: 2, wave: 4 }, pair), { title: '4습격 보스 → 여기!', sub: `${UNIT_DEFS.shield.name} 2겹 · ${UNIT_DEFS.shield.cost * 2}G 한 번에` });
+  assert.equal(bossSpotCall({ lane: 1, wave: 4 }, pair), null, 'another lane: keep the centre banner');
+  assert.equal(bossSpotCall({ lane: 2, wave: 4 }, { lane: 2, kind: 'shield' }), null, 'a single squad spot keeps its own tag');
+  assert.equal(bossSpotCall(null, pair), null);
+  assert.equal(bossSpotCall({ lane: 2, wave: 4 }, null), null);
 });

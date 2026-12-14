@@ -371,6 +371,17 @@ export function bossForecast(s: Pick<LegionState, 'phase' | 'wave'>): { lane: nu
   return lane < 0 ? null : { lane, wave, name: (['위', '가운데', '아래'] as const)[lane] ?? `${lane + 1}번` };
 }
 
+/**
+ * The boss call that lands on the ‘+2’ spot (design loop 291 · 292): when the next raid's boss lane is the one the
+ * two-squad reinforcement points at, the centre banner and the spot tag say the same thing twice, away from where to
+ * tap — one bubble over the spot says where, what and how much instead. Null keeps the old banner.
+ */
+export function bossSpotCall(boss: { lane: number; wave: number } | null, spot: Pick<ReinforceSpot, 'lane' | 'kind' | 'second'> | null): { title: string; sub: string } | null {
+  if (!boss || !spot?.second || spot.lane !== boss.lane) return null;
+  const d = UNIT_DEFS[spot.kind];
+  return { title: `${boss.wave}습격 보스 → 여기!`, sub: `${d.name} 2겹 · ${d.cost * 2}G 한 번에` };
+}
+
 export type RosterTone = 'full' | 'next' | 'empty';
 /**
  * How the ‘우리’ badge beside a lane's duel gauge is drawn (design loop 175 · 176): green with faces when the lane
