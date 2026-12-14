@@ -26,6 +26,16 @@ export function nextStar(correct: number, total: number): NextStar | null {
   return { stars, next, need, label: `★${next}까지 ${need}개`, aria: `별 ${next}개까지 ${need}문제 더` };
 }
 
+/**
+ * Design loop 281 · 282: the next-star goal drawn as a gold star at the end of the catch bar instead of a chip
+ * before it — ‘+n’ above the star while a star is still open, ‘✓’ once all three are won.
+ */
+export function starTick(correct: number, total: number): { tag: string; all: boolean } | null {
+  const star = nextStar(correct, total);
+  if (!star) return null;
+  return star.next === null ? { tag: '✓', all: true } : { tag: `+${star.need}`, all: false };
+}
+
 /** Ribbon text and tone. A first or new record wins over stars; a round with no answers gets an encouraging line. */
 export function resultBanner(score: number, bestBefore: number, stars: number, total: number): { text: string; tone: ResultTone } {
   if (score > 0 && bestBefore <= 0) return { text: '첫 기록!', tone: 'record' };

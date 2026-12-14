@@ -3,7 +3,7 @@ import { REVIEW_COMBO, catchBar, missedWords, reviewPick, trailView } from '../g
 import type { TrailItem } from '../games/answerTrail';
 import { quizDrill, weakOp, weakPill, type QuizTopicScore } from '../games/playHud';
 import { QUIZ_TOPICS, type QuizTopic } from '../games/quizData';
-import { nextStar } from '../lib/resultBadge';
+import { nextStar, starTick } from '../lib/resultBadge';
 
 /**
  * Result trail for 숫자 · 워드 · 상식 (design loop 101 · 102): every answer in order, misses are buttons
@@ -23,8 +23,8 @@ export function AnswerTrail({ trail, math, combo, topics, words, onReview, onDri
   const solved = (t: TrailItem) => math ? `${t.prompt} = ${t.answer}` : t.prompt;
   const answer = (choice: string) => { if (!item) return; const ok = choice === item.answer; setTried({ ok, choice }); onReview(ok); };
   return <div className="at">
-    {(words || math) && onSheet ? (() => { const bar = catchBar(trail), verb = math ? '맞힘' : '잡음', pill = math && weak ? weakPill(weak) : null, star = nextStar(bar.right, bar.total); return <div className="at-row at-catch" role="img" aria-label={`${bar.total}문제 중 ${bar.right}개 ${verb}${star ? `, ${star.aria}` : ''}, 최고 콤보 ${combo}${pill ? `, ${pill.aria}` : ''}`}>
-      <span className="at-n" aria-hidden="true">{bar.right}<small>/{bar.total} {verb}</small>{star ? <em className="at-star" data-all={star.next === null || undefined}>{star.label}</em> : null}</span><span className="at-bar" aria-hidden="true"><i style={{ width: `${Math.round(bar.fill * 100)}%` }}/></span><span className="at-combo" aria-hidden="true">✦{combo}</span>
+    {(words || math) && onSheet ? (() => { const bar = catchBar(trail), verb = math ? '맞힘' : '잡음', pill = math && weak ? weakPill(weak) : null, star = nextStar(bar.right, bar.total), tick = starTick(bar.right, bar.total); return <div className="at-row at-catch" role="img" aria-label={`${bar.total}문제 중 ${bar.right}개 ${verb}${star ? `, ${star.aria}` : ''}, 최고 콤보 ${combo}${pill ? `, ${pill.aria}` : ''}`}>
+      <span className="at-n" aria-hidden="true">{bar.right}<small>/{bar.total} {verb}</small></span><span className="at-bar" data-goal={tick ? true : undefined} aria-hidden="true"><i style={{ width: `${Math.round(bar.fill * 100)}%` }}/>{tick ? <b className="at-goal3" data-all={tick.all || undefined}>★<small>{tick.tag}</small></b> : null}</span><span className="at-combo" aria-hidden="true">✦{combo}</span>
       {pill && weak ? <span className="at-weakp" data-op={weak.sign} aria-hidden="true"><b>{weak.sign}</b>{pill.label}<small>{pill.score}</small></span> : null}
     </div>; })() : (() => { const star = nextStar(view.right, view.total); return <div className="at-row" role="group" aria-label={`푼 순서, ${view.total}문제 중 ${view.right}개 맞힘${star ? `, ${star.aria}` : ''}, 최고 콤보 ${combo}`}>
       <span className="at-n" aria-hidden="true">{view.right}<small>/{view.total} 맞힘</small>{star ? <em className="at-star" data-all={star.next === null || undefined}>{star.label}</em> : null}<span className="at-combo">✦{combo}</span></span>

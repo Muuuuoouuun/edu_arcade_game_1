@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isEmptyRound, medalTier, medalTrack, pauseMedal, pairStars, recordGauge, resultBanner, resultPlan, resultStars, nextStar } from './resultBadge.ts';
+import { isEmptyRound, medalTier, medalTrack, pauseMedal, pairStars, recordGauge, resultBanner, resultPlan, resultStars, nextStar, starTick } from './resultBadge.ts';
 
 test('stars follow accuracy thirds', () => {
   assert.equal(resultStars(0, 0), 0);
@@ -113,4 +113,12 @@ test('nextStar (design loop 261 · 262): agrees with resultStars, counts the ans
     assert.ok(resultStars(c + n.need, total) > n.stars, `${c}/${total} reaches the next star`);
     assert.equal(resultStars(c + n.need - 1, total), n.stars, `${c}/${total} needs exactly ${n.need}`);
   }
+});
+
+test('starTick: the bar-end star says how many more for the next star, ✓ when all three are won (design loop 281 · 282)', () => {
+  const s = nextStar(20, 25)!;
+  assert.deepEqual(starTick(20, 25), { tag: `+${s.need}`, all: false });
+  assert.deepEqual(starTick(25, 25), { tag: '✓', all: true });
+  assert.equal(starTick(0, 0), null);
+  assert.ok(Number(starTick(0, 10)!.tag.slice(1)) >= 1);
 });

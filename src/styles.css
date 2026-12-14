@@ -1566,3 +1566,16 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
   .app-shell main.game-quiz .quiz-aha .quiz-aha-bar{left:60px;right:104px}
   .app-shell main.game-quiz .quiz-aha-next{font-size:15px;right:14px;bottom:6px}
 }
+
+/* Design loop 281 · 282: result catch bar — the next-star goal is a gold star at the bar's end (‘+n’ above it) instead
+   of a chip before it; low landscape trims score and stars so the word cards clear the buttons; desktop results 1.32×. */
+.at-bar[data-goal]{position:relative;overflow:visible;flex-basis:170px;margin-right:12px}
+.at-goal3{position:absolute;right:-12px;top:50%;translate:0 -50%;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(#fff6c8,#f5b621);box-shadow:0 2px 0 #9a5a00,0 0 0 2px #fff8;color:#7a3d00;font:900 15px/1 system-ui,sans-serif}
+.at-goal3 small{position:absolute;bottom:calc(100% + 3px);left:50%;translate:-50% 0;white-space:nowrap;color:#ffe9a6;font:900 11px/1 Pretendard,system-ui,sans-serif;text-shadow:0 1px 0 #0006}
+.at-goal3[data-all]{background:radial-gradient(#fff,#ffd84a)}
+@media (max-height:500px) and (orientation:landscape){
+  .result-stage .rs-score{font-size:46px;margin:0 0 4px}.result-stage .rs-score small{font-size:20px}
+  .result-stage .rs-stars svg{width:26px;height:26px}
+  .result-stage .rs-gauge{margin-bottom:6px}
+}
+@media (min-width:1200px) and (min-height:720px){.dialog.result-stage{zoom:1.32;max-height:calc((100dvh - 24px) / 1.32)}}
