@@ -314,8 +314,11 @@ export function reinforceSpot(s: LegionState, selected: UnitKind, pads: { point:
   const byY = (row: 'front' | 'back') => pads.filter(p => p.row === row).sort((a, b) => a.point.y - b.point.y);
   const front = byY('front'), lane = front.indexOf(pads[danger]), back = byY('back')[lane] ?? pads[danger];
   const mid = { x: Math.round((pads[danger].point.x + back.point.x) / 2), y: pads[danger].point.y };
-  for (const dy of [0, 32, -32, 64, -64]) { // stay in the lane's band
-    const point = { x: mid.x, y: mid.y + dy };
+  // stay in the lane's band; in a raid also step one squad sideways (design loop 271 · 272), so the quick button
+  // finds the next free place after a reinforcement instead of vanishing while gold and room remain.
+  const steps = s.phase === 'wave' ? [0, 48, -48].flatMap(dx => [0, 32, -32, 64, -64].map(dy => [dx, dy])) : [0, 32, -32, 64, -64].map(dy => [0, dy]);
+  for (const [dx, dy] of steps) {
+    const point = { x: mid.x + dx, y: mid.y + dy };
     if (!deploymentIssue(s, kind, point)) {
       const d = UNIT_DEFS[kind];
       const boss = s.phase === 'intermission' && bossForecast(s)?.lane === lane;

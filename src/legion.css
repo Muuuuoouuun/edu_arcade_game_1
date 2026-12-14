@@ -428,3 +428,7 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-pause-sheet .ls-plan-row.ls-act:active{transform:translateY(2px);box-shadow:0 2px 0 #0e3a20}
 .legion-pause-sheet .ls-plan-row.ls-act:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .legion-pause-sheet .ls-plan-row.ls-act>span:nth-child(2){word-break:keep-all;line-height:1.25;min-width:0}
+/* Design loop 271 · 272: one-tap reinforce says what joined — ‘+3 방패병’ floats over the new squad for 0.9 s. */
+.legion-game .legion-board-wrap .legion-pop{position:absolute;z-index:6;transform:translate(-50%,-50%);padding:3px 9px;border-radius:10px;background:#1b3a30;border:2px solid #7dffb0;color:#b9ffd4;font:900 13px/1 system-ui;white-space:nowrap;pointer-events:none;animation:legion-pop .9s ease-out forwards}
+@keyframes legion-pop{0%{opacity:0;translate:0 8px}20%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0;translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.legion-game .legion-board-wrap .legion-pop{animation:none}}

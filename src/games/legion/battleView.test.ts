@@ -354,6 +354,14 @@ test('quickReinforce: the reinforceSpot squad in one tap, with how many the gold
   const after = actLegion(raid(473), { type: 'deploy', kind: q.kind, point: q.point });
   assert.equal(after.units.length, 21, 'one tap = one squad on the spot');
   assert.equal(after.coins, 473 - UNIT_DEFS.shield.cost);
+  const again = quickReinforce(after, 'shield', SIX, 24);
+  assert.ok(again, 'design loop 271 · 272: the button stays after one reinforcement while gold and room remain');
+  assert.equal(again!.count, 1);
+  assert.notDeepEqual(again!.point, q.point, 'a new place beside the first squad');
+  assert.equal(Math.abs(again!.point.x - q.point.x), 48, 'one squad sideways, same lane band');
+  const twice = actLegion(after, { type: 'deploy', kind: again!.kind, point: again!.point });
+  assert.equal(twice.units.length, 24, 'the second tap deploys too');
+  assert.equal(quickReinforce(twice, 'shield', SIX, 24), null, 'army full: the button goes');
   assert.equal(quickReinforce(raid(80), 'shield', SIX, 24), null, 'nothing to buy');
   assert.equal(quickReinforce(createLegion(), 'shield', SIX, 24), null, 'only during a raid');
   assert.equal(squadQuiet({ alive: 3, total: 3, fill: .95, low: false }), true);
