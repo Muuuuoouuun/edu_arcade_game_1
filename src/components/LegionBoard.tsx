@@ -5,7 +5,7 @@ import type { SpriteAsset } from '../games/defense/art';
 import { DEPLOY, LANES, UNIT_DEFS, WORLD } from '../games/legion/data';
 import { deploymentIssue } from '../games/legion/engine';
 import { legionStatus } from '../games/legion/status';
-import { laneDuel, laneLeft, laneCalm, raidBoss, rosterTone, squadQuiet, type SquadHealth } from '../games/legion/battleView';
+import { laneDuel, laneLeft, laneRow, raidBoss, squadQuiet, type LaneTone, type SquadHealth } from '../games/legion/battleView';
 import { legionWolfAsset, legionWolfDirectionalAsset, LEGION_WOLF_SIZE, LEGION_WOLF_DIRECTIONS, WOLF_BASE, WOLF_DIRECTIONAL_HIT, WOLF_DIRECTIONAL_WALK, WOLF_ILLUSTRATION, WOLF_WALK } from '../games/legion/wolfMotion';
 import { legionShieldAsset, LEGION_SHIELD_ATLAS } from '../games/legion/shieldMotion';
 import { advanceShieldMotion, legionShieldDisplayAsset, LEGION_SHIELD_WALK_ATLAS } from '../games/legion/shieldWalk';
@@ -16,6 +16,7 @@ import '../legion-board.css';
 type Props = { state:LegionState; selected:UnitKind|null; onPlace:(point:Point)=>void; onInspect?:(id:number)=>void; disabled:boolean; reducedMotion:boolean };
 type Viewport = {width:number;height:number;scale:number;x:number;y:number};
 const TAU=Math.PI*2;
+const LANE_TONE:Record<LaneTone,string>={next:'#ff5a4a',boss:'#ff5a4a',open:'#ff5a4a',calm:'#8a9a94',safe:'#3fd18a',thin:'#f2b33a'};
 const ENEMY_INDEX:Record<MonsterKind,number>={sprout:8,wood:9,stone:11,metal:12,frostwolf:19,boss:14};
 const BAKED:Partial<Record<MonsterKind,{file:string;crop:[number,number,number,number];span:number}>>={
  wood:{file:'wood-soldier',crop:[0,8,384,364],span:360},stone:{file:'stone-golem',crop:[22,68,340,255],span:260},
@@ -153,25 +154,23 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
   const mouth=LANES[lane][0].y;
   if(status.preview){
    const f=status.forecast[lane];if(!f)return;
-   const items=f.kinds.slice(0,2),h=60,x=0,y=lane===0?mouth+34:Math.min(mouth,650)-h-34;
-   const widths=items.map(k=>54+ctx.measureText(`×${k.count}`).width+14);const w=18+widths.reduce((a,b)=>a+b,0)+(f.heavy?40:0);
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w-h/2,y);ctx.arc(x+w-h/2,y+h/2,h/2,-Math.PI/2,Math.PI/2);ctx.lineTo(x,y+h);ctx.closePath();
-   ctx.fillStyle='rgba(36,42,46,.9)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#d6a548';ctx.stroke();
-   let cx=x+16;
-   items.forEach((k,i)=>{
-    const fake={x:0,y:0,id:-1-i,kind:k.kind,hp:1,maxHp:1,lane,progress:0,cooldown:0,hit:0,slow:0,facing:1} as Monster;
-    const size=k.kind==='boss'?52:44;
-    if(!renderAsset(ctx,monsterAsset(fake,reduced,size),cx+24,y+h-6,size))oval(ctx,cx+24,y+h/2,14,14,'#b8c78a');
-    ctx.fillStyle='#ffe8a8';ctx.fillText(`×${k.count}`,cx+52,y+h/2+1);cx+=widths[i];
-   });
-   if(duel?.lanes[lane]?.boss){ // 보스 예고 (design loop 143 · 144): red ring round the chip and a ‘보스 ♥20’ tag after it
-    ctx.save();ctx.lineWidth=7;ctx.strokeStyle='#ff5a4a';ctx.shadowColor='#ff3a2a';ctx.shadowBlur=18;ctx.beginPath();ctx.roundRect(x-2,y-6,w+8,h+12,(h+12)/2);ctx.stroke();ctx.restore();
-    ctx.save();ctx.font='900 24px Pretendard,system-ui,sans-serif';const tag='보스 ♥20',tw=ctx.measureText(tag).width+30,tx=x+w+18,ty=y+h/2-19;
-    ctx.fillStyle='#fff0f0';ctx.strokeStyle='#ff5a4a';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(tx,ty,tw,38,19);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#c8283a';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tag,tx+15,ty+20);ctx.restore();
+   // One row per lane (design loop 279 · 280): [적 ×n] vs 우리 N [상태] — forecast, duel and roster in one line.
+   const row=duel?laneRow(duel,lane):null,total=f.kinds.reduce((sum,k)=>sum+k.count,0),lead=f.kinds[0];
+   const h=64,x=0,w=row?410:200,y=lane===0?mouth+34:Math.min(mouth,650)-h-34,col=row?LANE_TONE[row.tone]:'#d6a548';
+   ctx.save();ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(x-30,y+5,w+30,h,h/2);ctx.fill();
+   ctx.fillStyle='rgba(28,34,38,.93)';ctx.beginPath();ctx.roundRect(x-30,y,w+30,h,h/2);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=col;ctx.stroke();
+   if(row?.tone==='boss'||row?.tone==='next'){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=reduced?0:16;ctx.stroke();ctx.restore();}
+   if(lead){const fake={x:0,y:0,id:-1,kind:lead.kind,hp:1,maxHp:1,lane,progress:0,cooldown:0,hit:0,slow:0,facing:1} as Monster;
+    if(!renderAsset(ctx,monsterAsset(fake,reduced,46),32,y+h-8,46))oval(ctx,32,y+h/2,14,14,'#b8c78a');}
+   ctx.fillStyle='#ffd0c8';ctx.font='900 30px system-ui';ctx.fillText(`×${total}`,60,y+h/2+1);
+   if(row){
+    ctx.fillStyle='#ffe8a8';ctx.font='900 22px system-ui';ctx.fillText('vs',148,y+h/2+1);
+    ctx.font='900 28px Pretendard,system-ui,sans-serif';ctx.fillStyle=row.ours?'#b9ffd4':'#9fb3ad';ctx.fillText(`우리 ${row.ours}`,182,y+h/2+1);
+    ctx.font='900 26px Pretendard,system-ui,sans-serif';const pw=ctx.measureText(row.word).width+28;
+    ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(w-pw-10,y+11,pw,h-22,(h-22)/2);ctx.fill();
+    ctx.fillStyle=row.tone==='calm'||row.tone==='thin'?'#14211f':'#fff';ctx.fillText(row.word,w-pw+4,y+h/2+1);
    }
-   if(f.heavy){oval(ctx,cx+14,y+h/2,16,16,'#e0483a');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 24px system-ui';ctx.fillText('!',cx+14,y+h/2+1);ctx.textAlign='left';ctx.font='900 30px system-ui';}
-   const d=duel?.lanes[lane];if(d){const tone=rosterTone(duel!,lane);duelGauge(ctx,d,6,y+h+10,duel!.next?.lane===lane,laneCalm(duel!,lane));if(tone==='full')rosterBadge(ctx,d.roster,6+330+12,y+h+10+17);}
+   ctx.restore();
    return;
   }
   // Raid: monster portrait + count left + a bar that drains as the lane is cleared (cycle 44).
@@ -193,46 +192,6 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
   const bx=x+60+tw+10,bw=40;round(ctx,bx,y+h/2-5,bw,10,5,'#ffffff30','#0000');
   if(left.fill>0)round(ctx,bx,y+h/2-5,Math.max(10,bw*left.fill),10,5,hot?'#ffd0b8':'#ffe39a','#0000');
  });
- ctx.restore();
-}
-
-/** Prep lane duel (design loop 103 · 104): tug-of-war of the placed army against the coming raid, a ⚔ medal at the line. */
-function duelGauge(ctx:CanvasRenderingContext2D,d:{share:number;state:'open'|'thin'|'safe';boss?:boolean},x:number,y:number,next:boolean,calm=false){
- const w=330,h=34,line=x+w*d.share;
- ctx.save();
- ctx.fillStyle='#0008';ctx.beginPath();ctx.roundRect(x,y+5,w,h,h/2);ctx.fill();
- ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.save();ctx.clip();
- const red=ctx.createLinearGradient(0,y,0,y+h);red.addColorStop(0,calm?'#647780':'#ff7a6a');red.addColorStop(1,calm?'#38474e':'#c8283a');ctx.fillStyle=red;ctx.fillRect(x,y,w,h);
- if(d.share>0){const teal=ctx.createLinearGradient(0,y,0,y+h);teal.addColorStop(0,'#5ee0d0');teal.addColorStop(1,'#1b9e93');ctx.fillStyle=teal;ctx.fillRect(x,y,line-x,h);}
- const danger=d.boss&&d.state!=='safe';
- ctx.restore();ctx.lineWidth=next||danger?6:4;ctx.strokeStyle=danger?'#ffe08a':next?'#ffd23f':'#e8c46a';ctx.stroke();
- const label=danger?'보스 위험!':d.state==='open'?(calm?'비었음':next?'무방비 · 먼저!':'무방비'):d.state==='thin'?'막는 중':'든든';
- ctx.font='900 21px Pretendard,system-ui,sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#0009';ctx.shadowOffsetY=2;
- if(d.share<.5){ctx.textAlign='right';ctx.fillText(label,x+w-16,y+h/2+1);}else{ctx.textAlign='left';ctx.fillText(label,x+16,y+h/2+1);}
- ctx.shadowColor='transparent';
- const mx=Math.max(x+22,Math.min(x+w-22,line)),my=y+h/2;
- const gold=ctx.createRadialGradient(mx,my-6,2,mx,my,22);gold.addColorStop(0,'#fff3c4');gold.addColorStop(1,'#e8a72a');
- ctx.beginPath();ctx.arc(mx,my,21,0,TAU);ctx.fillStyle=gold;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#6b4310';ctx.stroke();
- ctx.fillStyle='#5a2d00';ctx.textAlign='center';ctx.font='900 22px system-ui';ctx.fillText('⚔',mx,my+1);
- ctx.restore();
-}
-
-/** 길마다 '우리' badge (design loop 131 · 132): who holds this lane, faces × soldiers. Since 227 · 228 only lanes with troops get one. */
-function rosterBadge(ctx:CanvasRenderingContext2D,roster:{kind:UnitKind;count:number}[],x:number,cy:number){
- const h=40,y=cy-h/2,face=32;
- ctx.save();ctx.font='900 19px Pretendard,system-ui,sans-serif';ctx.textBaseline='middle';
- const tag='우리',tw=ctx.measureText(tag).width,empty=roster.length===0,emptyText='비었음!',ew=ctx.measureText(emptyText).width;
- const parts=roster.map(r=>({r,lw:ctx.measureText(`×${r.count}`).width}));
- const w=12+tw+10+(empty?ew:parts.reduce((a,p)=>a+face+2+p.lw+10,0)-10)+14;
- ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(x,y+5,w,h,h/2);ctx.fill();
- const g=ctx.createLinearGradient(0,y,0,y+h);if(empty){g.addColorStop(0,'#c94a52');g.addColorStop(1,'#7c1f28');}else{g.addColorStop(0,'#46a069');g.addColorStop(1,'#1f5e3a');}
- ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=empty?'#ffd6d6':'#d6ffe2';ctx.stroke();
- ctx.fillStyle='#ffe9a6';ctx.textAlign='left';ctx.font='900 15px Pretendard,system-ui,sans-serif';ctx.fillText(tag,x+12,cy+1);
- let cx=x+12+tw+10;ctx.font='900 19px Pretendard,system-ui,sans-serif';ctx.fillStyle='#fff';
- if(empty)ctx.fillText(emptyText,cx,cy+1);
- else for(const p of parts){ctx.save();ctx.beginPath();ctx.arc(cx+face/2,cy,face/2,0,TAU);ctx.fillStyle='#ffffff33';ctx.fill();ctx.clip();
-  const art=p.r.kind==='shield'?legionShieldDisplayAsset(null,true,undefined,false,face*1.3):spriteAsset(UNIT_DEFS[p.r.kind].sprite);if(!renderAsset(ctx,art,cx+face/2,cy+face*.62,face*1.3))oval(ctx,cx+face/2,cy,10,10,'#cfe');ctx.restore();
-  ctx.fillStyle='#fff';ctx.fillText(`×${p.r.count}`,cx+face+2,cy+1);cx+=face+2+p.lw+10;}
  ctx.restore();
 }
 

@@ -394,6 +394,26 @@ export function laneCalm(view: DuelView, lane: number): boolean {
   return d.state === 'open' && d.roster.length === 0 && !d.boss;
 }
 
+export type LaneTone = 'next' | 'boss' | 'calm' | 'safe' | 'thin' | 'open';
+export type LaneRow = { tone: LaneTone; word: string; ours: number };
+
+/**
+ * Design loop 279 · 280: the prep forecast, duel gauge and ‘우리’ badge merge into one row per lane —
+ * `[적 ×n] vs 우리 N [상태]`. One word and one colour per lane: a boss lane not yet held says ‘보스!’, the lane the
+ * hint points at says ‘먼저!’, other empty lanes stay calm ‘비었음’, then 든든 / 막는 중 / 무방비 from the duel.
+ */
+export function laneRow(view: DuelView, lane: number): LaneRow | null {
+  const d = view.lanes[lane];
+  if (!d) return null;
+  const ours = d.roster.reduce((sum, r) => sum + r.count, 0);
+  const tone: LaneTone = d.boss && d.state !== 'safe' ? 'boss'
+    : view.next?.lane === lane ? 'next'
+    : laneCalm(view, lane) ? 'calm'
+    : d.state;
+  const word = { boss: '보스!', next: '먼저!', calm: '비었음', safe: '든든', thin: '막는 중', open: '무방비' }[tone];
+  return { tone, word, ours };
+}
+
 export type QuickReinforce = { kind: UnitKind; point: Point; lane: number; count: number; text: string; aria: string };
 
 /**

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, laneRow, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -385,4 +385,27 @@ test('laneCalm: one red lane to fill first, other empty lanes calm, boss and fil
   assert.deepEqual([0, 1, 2].map(i => laneCalm(boss, i)), [false, false, false], 'a boss lane stays red');
   assert.deepEqual([0, 1, 2].map(i => laneCalm({ ...v, next: null }, i)), [false, false, false], 'nothing to point at: plain colours');
   assert.equal(laneCalm({ lanes: [], heavy: null, next: null }, 0), false);
+});
+
+test('laneRow: one word and tone per lane — 먼저! / 비었음 / 든든 / 막는 중 / 보스! (design loop 279 · 280)', () => {
+  const s = createLegion();
+  const v = laneDuel(s, SIX), lane = v.next!.lane;
+  const rows = [0, 1, 2].map(i => laneRow(v, i)!);
+  assert.equal(rows[lane].tone, 'next');
+  assert.equal(rows[lane].word, '먼저!');
+  assert.equal(rows[lane].ours, 0);
+  for (const i of [0, 1, 2]) if (i !== lane && !v.lanes[i].boss) assert.deepEqual(rows[i], { tone: 'calm', word: '비었음', ours: 0 });
+  const one = actLegion(s, { type: 'deploy', kind: 'shield', point: SIX[lane].point });
+  const v1 = laneDuel(one, SIX), r1 = laneRow(v1, lane)!;
+  assert.ok(r1.ours > 0, 'placed soldiers are counted');
+  assert.ok(['safe', 'thin', 'next'].includes(r1.tone));
+  assert.equal(r1.word, { safe: '든든', thin: '막는 중', next: '먼저!' }[r1.tone as 'safe']);
+  const forced = (state: 'safe' | 'thin' | 'open', boss = false) => laneRow({ ...v, next: null, lanes: v.lanes.map(d => ({ ...d, state, boss })) }, lane)!;
+  assert.equal(forced('safe').word, '든든');
+  assert.equal(forced('thin').word, '막는 중');
+  assert.equal(forced('open').word, '무방비', 'with no lane to point at, empty lanes keep the plain word');
+  assert.equal(forced('thin', true).word, '보스!');
+  assert.equal(forced('safe', true).word, '든든', 'a held boss lane is calm green');
+  assert.equal(laneRow(v, 9), null);
+  assert.equal(laneRow(laneDuel({ ...s, phase: 'wave' }, SIX), 0), null, 'no rows during a raid');
 });
