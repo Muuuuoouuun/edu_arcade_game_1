@@ -114,3 +114,10 @@ export function cardStar(p:FrontierProgress,theme:FrontierTheme,mode:Mode):CardS
  if(stars<3){const s=createFrontier(mode),solo=mode==='solo',need=Math.ceil((solo?Math.max(1,s.hero.maxHp):s.coreHp)*STAR_SHARES[stars-1]);short=solo?`체력 ${need}+`:`성문 ${need}+`;next=`${short} ${solo?'남기기':'지키기'}`;}
  return {earned:true,stars,text:`★ ${stars}/3`,label:`이 지도 별 ${stars}개${next?`, 다음 별은 ${next}`:', 별 모두 모음'}`,next,short};
 }
+
+/**
+ * Design loop 287 · 288: whether a lobby card wears a star badge in its top-right corner — earned stars, or the
+ * ‘돌파하면 ★’ badge on the card to play next. On a low landscape screen such a card shows its control tag
+ * (탭 · 조이스틱) as the icon only, so the two never touch.
+ */
+export function cardHasBadge(star:CardStar,isNext:boolean):boolean{return star.earned||isNext;}

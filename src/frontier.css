@@ -751,3 +751,20 @@
 @keyframes fr-fix-in{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.fr-fix{animation:none}}
 @media(min-width:1000px) and (min-height:700px){.fr-result[data-kind=lost] .fr-center:has(.fr-fix){zoom:1.25}}
+
+/* Design loop 287 · 288: lobby legibility — on a low landscape screen a card with a star badge shows its control
+   tag as the icon only (the two used to touch); ‘다음 …’ is 12px everywhere; desktop cards get larger text. */
+.fl .fl-star[data-earned] .fl-next{font-size:12px}
+.fl-next{font-size:12px}
+@media (max-height:500px) and (orientation:landscape){
+  .fl .fl-ctl[data-compact]{gap:0;padding:0 6px}
+  .fl .fl-ctl[data-compact] .fl-ctl-t{display:none}
+}
+@media (min-width:1000px) and (min-height:700px){
+  .fl .fl-ctl{height:30px;padding:0 11px 0 7px;font-size:14px}
+  .fl .fl-star{height:36px;padding:0 14px 0 6px;font-size:15px}
+  .fl .fl-star[data-earned] .fl-next{font-size:14px}
+  .fl .fl-stars{font-size:19px}
+  .fl .fl-card .fl-obj>span{font-size:17px}
+  .fl .fl-card .fl-obj small{font-size:13px}
+}

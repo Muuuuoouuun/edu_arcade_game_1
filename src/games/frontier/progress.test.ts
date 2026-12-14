@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {briefingView,cardStar,entryReach,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier,recordReach} from './progress.ts';
+import {briefingView,cardHasBadge,cardStar,entryReach,firstVisit,frontierTally,lobbyCards,mapModeClears,mapTab,modeMapClears,modeObjectives,parseProgress,recordFrontier,recordReach} from './progress.ts';
 
 test('parseProgress keeps valid counts and drops junk',()=>{
  assert.deepEqual(parseProgress(null),{});
@@ -136,4 +136,14 @@ test('recordReach (design loop 255 · 256): keeps the furthest solo run, old sav
  assert.deepEqual(parseProgress(JSON.stringify({forest:{solo:{plays:4,clears:0,reach:5},defense:{plays:1,clears:0,reach:5}}})),{forest:{solo:{plays:4,clears:0,reach:5},defense:{plays:1,clears:0}}});
  assert.equal(parseProgress(JSON.stringify({forest:{solo:{plays:1,clears:0,reach:99}}})).forest?.solo?.reach,10);
  assert.equal(parseProgress(JSON.stringify({forest:{solo:{plays:1,clears:0,reach:'x'}}})).forest?.solo?.reach,undefined);
+});
+
+test('cardHasBadge: earned stars or the next card wear the corner badge, so its control tag goes icon-only (design loop 287 · 288)', () => {
+  const fresh = parseProgress(null);
+  const none = cardStar(fresh, 'forest', 'defense');
+  assert.equal(cardHasBadge(none, false), false, 'an unplayed card that is not next keeps the full control tag');
+  assert.equal(cardHasBadge(none, true), true, 'the next card shows ‘돌파하면 ★’');
+  const won = recordFrontier(fresh, 'forest', 'defense', 'clear', 2);
+  assert.equal(cardStar(won, 'forest', 'defense').earned, true);
+  assert.equal(cardHasBadge(cardStar(won, 'forest', 'defense'), false), true, 'a cleared card shows its stars');
 });

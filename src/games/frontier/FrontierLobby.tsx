@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {MODES,type Mode} from './engine';
 import {FRONTIER_THEMES,type FrontierTheme} from './themes';
-import {cardStar,firstVisit,frontierTally,lobbyCards,mapTab,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
+import {cardHasBadge,cardStar,firstVisit,frontierTally,lobbyCards,mapTab,modeObjectives,type BriefingView,type FrontierProgress,type ObjectiveChip} from './progress';
 import {ACT_ICON_PATH,type FrontierResult,type Tactic} from './resultView';
 
 const svg=(children:ReactNode)=><svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
@@ -40,9 +40,9 @@ export function FrontierLobby({theme,progress,onTheme,onChoose}:{theme:FrontierT
     <img className="fl-scene" src={`/frontier/${theme}-${c.mode}.jpg`} alt="" draggable={false}/>
     <span className="fl-shade" aria-hidden="true"/>
     <span className="fl-fx" aria-hidden="true"><i/><i/><i/><i/></span>
-    <span className="fl-ctl" aria-hidden="true">{CONTROL[c.mode].icon}{CONTROL[c.mode].text}</span>
+    <span className="fl-ctl" data-compact={cardHasBadge(star,c.next)||undefined} aria-hidden="true">{CONTROL[c.mode].icon}<span className="fl-ctl-t">{CONTROL[c.mode].text}</span></span>
     {c.isNew?<span className="fl-new" aria-hidden="true">NEW</span>:null}
-    {star.earned||c.next?<span className="fl-star" data-earned={star.earned||undefined} data-new={c.isNew||undefined} aria-hidden="true">{star.earned?<span className="fl-stars">{[0,1,2].map(k=><b key={k} data-on={k<star.stars||undefined}>★</b>)}</span>:<><i>☆</i>{star.text}</>}{star.short?<span className="fl-next">다음 <b>{star.short}</b></span>:null}</span>:null}
+    {cardHasBadge(star,c.next)?<span className="fl-star" data-earned={star.earned||undefined} data-new={c.isNew||undefined} aria-hidden="true">{star.earned?<span className="fl-stars">{[0,1,2].map(k=><b key={k} data-on={k<star.stars||undefined}>★</b>)}</span>:<><i>☆</i>{star.text}</>}{star.short?<span className="fl-next">다음 <b>{star.short}</b></span>:null}</span>:null}
     {c.next&&first?<span className="fl-bubble" aria-hidden="true">처음이라면 여기부터!</span>:null}
     <span className="fl-body" aria-hidden="true">
      <span className="fl-id"><i className="fl-emb">{EMBLEM[c.mode]}</i><b>{m.name}</b>{c.next?null:<i className="fl-pl">{PLAY}</i>}</span>
