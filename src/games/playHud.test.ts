@@ -426,3 +426,17 @@ test('pairNumber · matchedShelf (design loop 257 · 258): found order numbers, 
   assert.deepEqual(matchedShelf(cards, []), { rows: [], empty: MEMORY_PAIRS, label: `찾은 단어 0/${MEMORY_PAIRS}` });
   assert.equal(matchedShelf(cards, [99]).rows.length, 0, 'unknown pairs are skipped');
 });
+
+test('일시정지 v4 (design loop 269 · 270): the pause sheet scales up only on a large screen', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const at = css.indexOf('/* Design loop 269 · 270');
+  assert.ok(at > 0, 'the 269 · 270 block exists');
+  const block = css.slice(at, css.indexOf('\n}\n', at) + 2);
+  assert.match(block, /@media \(min-width:1000px\) and \(min-height:640px\)\{/);
+  for (const part of ['ps-ribbon', 'ps-chips', 'ps-medal', 'ps-tip', 'ps-go']) assert.match(block, new RegExp(`\\.dialog\\.play-sheet>\\.${part}[,{]`), `${part} scales`);
+  assert.match(block, />\.ps-go\{zoom:1\.45\}/);
+  assert.match(block, /\.dialog\.play-sheet \.ps-corner\{zoom:1\.3\}/);
+  const phone = css.match(/@media\(max-height:430px\)\{\.dialog\.play-sheet[^\n]*/)?.[0] ?? '';
+  assert.ok(phone && !phone.includes('zoom'), 'the short-phone block has no zoom');
+});

@@ -1547,3 +1547,8 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 .at-star{display:inline-flex;align-items:center;margin:0 4px 0 6px;padding:1px 8px;border-radius:10px;background:linear-gradient(#fff3b0,#ffcf3f);color:#5a3a00;font:900 12px/18px Pretendard,system-ui,sans-serif;font-style:normal;box-shadow:0 2px 0 #b8860b;white-space:nowrap;vertical-align:2px}
 .at-star[data-all]{background:linear-gradient(#fff,#ffe27a)}
 @media(max-width:560px){.at-star{font-size:11px;line-height:16px;padding:0 6px}}
+/* Design loop 269 · 270 · 일시정지 v4: on a large screen the pause sheet scales up instead of staying phone-sized */
+@media (min-width:1000px) and (min-height:640px){
+  .dialog.play-sheet>.ps-ribbon,.dialog.play-sheet>.ps-chips,.dialog.play-sheet>.ps-medal,.dialog.play-sheet>.ps-tip,.dialog.play-sheet>.ps-go{zoom:1.45}
+  .dialog.play-sheet .ps-corner{zoom:1.3}
+}
