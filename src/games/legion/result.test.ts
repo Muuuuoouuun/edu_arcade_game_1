@@ -137,14 +137,15 @@ test('legionResult: a boss breach points at the boss lane and explains the ❤20
   assert.deepEqual(r.heartRule, ['보스 ❤20', '일반 ❤1']);
   assert.equal(r.toWin, 1, 'fell on the last raid');
   assert.equal(r.promise, '위 길 방패 2겹!', 'the retry button carries the lane plan');
-  assert.deepEqual(r.laneNeed, { lane: 0, kind: 'shield', text: '위 길 +1' }, 'the squad strip shows the slot, not the sentence again');
+  assert.deepEqual(r.laneNeed, { lane: 0, kind: 'shield', text: '위 길 방패 2겹', call: '여기 방패 2겹!' }, 'the plan sits on the map at the broken lane (design loop 283 · 284)');
+  assert.ok(r.say.includes('2겹') && r.laneNeed!.text.includes('2겹'), 'strip, map and button agree on the count');
   const plain = legionResult({ phase: 'lost', wave: 3, kills: 90, breaches: [1, 3, 0], opening: mixed }, 37);
   assert.equal(plain.bossLane, null);
   assert.equal(plain.heartRule, null);
   assert.equal(plain.toWin, 2);
   assert.equal(plain.promise, '가운데 길에 전열!');
   assert.equal(plain.laneCall, '가운데 길로 3마리!');
-  assert.deepEqual(plain.laneNeed, { lane: 1, kind: 'shield', text: '가운데 길 +1' });
+  assert.deepEqual(plain.laneNeed, { lane: 1, kind: 'shield', text: '가운데 길 전열 +1', call: '여기 전열 +1!' });
   const squad = legionResult({ phase: 'lost', wave: 4, kills: 200, breaches: [1, 0, 0], opening: { ...mixed, coins: 300 }, bossLane: 0 }, 37);
   assert.equal(squad.hintKind, 'squad', 'unspent gold still comes first');
   assert.equal(squad.laneCall, '보스가 위 길로!');

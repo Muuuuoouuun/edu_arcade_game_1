@@ -270,7 +270,7 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         {r.breaches.map((n,i)=>{const p=LANES[i][1];return <span key={i} className="lr-pin" data-hot={r.hotLane===i||undefined} data-boss={r.bossLane===i||undefined} data-zero={n===0&&r.bossLane!==i||undefined} style={{left:`${p.x/WORLD.width*100}%`,top:`${p.y/WORLD.height*100}%`}}>{r.bossLane===i?<span aria-hidden="true">👑</span>:n===0?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>:n}</span>;})}
         {r.heartRule?<span className="lr-rule" aria-label={`보스 1마리는 마을 체력 20, 일반 몬스터는 1`}><i aria-hidden="true">👑</i><span aria-hidden="true">{r.heartRule[0]}</span><s aria-hidden="true">·</s><span aria-hidden="true">{r.heartRule[1]}</span></span>:null}
         <span className="lr-village" aria-hidden="true" style={{left:`${LANES[1][5].x/WORLD.width*100}%`,top:`${LANES[1][5].y/WORLD.height*100}%`}}/>
-        {hot&&r.laneCall?<span className="lr-call" aria-hidden="true" style={{left:`${hot.x/WORLD.width*100}%`,top:`${hot.y/WORLD.height*100}%`}}>{r.laneCall}</span>:null}
+        {hot&&!move&&r.laneNeed?<span className="lr-call" data-need="" aria-hidden="true" style={{left:`${hot.x/WORLD.width*100}%`,top:`${hot.y/WORLD.height*100}%`}}><span className="lr-call-tok"><LegionPortrait kind={r.laneNeed.kind} index={UNIT_DEFS[r.laneNeed.kind].sprite}/></span><span>{r.laneNeed.call}<small>다음 판 작전</small></span></span>:hot&&r.laneCall?<span className="lr-call" aria-hidden="true" style={{left:`${hot.x/WORLD.width*100}%`,top:`${hot.y/WORLD.height*100}%`}}>{r.laneCall}</span>:null}
         {move&&gp?<><span className="lr-ghost" aria-hidden="true" style={{left:`${gp.x/WORLD.width*100}%`,top:`${gp.y/WORLD.height*100}%`}}><LegionPortrait kind={move.kind} index={UNIT_DEFS[move.kind].sprite}/><b>+</b></span><span className="lr-next" aria-hidden="true" style={{left:`${gp.x/WORLD.width*100}%`,top:`${gp.y/WORLD.height*100}%`}}>다음엔 여기! {UNIT_DEFS[move.kind].name}</span></>:null}
         <figcaption>뚫린 적</figcaption>
       </figure>
@@ -278,7 +278,7 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         <span className="lr-squad-t" aria-hidden="true">출전</span>
         {r.squad.map(u=><span key={u.kind} className="lr-tok" aria-hidden="true"><LegionPortrait kind={u.kind} index={UNIT_DEFS[u.kind].sprite}/><b>×{u.n}</b></span>)}
         {r.need?<span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.need} index={UNIT_DEFS[r.need].sprite}/></span>:null}
-        {!move&&r.laneNeed?<><span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.laneNeed.kind} index={UNIT_DEFS[r.laneNeed.kind].sprite}/></span><span className="lr-lane-need" aria-hidden="true">{r.laneNeed.text}<small>다음 판 작전</small></span></>:null}
+        {!move&&r.laneNeed?<><span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.laneNeed.kind} index={UNIT_DEFS[r.laneNeed.kind].sprite}/></span></>:null}
         {move?<div className="lr-plan"><span className="lr-sr">{r.hint} </span><em aria-hidden="true">다음 판 작전 · 지도에 표시</em><ol>{move.plan.map(t=><li key={t}>{t}</li>)}</ol></div>:<p><span className="lr-sr">{r.won?`마을 체력 ${state.hp}/20. `:''}{r.hint}</span>{r.laneNeed?null:<span aria-hidden="true">{r.say}</span>}</p>}
       </div>
       {saveFailed?<p className="lr-save" role="status">기록을 저장하지 못했어요</p>:null}
