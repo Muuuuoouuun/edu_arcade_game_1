@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
-import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT } from '../games/race/engine';
+import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, raceLap, racePlace, raceScore, RACE_LENGTH, RACE_LIMIT, SLOW_SECONDS } from '../games/race/engine';
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
 import { RACE_PICTURES } from '../games/race/render';
-import { lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, pickUrgency, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady, trackLoad } from '../games/race/raceView';
+import { lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, pickUrgency, slowLeft, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady, trackLoad } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -52,6 +52,7 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
   });
 
   const urgency = playing ? pickUrgency(s) : null;
+  const missing = missCard(s);
   return <main id="main" className="race-page">
     <div className="race-title"><button className="back-button" onClick={playing || s.phase === 'countdown' ? game.pause : onExit}><Icon name="back"/>게임으로</button><h1>사이언스 카트</h1><span className="race-clock" aria-label="주행 시간">{time(s.elapsed)} <small>/ {time(RACE_LIMIT)}</small></span></div>
     <section className={`race-stage ${s.boost > 0 ? 'boosting' : ''}`} aria-label="사이언스 카트 레이스">
@@ -66,14 +67,14 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
       </div>
       {playing || s.phase === 'paused' ? <>
         {gate ? <div className="race-question" key={gate.question.id} data-urgent={urgency?.urgent || undefined}>{(() => { const ring = gateRing(s); return ring ? <span className="race-ring" aria-hidden="true" style={{ ['--fill' as string]: `${ring.fill * 100}%` }}><b>{ring.metres}<small>m</small></b></span> : null; })()}<p>아이템 상자까지 <strong>{Math.max(0, Math.ceil((gate.at - s.distance) * METERS_PER_UNIT))} m</strong></p><h2 aria-live="polite">{gate.question.prompt}</h2>{!showChoices && playing ? <span className="race-read-first">먼저 문제를 읽어요. 곧 정답 상자가 나타나요!</span> : null}</div> : !s.notice ? <div className="race-next-gate">{nextGate ? `다음 아이템 상자까지 ${Math.ceil((nextGate.at - s.distance) * METERS_PER_UNIT)} m` : '마지막 스퍼트! 결승선까지 달려요!'}</div> : null}
-        {s.notice ? (() => { const aha = missCard(s); return aha ? <div className={`race-notice wrong race-aha ${gate ? 'below-question' : ''}`} role="status"><em className="race-stamp" aria-hidden="true">{s.notice.title}</em><strong>정답은 <i data-lane={LANE_TONES[aha.lane]}>{aha.lane + 1}</i> {aha.answer}</strong><p>{aha.explanation}</p></div> : <div className={`race-notice ${s.notice.kind} ${gate ? 'below-question' : ''}`} role="status"><strong>{s.notice.title}</strong><p>{s.notice.body}</p></div>; })() : null}
+        {s.notice ? (() => { const aha = missing; return aha ? <div className={`race-notice wrong race-aha ${gate ? 'below-question' : ''}`} role="status"><strong>정답은 <i data-lane={LANE_TONES[aha.lane]}>{aha.lane + 1}</i> {aha.answer}</strong><p>{aha.explanation}</p>{s.slow > 0 ? <span className="race-aha-slow" aria-hidden="true" style={{ ['--slow' as string]: slowLeft(s) }}><b>🐢 감속 {SLOW_SECONDS}초</b><i/></span> : null}</div> : <div className={`race-notice ${s.notice.kind} ${gate ? 'below-question' : ''}`} role="status"><strong>{s.notice.title}</strong><p>{s.notice.body}</p></div>; })() : null}
         <div className="race-effects" aria-live="polite">{s.boost > 0 ? <span className="boost-effect">BOOST!</span> : null}{s.shield > 0 ? <span className="shield-effect">쉴드 {Math.ceil(s.shield)}초</span> : null}{s.lightning > 0 ? <span className="lightning-effect">찌릿! 라이벌 감속</span> : null}{s.slow > 0 ? <span className="slow-effect">감속 중</span> : null}{s.wasDrifting ? <span className="drift-effect">{s.driftCharge >= 0.85 ? '드리프트 놓으면 부스트!' : '드리프트 충전 중'}</span> : null}</div>
       </> : null}
       <div className="race-controls">
         <div className="race-steering"><button {...pointer('left')} onClick={event => { if (event.detail === 0) game.nudge(-1); }} disabled={controlsDisabled} aria-label="왼쪽으로 조향"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button {...pointer('right')} onClick={event => { if (event.detail === 0) game.nudge(1); }} disabled={controlsDisabled} aria-label="오른쪽으로 조향"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button {...pointer('drift')} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); game.hold('drift', true); } }} onKeyUp={event => { if (event.key === 'Enter') game.hold('drift', false); }} onBlur={() => game.hold('drift', false)} disabled={controlsDisabled} className={`race-drift ${s.wasDrifting ? 'active' : ''}`} aria-label="드리프트 누르고 조향" title="Shift를 누른 채 조향하고 놓으면 짧은 부스터">DRIFT<span>SHIFT</span></button></div>
         <div className="race-answers" role="group" aria-label="정답 상자 차선 선택" data-urgent={urgency?.urgent || undefined}>
-          {urgency?.urgent ? <span className="race-pick-now" role="status">지금 골라요! <b aria-hidden="true">{urgency.metres}<small>m</small></b></span> : null}
-          {showChoices && gate ? gate.question.choices.map((choice, index) => <button key={`${gate.question.id}-${index}`} data-lane={LANE_TONES[index]} className={currentLane(s.x) === index ? 'selected' : ''} onClick={() => game.choose(index)} aria-label={`${index + 1}번 차선: ${choice}`} aria-pressed={currentLane(s.x) === index}><kbd>{index + 1}</kbd><span>{choice}</span></button>) : <p className="race-steer-tip">{gate ? '문제를 읽고 정답 상자로!' : '코너를 돌아 순위를 올려봐요!'}</p>}
+          {urgency?.urgent ? <span className="race-pick-now" role="status" data-keep={urgency.choice ? true : undefined}>{urgency.choice ? <><span className="rp-go">그대로 가면 <i data-lane={LANE_TONES[urgency.lane]} aria-hidden="true">{urgency.lane + 1}</i><span className="rp-sr">{urgency.lane + 1}번 </span>{urgency.choice} <b aria-hidden="true">{urgency.metres}<small>m</small></b></span><small className="rp-alt">다른 답이면 버튼을 눌러요</small></> : <>지금 골라요! <b aria-hidden="true">{urgency.metres}<small>m</small></b></>}</span> : null}
+          {showChoices && gate ? gate.question.choices.map((choice, index) => <button key={`${gate.question.id}-${index}`} data-lane={LANE_TONES[index]} className={currentLane(s.x) === index ? 'selected' : ''} onClick={() => game.choose(index)} aria-label={`${index + 1}번 차선: ${choice}`} aria-pressed={currentLane(s.x) === index}><kbd>{index + 1}</kbd><span>{choice}</span></button>) : missing ? null : <p className="race-steer-tip">{gate ? '문제를 읽고 정답 상자로!' : '코너를 돌아 순위를 올려봐요!'}</p>}
         </div>
         <button className="race-item" disabled={controlsDisabled || !inventoryItem} onClick={game.item} aria-label={inventoryItem ? `${ITEM_INFO[inventoryItem].name} 사용` : '아이템 없음'}><ItemIcon item={inventoryItem}/><span>{inventoryItem ? ITEM_INFO[inventoryItem].short : '아이템 없음'}<small>SPACE{s.inventory.length > 1 ? ` · +${s.inventory.length - 1}` : ''}</small></span></button>
       </div>

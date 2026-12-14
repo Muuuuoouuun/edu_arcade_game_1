@@ -269,10 +269,18 @@ export const PICK_URGENT_METRES = 25;
  * Metres to the box on screen and whether to flash ‘지금 골라요!’: racing, answer buttons showing,
  * within PICK_URGENT_METRES and no lane chosen (`targetLane` is set by a 1–3 pick, cleared by steering).
  */
-export function pickUrgency(s: RaceState): { metres: number; urgent: boolean } | null {
+export function pickUrgency(s: RaceState): { metres: number; urgent: boolean; lane: number; choice: string } | null {
   const gate = activeGate(s);
   if (!gate) return null;
   const left = Math.max(0, gate.at - s.distance);
   const metres = Math.ceil(left * METERS_PER_UNIT);
-  return { metres, urgent: choicesVisible(s) && s.targetLane === null && left > 0 && metres <= PICK_URGENT_METRES };
+  // 그대로 가면 (design loop 277 · 278): the lane the kart sits in and that lane's answer, so the chip says what
+  // happens if the child does nothing — steering by hand no longer reads as ‘nothing picked yet’.
+  const lane = currentLane(s.x);
+  return { metres, urgent: choicesVisible(s) && s.targetLane === null && left > 0 && metres <= PICK_URGENT_METRES, lane, choice: gate.question.choices[lane] ?? '' };
+}
+
+/** Share of the wrong-answer slow-down still left, 1 → 0, for the 🐢 bar inside the aha card (design loop 277 · 278). */
+export function slowLeft(s: Pick<RaceState, 'slow'>): number {
+  return Math.max(0, Math.min(1, s.slow / SLOW_SECONDS));
 }

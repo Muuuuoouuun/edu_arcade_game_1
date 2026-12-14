@@ -208,6 +208,26 @@ test('pickUrgency flashes only when the box is close, choices show and no lane i
   assert.equal(pickUrgency({ ...base, gateIndex: base.gates.length }), null);
 });
 
+test('그대로 가면 (design loop 277 · 278): the chip names the lane the kart sits in and that answer; the aha card bar is the slow left', async () => {
+  const { pickUrgency, slowLeft } = await import('./raceView.ts');
+  const { selectLane, LANES, SLOW_SECONDS } = await import('./engine.ts');
+  const base = { ...createRace(7), phase: 'racing' as const };
+  const near = { ...base, distance: base.gates[0].at - 40 };
+  const choices = base.gates[0].question.choices;
+  for (const lane of [0, 1, 2]) {
+    const u = pickUrgency({ ...near, x: LANES[lane] })!;
+    assert.equal(u.lane, lane, 'steering by hand moves the chip lane');
+    assert.equal(u.choice, choices[lane]);
+    assert.equal(u.urgent, true, 'still asks while nothing is picked');
+  }
+  assert.equal(pickUrgency(selectLane({ ...near, x: LANES[0] }, 2))!.urgent, false, 'a 1–3 pick still switches it off');
+  assert.equal(slowLeft({ slow: SLOW_SECONDS }), 1);
+  assert.equal(slowLeft({ slow: SLOW_SECONDS / 2 }), .5);
+  assert.equal(slowLeft({ slow: 0 }), 0);
+  const tsx = (await import('node:fs')).readFileSync(new URL('../../components/RaceGame.tsx', import.meta.url), 'utf8');
+  assert.ok(!tsx.includes('className="race-stamp"'), 'no separate 앗! stamp beside the aha card');
+});
+
 test('간격은 리본 아래 한 자리 (design loop 265 · 266): the gap line sits once in the podium, not on a step', async () => {
   const { readFileSync } = await import('node:fs');
   const tsx = readFileSync(new URL('../../components/RaceGame.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
