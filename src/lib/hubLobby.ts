@@ -1,7 +1,7 @@
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from './storage';
 import { resultStars } from './resultBadge.ts';
-import { MEDAL_ORDER, nearestMedal, plaqueStep, type Medal } from './trophyRoom.ts';
+import { MEDAL_LABEL, MEDAL_ORDER, nearestMedal, plaqueStep, type Medal } from './trophyRoom.ts';
 
 /** Games the hub's daily challenge rotates through. 수비대 keeps its own campaign loop. */
 export const DAILY_GAMES: GameId[] = ['math', 'word', 'memory', 'quiz', 'race'];
@@ -74,6 +74,11 @@ export type HubCard = {
 };
 
 /** Hub game cards (design loop 70): medal, next-step plaque and the nearest-medal flag, from saved best scores only. */
+/** The hub card's next-medal line, spelled out (design loop 301): '다이아까지 1,707', never a bare '까지 1,707'. */
+export function stepText(next: Medal, toNext: number): string {
+  return `${MEDAL_LABEL[next]}까지 ${Math.max(0, Math.ceil(toNext)).toLocaleString('ko-KR')}`;
+}
+
 export function hubCards(stats: GameStats, games: GameId[]): HubCard[] {
   const played = games.filter(g => stats[g].plays > 0);
   const near = nearestMedal(stats, played);

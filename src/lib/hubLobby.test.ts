@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyLadder, dailyReach, dailyRotation, hubCards, medalShelf, starTotal } from './hubLobby.ts';
+import { DAILY_GAMES, dailyChallenge, dailyGoal, dailyLadder, dailyReach, dailyRotation, hubCards, medalShelf, starTotal, stepText } from './hubLobby.ts';
 import type { GameStats, RoundRecord } from './storage.ts';
 
 const empty = (): GameStats => ({ math: { best: 0, plays: 0 }, word: { best: 0, plays: 0 }, memory: { best: 0, plays: 0 }, quiz: { best: 0, plays: 0 }, race: { best: 0, plays: 0 }, defense: { best: 0, plays: 0 } });
@@ -138,4 +138,11 @@ test('daily reach (design loop 246): with no ladder and a best past the goal, th
   assert.equal(dailyReach(kart, 2000), null, 'a best only at the goal: the bar ends at the ★ as before');
   assert.equal(dailyReach(kart, 1500), null);
   assert.equal(dailyReach({ ...kart, goal: 0, first: true }, 2210), null, 'first round');
+});
+
+test('hub card step line names the next medal in words', () => {
+  assert.equal(stepText('diamond', 1707), '다이아까지 1,707');
+  assert.equal(stepText('gold', 520), '금까지 520');
+  assert.equal(stepText('silver', 300.2), '은까지 301', 'rounds up so the line never promises less than needed');
+  assert.equal(stepText('bronze', -5), '동까지 0');
 });

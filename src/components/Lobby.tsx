@@ -2,7 +2,7 @@ import type React from 'react';
 import { GAME_INFO } from '../games/engine';
 import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
-import { dailyChallenge, dailyLadder, dailyReach, dailyRotation, hubCards, medalShelf, starTotal } from '../lib/hubLobby';
+import { dailyChallenge, dailyLadder, dailyReach, dailyRotation, hubCards, medalShelf, starTotal, stepText } from '../lib/hubLobby';
 import { MEDAL_LABEL, type Medal } from '../lib/trophyRoom';
 import { Art } from './Art';
 import { Icon } from './Icon';
@@ -67,7 +67,7 @@ export function Lobby({ rounds, stats, sound, name, onPlay, onRecords, onSound, 
             <span className={`hub-plate${!c.played && st ? ' is-goal' : ''}`} aria-hidden="true">
               <b>{game.title}</b>
               {!c.played && st ? <small>▶ {MEDAL_LABEL[st.next]} {n(st.nextAt)} 도전</small>
-                : st ? <span className="hub-step"><i className={`tr-medal tr-${st.next}`}>{MARK[st.next]}</i><small>까지 {n(st.toNext)}</small></span>
+                : st ? <span className="hub-step"><i className={`tr-medal tr-${st.next}`}>{MARK[st.next]}</i><small>{stepText(st.next, st.toNext)}</small></span>
                 : c.maxed ? <small className="hub-max">최고 단계!</small> : null}
             </span>
           </button></li>;

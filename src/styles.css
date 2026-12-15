@@ -1606,3 +1606,7 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 /* Design loop 297 · 298 · 카운트다운 v4: 초록 예시 버블을 누르면 바로 시작(‘바로!’와 같음, 기록 있을 때만) · 세로 예시 칸 키움. 짝꿍 긴 단어는 위 data-fit. */
 .cd-demo-b[data-go]{cursor:pointer;font:900 14px system-ui,sans-serif}
 @media(max-width:600px) and (orientation:portrait){.cd-v2 .cd-demo{width:calc(100% - 24px);max-width:340px;padding:12px 10px 10px}.cd-v2 .cd-demo-bs{gap:8px}.cd-v2 .cd-demo-b{min-width:56px;height:46px;font-size:20px;border-radius:23px}.cd-v2 .cd-demo-cap{font-size:13px}.cd-v2 .cd-demo-q{font-size:18px}}
+
+/* Design loop 301·302: hub card next-medal line spelled out; readable medal dot; one title size on desktop. */
+.hub-step small{font-weight:700}
+@media (min-width:900px) and (min-height:620px){.hub-card.has-step .hub-plate b{font-size:20px}.hub-step small{font-size:15px}.hub-step .tr-medal{width:20px;height:20px;font-size:11px}}
