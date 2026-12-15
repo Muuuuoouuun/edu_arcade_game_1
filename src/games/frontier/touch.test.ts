@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actFrontier, createFrontier, CRYSTALS, EXIT, SOLO_EXIT, type Frontier } from './engine.ts';
-import { frontierStatus, soloInteract, stickAxis } from './touch.ts';
+import { frontierStatus, heldKeys, soloInteract, stickAxis } from './touch.ts';
 
 test('stick: dead zone, clamp to the rim and screen-up is −z like the W key', () => {
   assert.deepEqual(stickAxis(5, 5, 50), { x: 0, z: 0 });
@@ -46,4 +46,12 @@ test('status: expedition checklist and defense health/wave', () => {
   assert.deepEqual(frontierStatus(d).map(i => [i.label, i.value, !!i.low]), [['웨이브', '2/3', false], ['성문', '40', true], ['금화', '75', false]]);
   assert.equal(frontierStatus(createFrontier('defense'))[0].value, '1/3', 'before the first wave reads 1/3, not 0/3');
   assert.equal(frontierStatus({ ...createFrontier('command'), beacon: .42 }).at(-1)?.value, '42%');
+});
+
+test('held keys light the W·A·S·D card, arrows share the caps', () => {
+  assert.deepEqual(heldKeys([]), { w: false, a: false, s: false, d: false });
+  assert.deepEqual(heldKeys(['w', 'd']), { w: true, a: false, s: false, d: true });
+  assert.deepEqual(heldKeys(['arrowup', 'arrowleft']), { w: true, a: true, s: false, d: false });
+  assert.deepEqual(heldKeys(new Set(['ArrowDown', 'q'])), { w: false, a: false, s: true, d: false }, 'case-insensitive, skill keys ignored');
+  assert.deepEqual(heldKeys(['a', 'd']), { w: false, a: true, s: false, d: true }, 'opposite keys both light');
 });

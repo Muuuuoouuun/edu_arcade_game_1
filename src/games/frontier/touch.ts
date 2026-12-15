@@ -14,6 +14,17 @@ export function stickAxis(dx: number, dy: number, radius: number, dead = 0.18): 
   return { x: (dx / (length * radius)) * scaled, z: (dy / (length * radius)) * scaled };
 }
 
+export type HeldKeys = { w: boolean; a: boolean; s: boolean; d: boolean };
+
+/**
+ * Which caps of the desktop W·A·S·D card light up for the keys held now.
+ * Arrow keys light the same caps; opposite keys both light (they cancel in movement, not on the card).
+ */
+export function heldKeys(keys: Iterable<string>): HeldKeys {
+  const k = new Set([...keys].map(x => x.toLowerCase()));
+  return { w: k.has('w') || k.has('arrowup'), a: k.has('a') || k.has('arrowleft'), s: k.has('s') || k.has('arrowdown'), d: k.has('d') || k.has('arrowright') };
+}
+
 /** What the interact command would do right now. Mirrors `actFrontier`'s interact branch. */
 export function soloInteract(s: Pick<Frontier, 'mode' | 'hero' | 'crystals' | 'kills'>): 'crystal' | 'exit' | null {
   if (s.mode !== 'solo') return null;
