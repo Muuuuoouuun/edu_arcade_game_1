@@ -102,6 +102,13 @@ export function bestPad(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>)
  * affordable, the one tower to raise — lowest level first, then the most path covered, then the one nearer
  * the gate. Null while an empty pad is left, nothing is affordable or upgradable, or outside 성문 방어 play.
  */
+/**
+ * Design loop 307 · 308: 성문 방어 on a mouse-and-keyboard desktop uses the same scale as 수정 원정 (300) — status bar,
+ * pause, pads (the gold goal pad a step bigger, like the 1.22 it gets on a phone) and the break bar.
+ * frontier.css carries these numbers; the test keeps the two in step.
+ */
+export const GATE_DESK_SCALE = { status: 1.28, pause: 1.3, pad: 1.3, padGoal: 1.55, break: 1.3 } as const;
+
 export function upgradeGoal(s: Pick<Frontier, 'mode' | 'phase' | 'towers' | 'gold'>): number | null {
   return s.gold >= TOWER_COST.upgrade ? upgradeTarget(s) : null;
 }

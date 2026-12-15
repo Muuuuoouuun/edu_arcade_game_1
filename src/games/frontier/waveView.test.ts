@@ -3,7 +3,7 @@ import test from 'node:test';
 import { CALL_BONUS, DEFENSE_PREP, PADS, TOWER_COST, actFrontier, createFrontier, stepFrontier, type Frontier } from './engine.ts';
 import { affordableUpgrades, nextGoal, quietPad } from './gate.ts';
 import { readFileSync } from 'node:fs';
-import { bestPad, coachPad, foesLeft, gateAlarm, gateFill, pathCover, waveBreak, upgradeGoal, upgradeTarget, waveNodes, waveSize } from './waveView.ts';
+import { GATE_DESK_SCALE, bestPad, coachPad, foesLeft, gateAlarm, gateFill, pathCover, waveBreak, upgradeGoal, upgradeTarget, waveNodes, waveSize } from './waveView.ts';
 
 const run = (s: Frontier, seconds: number) => { for (let t = 0; t < seconds; t += .05) s = stepFrontier(s, .05, { x: 0, z: 0 }); return s; };
 
@@ -146,4 +146,18 @@ test('업그레이드도 목표는 하나 (design loop 263 · 264): one tower to
   assert.match(tsx, /업 ×\{u\}/);
   assert.match(css, /button\[data-quiet\]\[data-ring\]\[data-ready\]:not\(\[data-armed\]\)\{animation:none/);
   assert.match(css, /\.frontier-break em\{white-space:nowrap\}/);
+});
+
+test('성문 방어 desktop scale matches 수정 원정 and lives in frontier.css (design loop 307 · 308)', () => {
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('Design loop 307·308'));
+  const S = GATE_DESK_SCALE;
+  assert.match(block, /@media \(pointer:fine\) and \(min-width:1000px\) and \(min-height:640px\)/, 'same media as the 300 solo block');
+  assert.ok(block.includes(`[data-mode=defense] .frontier-status{zoom:${S.status}}`));
+  assert.ok(block.includes(`[data-mode=defense] .frontier-pause{zoom:${S.pause}}`));
+  assert.ok(block.includes(`[data-mode=defense] .frontier-pads button{scale:${S.pad}}`));
+  assert.ok(block.includes(`:not([data-armed]){scale:${S.padGoal}}`));
+  assert.ok(block.includes(`.frontier-break{scale:${S.break};transform-origin:50% 100%}`), 'the break bar grows up from the bottom');
+  assert.ok(css.includes(`.frontier:has(.frontier-solo) .frontier-status{zoom:${S.status}}`), 'solo uses the same status scale');
+  assert.ok(Math.abs(S.padGoal / S.pad - 1.22) < 0.05, 'the goal pad keeps its phone ratio');
 });
