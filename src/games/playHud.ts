@@ -117,6 +117,14 @@ export type CountdownDemo = { question: string; choices: [string, string, string
  * Size step for a memory card word (design loop 297 · 298): long English words shrink and stay on one line,
  * instead of breaking mid-word (‘knowled / ge’). null keeps the card's own size.
  */
+/**
+ * Design loop 305 · 306: how far apart (px) two boxes' horizontal centres sit — the word-catch desktop column
+ * (question card above, answer bubbles below) should read as one column, so this stays within a few px.
+ */
+export function columnDrift(a: { left: number; width: number }, b: { left: number; width: number }): number {
+  return Math.round(Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)));
+}
+
 export function fitWord(label: string): 'l' | 'xl' | null {
   const n = [...label.trim()].length;
   return n >= 10 ? 'xl' : n >= 8 ? 'l' : null;

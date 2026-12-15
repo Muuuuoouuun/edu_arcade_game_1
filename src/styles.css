@@ -1610,3 +1610,16 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 /* Design loop 301·302: hub card next-medal line spelled out; readable medal dot; one title size on desktop. */
 .hub-step small{font-weight:700}
 @media (min-width:900px) and (min-height:620px){.hub-card.has-step .hub-plate b{font-size:20px}.hub-step small{font-size:15px}.hub-step .tr-medal{width:20px;height:20px;font-size:11px}}
+
+/* Design loop 305·306: word catch on a wide screen — the mascot owns the left of the question row, so the answers,
+   caught-word strip and combo pill shift by the same amount and everything reads as one column under the card. */
+@media (min-width:900px) and (min-height:620px){
+.app-shell[data-chrome=game] .game-word .answers{padding-left:22.6vw;justify-content:center}
+.app-shell[data-chrome=game] .game-word .answers .answer-bubble{width:150px;height:150px}
+.app-shell[data-chrome=game] .game-word .word-caught{left:calc(50% + 11.3vw)}
+}
+/* Room to grow the combo pill and caught strip only on a big desktop; at 1024×700 a zoomed strip covers the pill. */
+@media (min-width:1200px) and (min-height:760px){
+.app-shell[data-chrome=game] .game-word .word-caught{zoom:1.3}
+.app-shell[data-chrome=game] .game-word .word-pips{zoom:1.3}
+}
