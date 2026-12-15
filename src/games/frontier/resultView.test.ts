@@ -151,11 +151,15 @@ test('soloReach · reachFlag (design loop 255 · 256): one scale in ribbon order
  assert.equal(soloReach({phase:'won',kills:6,crystals:[0,1,2]}),REACH_MAX);
  const at=(kills:number,crystals:number[],before:number|null)=>soloChainResult(end('solo',{kills,crystals,hero,enemies:[]}),before)!.best;
  assert.equal(at(2,[],null),null,'no earlier run, no flag');
- assert.deepEqual(at(2,[],4),{text:'최고 4/6',label:'최고 4/6',isNew:false});
- assert.deepEqual(at(5,[],4),{text:'새 최고!',label:'새 최고 기록',isNew:true});
+ assert.deepEqual(at(2,[],4),{text:'최고 4/6',label:'최고 4/6',isNew:false,at:0});
+ assert.deepEqual(at(5,[],4),{text:'새 최고!',label:'새 최고 기록',isNew:true,at:0});
  assert.equal(at(4,[],4)!.isNew,false,'a tie is not a new best');
  assert.equal(at(6,[0],8)!.text,'최고 2/3','same step: the count in that step');
- assert.equal(at(3,[],8)!.text,'최고 ◆ 2/3','a later step names it');
+ assert.equal(at(3,[],8)!.text,'최고 2/3','a later step: the flag moves under that step, so no ◆ (design loop 303 · 304)');
+ assert.equal(at(3,[],8)!.at,1,'gem record hangs under the gem step, not the wolves');
+ assert.equal(at(6,[0],8)!.at,1);
+ assert.equal(at(3,[],9)!.at,2,'exit record under the exit step');
+ assert.equal(at(7,[0,1,2],2)!.at,2,'a new best stays on the stuck step');
  assert.equal(at(3,[],8)!.label,'최고 수정 2/3');
  assert.equal(at(3,[],9)!.text,'최고 출구까지');
  assert.equal(at(6,[0,1,2],9),null,'a tie at the exit step says nothing');

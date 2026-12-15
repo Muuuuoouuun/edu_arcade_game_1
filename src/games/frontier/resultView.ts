@@ -84,7 +84,7 @@ export type SoloChainResult={
   * Design loop 255 · 256: the gold flag under the stuck step — this map's best solo run before this one (‘최고 4/6’,
   * ‘최고 ◆ 2/3’, …) or ‘새 최고!’ when this run went further. Null with no earlier record, or a tie at the exit step.
   */
- best:{text:string;label:string;isNew:boolean}|null;
+ best:{text:string;label:string;isNew:boolean;at:0|1|2}|null;
 };
 /** The HUD buttons' icon paths (frontier.tsx), shared so a tactic card looks like the button it means. */
 export const ACT_ICON_PATH={attack:'M5 19 19 5M13 5h6v6M8 13l3 3',dash:'M3 12h11M10 6l6 6-6 6M19 5v14',use:'M12 3l5 6-5 12-5-12z',gem:'M3 21h.01M7 17h.01M11 13h.01M17 3l4 4.5-4 5.5-4-5.5z',exit:'M4 12h12M12 6l6 6-6 6M20 4v16'} as const;
@@ -116,11 +116,14 @@ export function soloReach(s:{phase:string;kills:number;crystals:readonly unknown
 /** The flag text for a stored best reach seen from the step this run got stuck on (see SoloChainResult.best). */
 export function reachFlag(stuck:number,now:number,before:number|null):SoloChainResult['best']{
  if(before===null)return null;
- if(now>before)return {text:'새 최고!',label:'새 최고 기록',isNew:true};
+ const here=Math.max(0,Math.min(2,stuck)) as 0|1|2;
+ if(now>before)return {text:'새 최고!',label:'새 최고 기록',isNew:true,at:here};
  const k=SOLO_EXIT.kills,g=SOLO_EXIT.crystals;
- const text=before>=REACH_MAX?'최고 돌파!':before>=k+g?(stuck===2?null:'최고 출구까지'):before>=k?(stuck===1?`최고 ${before-k}/${g}`:`최고 ◆ ${before-k}/${g}`):`최고 ${before}/${k}`;
- if(!text)return null;
- return {text,label:text.replace('◆ ','수정 ').replace('!',''),isNew:false};
+ if(before>=REACH_MAX)return {text:'최고 돌파!',label:'최고 돌파',isNew:false,at:here};
+ // Design loop 303 · 304: the flag hangs under the step the record was set on, so a gem record never sits under the wolves.
+ if(before>=k+g)return stuck===2?null:{text:'최고 출구까지',label:'최고 출구까지',isNew:false,at:2};
+ if(before>=k)return {text:`최고 ${before-k}/${g}`,label:`최고 수정 ${before-k}/${g}`,isNew:false,at:1};
+ return {text:`최고 ${before}/${k}`,label:`최고 ${before}/${k}`,isNew:false,at:0};
 }
 
 export function soloChainResult(s:Pick<Frontier,'mode'|'phase'|'kills'|'crystals'|'hero'|'enemies'|'level'|'time'>,reachBefore:number|null=null):SoloChainResult|null{
