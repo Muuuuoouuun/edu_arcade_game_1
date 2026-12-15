@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actLegion, createLegion } from './engine.ts';
 import { UNIT_DEFS, WAVE_COUNT, WAVE_SUPPLY, WAVE_TOTALS } from './data.ts';
-import { bossForecast, bossSpotCall, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, laneRow, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
+import { bossForecast, bossHold, bossSpotCall, breakPad, clearedBanner, dangerPad, laneDuel, laneLeft, laneRoster, legionWaveNodes, pausePlan, rosterTone, laneCalm, laneRow, padFilled, reinforceBudget, reinforceHint, reinforceSpot, squadHealth, suggestPlacement } from './battleView.ts';
 import type { LegionState } from './types.ts';
 
 const PADS = [
@@ -160,6 +160,22 @@ test('pause plan (작전 타임): busiest lane and squads the gold can still buy
   assert.equal(pausePlan({ ...s, wave: WAVE_COUNT }, 'archer', PADS, 24)!.supply, null, 'the last raid brings no supply');
   const full = pausePlan(s, 'archer', PADS, s.units.length)!;
   assert.equal(full.kind, null);
+  assert.equal(plan.bossHold, plan.boss ? bossHold(s, plan.boss.lane, PADS) : null, 'boss lane state only with a boss (design loop 296)');
+});
+
+test('bossHold (design loop 295 · 296): open with nobody alive, held with a front squad of five or more, thin otherwise', () => {
+  const s = started();
+  const lanes = [0, 1, 2].map(l => bossHold(s, l, PADS));
+  assert.ok(lanes.every(h => ['held', 'thin', 'open'].includes(h)));
+  const at = (pad: number) => PADS[pad].point;
+  const soldier = (kind: 'shield' | 'archer', pad: number, hp = 100) => ({ ...s.units[0], kind, home: at(pad), hp });
+  const frontPad = PADS.findIndex(p => p.row === 'front'), backPad = PADS.findIndex((p, i) => p.row === 'back' && i % 3 === frontPad % 3);
+  const lane = frontPad % 3;
+  assert.equal(bossHold({ units: [] }, lane, PADS), 'open');
+  assert.equal(bossHold({ units: [soldier('shield', frontPad, 0)] }, lane, PADS), 'open', 'fallen soldiers do not hold');
+  assert.equal(bossHold({ units: [1, 2, 3].map(() => soldier('shield', frontPad)) }, lane, PADS), 'thin', 'one squad of three is thin');
+  assert.equal(bossHold({ units: [...[1, 2, 3].map(() => soldier('shield', frontPad)), ...[1, 2, 3].map(() => soldier('archer', backPad))] }, lane, PADS), 'held');
+  assert.equal(bossHold({ units: [1, 2, 3, 4, 5, 6].map(() => soldier('archer', backPad)) }, lane, PADS), 'thin', 'no front row: thin however many archers');
 });
 
 test('lane duel (길 대결): open lanes first, heavy lane leads, a shield alone is thin, shield + archer is safe', () => {

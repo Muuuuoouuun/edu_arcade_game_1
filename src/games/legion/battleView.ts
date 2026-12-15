@@ -179,6 +179,19 @@ export function raidBoss(s: Pick<LegionState, 'phase' | 'wave' | 'spawned' | 'en
   return lane < 0 ? null : { lane, name: name(lane), hp: 1, coming: true };
 }
 
+export type BossHold = 'held' | 'thin' | 'open';
+/**
+ * The boss lane's defence during a raid (design loop 295 · 296): no living soldier there is open, a front squad with
+ * at least five soldiers holds, anything less is thin. The pause sheet shows it beside the boss, so an action card
+ * pointing at another lane no longer leaves the child wondering about the boss.
+ */
+export function bossHold(s: Pick<LegionState, 'units'>, lane: number, pads: { point: Point; row: 'front' | 'back' }[], lanes = 3): BossHold {
+  const roster = laneRoster({ units: s.units.filter(u => u.hp > 0) }, pads, lanes)[lane] ?? [];
+  const n = roster.reduce((a, r) => a + r.count, 0);
+  if (!n) return 'open';
+  return roster.some(r => unitRow(r.kind) === 'front') && n >= 5 ? 'held' : 'thin';
+}
+
 export type PausePlan = {
   lane: { index: number; name: string; count: number; hot: boolean } | null;
   /** The boss still in this raid: the sheet points at its lane first (design loop 147 · 148). */
@@ -192,6 +205,8 @@ export type PausePlan = {
   supply: number | null;
   /** The lane row only repeats the action when the action already names that lane — the sheet then hides it (243 · 244). */
   laneSaid: boolean;
+  /** How the boss lane holds right now (design loop 295 · 296): 막는 중 ✓ / 얇아요 / 비었어요! — null without a boss. */
+  bossHold: BossHold | null;
 };
 
 const LANE_NAMES = ['위쪽 길', '가운데 길', '아래쪽 길'];
@@ -216,12 +231,13 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
   // design loop 191 · 192: with the pads full the raid still takes squads off the pads — the same '+' spot the map shows
   const free = squads > 0 ? null : reinforceSpot(s, selected, pads, cap);
   const supply = s.wave < WAVE_COUNT ? WAVE_SUPPLY : null;
+  const boss = raidBoss(s), hold = boss ? bossHold(s, boss.lane, pads) : null;
   if (free) {
     const d = UNIT_DEFS[free.kind];
     const more = Math.min(Math.floor(s.coins / d.cost), Math.floor(Math.max(0, cap - s.units.length) / d.count));
-    return { lane, boss: raidBoss(s), kind: free.kind, squads: more, coins: s.coins, spot: { lane: free.lane, name: LANE_NAMES[free.lane] ?? `${free.lane + 1}번 길` }, supply, laneSaid: !!more && lane?.index === free.lane };
+    return { lane, boss, bossHold: hold, kind: free.kind, squads: more, coins: s.coins, spot: { lane: free.lane, name: LANE_NAMES[free.lane] ?? `${free.lane + 1}번 길` }, supply, laneSaid: !!more && lane?.index === free.lane };
   }
-  return { lane, boss: raidBoss(s), kind: squads > 0 ? kind : null, squads, coins: s.coins, spot: null, supply, laneSaid: false };
+  return { lane, boss, bossHold: hold, kind: squads > 0 ? kind : null, squads, coins: s.coins, spot: null, supply, laneSaid: false };
 }
 
 export type DuelState = 'open' | 'thin' | 'safe';
