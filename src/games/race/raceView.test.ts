@@ -193,6 +193,10 @@ test('레이스 길 at the pit stop (design loop 206): order like racePlace, the
   const tie = pitRoad({ distance: 100, rivals: [rival('라임', 100.2), rival('코코', 9000, 70), rival('루키', 9000, 64)] });
   assert.deepEqual(tie.order.slice(0, 2).map(k => k.name), ['루키', '코코'], 'finishers by time');
   assert.equal(tie.gap, 1, 'never 0m');
+  assert.deepEqual(mid.chase, { place: 3, gap: 60, next: { n: 2, name: '라임', rival: 0 } }, '추격 띠 (design loop 294): me, metres, the kart just ahead');
+  assert.equal(lead.chase, null, 'leading: nobody to chase');
+  assert.equal(home.chase, null, 'the kart ahead is home: keep the goal line only');
+  assert.equal(tie.chase?.gap, 1);
 });
 
 test('pickUrgency flashes only when the box is close, choices show and no lane is picked', async () => {

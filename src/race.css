@@ -336,3 +336,16 @@ button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;tr
 @media (min-width:700px) and (orientation:landscape){.race-ready-foot>.race-mini{order:-1}}
 @media (max-width:699px),(orientation:portrait){.race-ready-foot>.race-mini{flex:0 0 auto;align-self:stretch}}
 @media (min-width:1200px) and (min-height:720px){.race-ready-panel{zoom:1.16}}
+/* Design loop 293 · 294 · 피트 스톱 v4: 추격 띠 ‘★ 나 4위 ━ 135m ━▶ ③ 라임’ (바퀴 길 · 순서 줄 대신, 바퀴는 HUD에 있음) · 버튼 ‘계속!’. */
+.ps-pit[data-chase]{padding-top:18px}
+.ps-pit[data-chase]>.ps-lane,.ps-pit[data-chase]>.ps-order{display:none}
+.ps-chase{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.ps-chase-me,.ps-chase-next{flex:none;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:16px;font:900 16px/1 system-ui,sans-serif;white-space:nowrap}
+.ps-chase-me{background:#ffcf4a;color:#5a2d00}.ps-chase-me small{font-size:12px}
+.ps-chase-next{background:#ff8a3d;color:#fff;border:3px solid #ffe27a;box-shadow:0 0 12px #ffd23f88}
+.ps-chase-next[data-rival="1"]{background:#56c98a}.ps-chase-next[data-rival="2"]{background:#3fd0c9}
+.ps-chase-next>i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid #fff;font:900 11px/1 system-ui,sans-serif;font-style:normal}
+.ps-chase-road{flex:1;min-width:40px;position:relative;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#ffd36a 0 14px,transparent 14px 22px)}
+.ps-chase-road:after{content:'';position:absolute;right:-4px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:9px solid #ffd36a;border-right:0}
+.ps-chase-road>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 10px;border-radius:10px;background:#2a1760;color:#ffd36a;border:2px solid #ffd36a;font:900 15px/1.1 system-ui,sans-serif;white-space:nowrap}
+@media(max-width:400px){.ps-chase{gap:5px}.ps-chase-me,.ps-chase-next{padding:6px 9px;font-size:14px}.ps-chase-road>b{font-size:13px;padding:2px 7px}}

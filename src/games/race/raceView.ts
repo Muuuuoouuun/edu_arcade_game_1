@@ -73,7 +73,7 @@ export function racePauseTip(inGate: boolean, metersToBox: number | null): strin
 }
 
 export type PitKart = { name: string; place: number; me: boolean; next: boolean; rival: number | null };
-export type PitRoad = { me: number; place: number; lap: number; flags: number[]; order: PitKart[]; gap: number | null; goal: [string, string, string]; aria: string };
+export type PitRoad = { me: number; place: number; lap: number; flags: number[]; order: PitKart[]; gap: number | null; goal: [string, string, string]; aria: string; /** 추격 띠 (design loop 293 · 294): me → metres → the kart just ahead; null when leading or when that kart is home. */ chase: { place: number; gap: number; next: { n: number; name: string; rival: number } } | null };
 
 /**
  * 레이스 길 for the pit stop (design loop 205 · 206): how far the player has driven, where laps 2 and 3
@@ -95,6 +95,7 @@ export function pitRoad(s: Pick<RaceState, 'distance' | 'rivals'>): PitRoad {
   const goal: [string, string, string] = !next ? ['', '1위 달리는 중!', ' 이대로 결승까지'] : gap === null ? [`${next.r.name}는 벌써 결승! `, '남은 자리', '를 지켜요'] : ['정답 상자 = 부스트로 ', next.r.name, ' 추월!'];
   return {
     me: share(s.distance), place, lap, flags: Array.from({ length: LAPS - 1 }, (_, i) => (i + 1) / LAPS), order, gap, goal,
+    chase: next && gap !== null ? { place, gap, next: { n: place - 1, name: next.r.name, rival: next.i } } : null,
     aria: `${place}위, ${lap}바퀴째${next ? gap === null ? `, ${next.r.name}는 결승` : `, ${place - 1}위 ${next.r.name}까지 ${gap}m` : ', 선두'}`,
   };
 }
