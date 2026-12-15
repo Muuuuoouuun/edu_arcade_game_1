@@ -1,4 +1,4 @@
-import { BEACON, CORE, PADS, PATH, TOWER_COST, distance, travel, type Frontier, type Point } from './engine.ts';
+import { BEACON, CORE, PADS, PATH, TOWER_COST, distance, travel, type Command, type Frontier, type Point } from './engine.ts';
 import { COMMAND_BUILD_REACH, padInfo, padVisible } from './gate.ts';
 import { WOOD_ATTACK } from './woodAttack.ts';
 import { BEACON_CAPTURE } from './beacon.ts';
@@ -46,6 +46,18 @@ export function commandButtons(s: Frontier, available: boolean): CommandButton[]
     { id: 'gate', label: '성문', aria: '성문으로 복귀', active: order?.kind === 'gate', disabled: !available, cooldown: 0 },
     { id: 'skill', label: '충격파', aria: cooldown ? `충격파, ${cooldown}초 후` : '충격파', active: false, disabled: !available || cooldown > 0 || !!s.hero.attack, cooldown },
   ];
+}
+
+/** Design loop 311 · 312: desktop keys for the three command buttons (shown as key caps on a fine pointer). */
+export const COMMAND_KEYS: Record<CommandButton['id'], string> = { rally: '1', gate: '2', skill: 'e' };
+
+/** The order a key press gives in command mode, or null (not a command key, wrong mode, or that button is disabled). */
+export function commandKey(s: Frontier, available: boolean, key: string): Command | null {
+  if (s.mode !== 'command') return null;
+  const id = (Object.keys(COMMAND_KEYS) as CommandButton['id'][]).find(k => COMMAND_KEYS[k] === key.toLowerCase());
+  const button = id ? commandButtons(s, available).find(b => b.id === id) : undefined;
+  if (!button || button.disabled) return null;
+  return id === 'rally' ? { type: 'move', point: { ...RALLY } } : id === 'gate' ? { type: 'move', point: { ...CORE } } : { type: 'skill' };
 }
 
 /** Shockwave cooldown the engine sets after a cast (engine: h.skill=6). */

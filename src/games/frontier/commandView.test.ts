@@ -3,7 +3,7 @@ import test from 'node:test';
 import { actFrontier, BEACON, createFrontier, CORE, distance, PADS, PATH, stepFrontier } from './engine.ts';
 import { COMMAND_BUILD_REACH } from './gate.ts';
 import { readFileSync } from 'node:fs';
-import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain, opStep, buildTarget, firstBuildPad } from './commandView.ts';
+import { BEACON_STAMP_SECONDS, RALLY, SKILL_COOLDOWN, beaconStamp, commandButtons, commandOrder, commandRoute, commanderPlate, eastThreat, emptyGate, gateEta, EMPTY_GATE, skillSweep, WOLF_SPEED, commandChain, opStep, buildTarget, firstBuildPad, COMMAND_KEYS, commandKey } from './commandView.ts';
 
 const playing = () => actFrontier(createFrontier('command'), { type: 'start' });
 
@@ -179,4 +179,28 @@ test('가서 짓기 (design loop 267 · 268): the chip build step always has one
   assert.match(tsx, /go=mode==='command'\?buildTarget\(state\):null/);
   assert.match(tsx, /가서 짓기 · \{go\.metres\}m/);
   assert.match(tsx, /\(추천, 가서 짓기 \$\{go\.metres\}m\)/);
+});
+
+test('desktop command keys: 1 봉화 · 2 성문 · E 충격파, only when that button works (design loop 311 · 312)', () => {
+  const s = playing();
+  assert.deepEqual(COMMAND_KEYS, { rally: '1', gate: '2', skill: 'e' });
+  assert.deepEqual(commandKey(s, true, '1'), { type: 'move', point: RALLY });
+  assert.deepEqual(commandKey(s, true, '2'), { type: 'move', point: CORE });
+  assert.deepEqual(commandKey(s, true, 'E'), { type: 'skill' }, 'case-insensitive');
+  assert.equal(commandKey(s, true, '3'), null);
+  assert.equal(commandKey(s, true, 'w'), null, 'movement keys stay movement keys');
+  assert.equal(commandKey(s, false, '1'), null, 'paused: the buttons are disabled, so are the keys');
+  assert.equal(commandKey({ ...s, hero: { ...s.hero, skill: 3 } }, true, 'e'), null, 'shockwave cooling down');
+  assert.equal(commandKey(actFrontier(createFrontier('solo'), { type: 'start' }), true, '1'), null, 'solo has no command keys');
+  // pressing 1 sends the squad the same way as the 봉화 button
+  const moved = actFrontier(s, commandKey(s, true, '1')!);
+  assert.equal(commandOrder(moved)?.kind, 'beacon');
+  // the tsx wires the key and shows the caps only on a fine pointer desktop
+  const tsx = readFileSync(new URL('../../frontier.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  assert.ok(tsx.includes('commandKey(live.current,!live.current.paused,k)'));
+  assert.ok(tsx.includes('aria-keyshortcuts={COMMAND_KEYS[b.id]}'));
+  assert.ok(css.includes('.frontier-order-key,.frontier-order-hint{display:none}'));
+  const block = css.slice(css.indexOf('Design loop 311 · 312'));
+  assert.match(block, /@media \(pointer:fine\) and \(min-width:1000px\) and \(min-height:640px\)/);
 });

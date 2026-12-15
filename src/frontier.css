@@ -795,3 +795,14 @@
 .frontier[data-mode=defense] .frontier-pads button[data-here][data-coin]:not([data-armed]){scale:1.55}
 .frontier[data-mode=defense] .frontier-break{scale:1.3;transform-origin:50% 100%}
 }
+
+/* Design loop 311 · 312: command mode on a desktop — 1 봉화 · 2 성문 · E 충격파 as key caps on the order buttons plus one
+   hint line above them, the same key-card language as the solo WASD card (300). Touch screens never show them. */
+.frontier-order-key,.frontier-order-hint{display:none}
+@media (pointer:fine) and (min-width:1000px) and (min-height:640px){
+  .frontier[data-mode=command] .frontier-orders{position:relative}
+  .frontier[data-mode=command] .frontier-order-key{display:grid;place-items:center;position:absolute;z-index:2;left:-6px;top:-6px;right:auto;bottom:auto;min-width:18px;height:18px;padding:0 3px;border-radius:5px;background:linear-gradient(#fff8e2,#ffe3a1);border:1.5px solid #7a4a10;box-shadow:0 2px 0 #7a4a10;color:#4a2600;font:900 11px/1 system-ui;pointer-events:none}
+  .frontier[data-mode=command] .frontier-order:disabled .frontier-order-key{opacity:.55}
+  .frontier[data-mode=command] .frontier-order-hint{display:flex;position:absolute;right:8px;bottom:calc(100% + 24px);margin:0;gap:7px;align-items:center;white-space:nowrap;padding:3px 7px;border-radius:8px;background:#0f2624d9;border:1px solid #d6a548;color:#fff3d4;font:800 9px system-ui;pointer-events:none}
+  .frontier[data-mode=command] .frontier-order-hint kbd{display:inline-grid;place-items:center;min-width:14px;height:14px;padding:0 3px;margin-right:2px;border-radius:4px;background:#ffe3a1;color:#4a2600;font:900 8.5px system-ui;box-shadow:0 1.5px 0 #7a4a10}
+}
