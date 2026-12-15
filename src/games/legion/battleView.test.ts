@@ -434,3 +434,19 @@ test('bossSpotCall (design loop 291 · 292): the boss call sits on the +2 spot o
   assert.equal(bossSpotCall(null, pair), null);
   assert.equal(bossSpotCall({ lane: 2, wave: 4 }, null), null);
 });
+
+test('desktop battle frame: header inside the board, board takes its row, ribbon grows (design loop 315 · 316)', async () => {
+  const { LEGION_DESK } = await import('./battleView.ts');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('Design loop 315 · 316'));
+  assert.match(block, /@media \(min-width:1200px\) and \(min-height:601px\)/, 'landscape phones (≤600 tall) keep their overlay header');
+  const W = `min(100%,calc((100dvh - ${LEGION_DESK.chrome}px)*16/9))`;
+  assert.ok(block.includes(`.legion-battlefield{width:${W};max-height:calc(100dvh - ${LEGION_DESK.chrome}px)}`));
+  assert.equal(block.split(`(100% - ${W})/2 + 10px`).length - 1, 2, 'header spans the board, inset 10px both sides');
+  assert.ok(block.includes('pointer-events:none') && block.includes('.legion-header button{pointer-events:auto'), 'the header strip does not block taps on the board');
+  assert.ok(block.includes(`.legion-ribbon{zoom:${LEGION_DESK.ribbon}}`));
+  // 1280×800: the board grows from 1002 to ~1129 px wide
+  const width = (h: number, chrome: number) => Math.min(1256, (h - chrome) * 16 / 9);
+  assert.ok(width(800, LEGION_DESK.chrome) / width(800, 235) > 1.12);
+});

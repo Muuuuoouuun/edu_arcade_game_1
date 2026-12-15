@@ -457,3 +457,14 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-pause-sheet .ls-act-txt .ls-why{font-size:13px;color:#ffe27a}
 .legion-pause-sheet .ls-act-txt .ls-what{font-size:16px;white-space:nowrap;color:#fff}
 @media (min-width:1200px) and (min-height:720px){.legion-pause-sheet .ls-plan{zoom:1.28}}
+
+/* Design loop 315 · 316: on a desktop the header row held only ×1 · ⏸ (and ← outside a raid) and sat outside the board.
+   It now floats inside the board's top edge, the board takes the freed 70px (chrome 235px → 165px), and the top
+   ribbon grows with the board. Landscape phones already overlay the header on the board. */
+@media (min-width:1200px) and (min-height:601px){
+  .legion-game .legion-shell{position:relative}
+  .legion-game .legion-battlefield{width:min(100%,calc((100dvh - 165px)*16/9));max-height:calc(100dvh - 165px)}
+  .legion-game .legion-header{position:absolute;z-index:6;top:10px;left:calc((100% - min(100%,calc((100dvh - 165px)*16/9)))/2 + 10px);right:calc((100% - min(100%,calc((100dvh - 165px)*16/9)))/2 + 10px);min-height:0;padding:0;gap:8px;pointer-events:none}
+  .legion-game .legion-header button{pointer-events:auto;background:#0f2629d9;border-color:#d9a441}
+  .legion-game .legion-ribbon{zoom:1.25}
+}

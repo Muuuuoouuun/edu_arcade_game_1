@@ -460,3 +460,9 @@ export function quickReinforce(s: LegionState, selected: UnitKind, pads: { point
 export function squadQuiet(h: SquadHealth | null): boolean {
   return !!h && h.alive >= h.total && h.fill >= .9;
 }
+
+/**
+ * Design loop 315 · 316: desktop battle frame (≥1200 wide, ≥601 tall). `chrome` px of the viewport height stay outside the
+ * board (padding + command tray, no header row any more); the top ribbon is zoomed by `ribbon`.
+ */
+export const LEGION_DESK = { chrome: 165, ribbon: 1.25 } as const;
