@@ -612,7 +612,7 @@ main.game-memory .ribbon-flame{display:flex;order:10;margin-right:auto;height:36
 .ps-sq>small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:800 11px/1 system-ui;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000a}
 .ps-sq:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-height:430px){.dialog.play-sheet{gap:12px}.ps-ribbon{font-size:23px;padding:6px 46px}.ps-go{height:58px;font-size:25px}}
-main.game-memory .memory-card>span[data-long]{font-size:.8em;word-break:keep-all;overflow-wrap:anywhere}
+main.game-memory .memory-card span[data-fit]{word-break:keep-all;overflow-wrap:normal;white-space:nowrap}main.game-memory .memory-card span[data-fit=l]{font-size:.78em}main.game-memory .memory-card span[data-fit=xl]{font-size:.66em}
 @media(prefers-reduced-motion:reduce){.ribbon-tray>i[data-on],main.game-memory .memory-card[data-look=no],.memory-pop>em,.memory-pop>b{animation:none}}
 /* Design loop 58: countdown v2 — briefing ribbon, goal chips, ring count, rule line, skip square, start stamp, memory peek */
 .countdown-overlay.cd-v2{gap:8px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#5b3dd0eb,#2a1a6af5 72%);backdrop-filter:blur(3px);color:#fff}
@@ -1603,3 +1603,6 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
   .rs-pair-clean > span{min-width:0;width:100%;padding:4px 6px}
   .rs-pair-clean small{font-size:10px}
 }
+/* Design loop 297 · 298 · 카운트다운 v4: 초록 예시 버블을 누르면 바로 시작(‘바로!’와 같음, 기록 있을 때만) · 세로 예시 칸 키움. 짝꿍 긴 단어는 위 data-fit. */
+.cd-demo-b[data-go]{cursor:pointer;font:900 14px system-ui,sans-serif}
+@media(max-width:600px) and (orientation:portrait){.cd-v2 .cd-demo{width:calc(100% - 24px);max-width:340px;padding:12px 10px 10px}.cd-v2 .cd-demo-bs{gap:8px}.cd-v2 .cd-demo-b{min-width:56px;height:46px;font-size:20px;border-radius:23px}.cd-v2 .cd-demo-cap{font-size:13px}.cd-v2 .cd-demo-q{font-size:18px}}

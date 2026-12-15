@@ -113,6 +113,15 @@ export const COUNT_FROM = 3;
 export type CountdownGoal = { text: string; sub: string | null };
 /** One worked example shown while counting down (design loop 209 · 210): the question, four bubbles, which one is right. */
 export type CountdownDemo = { question: string; choices: [string, string, string, string]; answer: 0 | 1 | 2 | 3 };
+/**
+ * Size step for a memory card word (design loop 297 · 298): long English words shrink and stay on one line,
+ * instead of breaking mid-word (‘knowled / ge’). null keeps the card's own size.
+ */
+export function fitWord(label: string): 'l' | 'xl' | null {
+  const n = [...label.trim()].length;
+  return n >= 10 ? 'xl' : n >= 8 ? 'l' : null;
+}
+
 export type CountdownBrief = { verb: string; rule: string; goal: CountdownGoal; demo: CountdownDemo | null; keys: boolean };
 const DEMOS: Record<string, CountdownDemo> = {
   math: { question: '3 + 5 = ?', choices: ['6', '8', '7', '9'], answer: 1 },

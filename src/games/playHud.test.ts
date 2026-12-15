@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, QUIZ_AHA_MAX_MS, quizAhaMs, ahaMark, CHOICE_SHAPES, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
+import { fitWord, railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, QUIZ_AHA_MAX_MS, quizAhaMs, ahaMark, CHOICE_SHAPES, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -465,4 +465,15 @@ test('pairReview pips and clean pairs: mixed-up pairs orange, the rest folded in
   assert.deepEqual(tidy.pips, [false, false]);
   assert.deepEqual(tidy.clean, ['star', 'book']);
   assert.deepEqual(pairReview([]).pips, []);
+});
+
+test('fitWord (design loop 297 · 298): long words shrink in two steps and never break mid-word', () => {
+  assert.equal(fitWord('book'), null);
+  assert.equal(fitWord('사과'), null);
+  assert.equal(fitWord('dance'), null);
+  assert.equal(fitWord('journey'), null, 'seven letters keep the card size');
+  assert.equal(fitWord('language'), 'l');
+  assert.equal(fitWord('knowledge'), 'l');
+  assert.equal(fitWord('friendship'), 'xl');
+  assert.equal(fitWord('  energy  '), null, 'spaces do not count');
 });
