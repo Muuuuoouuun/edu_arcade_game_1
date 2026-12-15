@@ -3,6 +3,7 @@ import type { GameId } from '../games/engine';
 import type { GameStats, RoundRecord } from '../lib/storage';
 import { MEDAL_LABEL, MEDAL_ORDER, nearestMedals, pipProgress, plaqueStep, questRanks, recordTickets, stepMedal, trophySummary } from '../lib/trophyRoom';
 import type { Medal } from '../lib/trophyRoom';
+import { stepText } from '../lib/hubLobby';
 import { Art } from './Art';
 import { HubBar, Trophy } from './HubBar';
 import { Icon } from './Icon';
@@ -70,7 +71,7 @@ export function Records({ rounds, stats, name, sound, onPlay, onBack, onSound, o
           {medal ? <i className={`tr-medal tr-${medal} tr-ped-medal`} aria-hidden="true">{MEDAL_MARK[medal]}</i> : plaque ? <i className="tr-medal tr-none tr-ped-medal" aria-hidden="true">?</i> : null}
           <Art kind={info.art} className="tr-ped-art"/>
           {played && plaque ? <span className={`tr-plaque has-step${plaque.next ? '' : ' is-max'}`} aria-hidden="true">
-            <span className="tr-plaque-row"><Trophy/>{n(best)}<small>{plaque.next ? `${n(plaque.toNext)} 더` : '최고 단계!'}</small></span>
+            <span className="tr-plaque-row"><Trophy/>{n(best)}<small>{plaque.next ? `${n(plaque.toNext)} 더` : '최고 단계!'}</small>{plaque.next ? <em className="tr-step-pill"><i className={`tr-medal tr-${plaque.next}`}>{MEDAL_MARK[plaque.next]}</i>{stepText(plaque.next, plaque.toNext)}</em> : null}</span>
             <span className="tr-pips"><i className="tr-pips-line"><i style={{ width: `${pipProgress(plaque) * 100}%` }}/></i>{MEDAL_ORDER.map(m => {
               const t = plaque.medal ? MEDAL_ORDER.indexOf(plaque.medal) : -1, k = MEDAL_ORDER.indexOf(m);
               return <i key={m} className={`tr-pip ${k <= t ? `tr-medal tr-${m}` : m === plaque.next ? 'is-next' : 'is-off'}`}>{MEDAL_MARK[m]}</i>;

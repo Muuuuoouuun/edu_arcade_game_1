@@ -88,3 +88,22 @@ test('questRanks numbers the 도전 board in order and skips games off it (213 �
   assert.equal(r.race, undefined, 'kart has no medal steps, so no badge');
   assert.deepEqual(questRanks([]), {});
 });
+
+test('records cards name the next medal in the hub\'s words on a wide screen (design loop 313 · 314)', async () => {
+  const { stepText } = await import('./hubLobby.ts');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(stepText('diamond', 1707), '다이아까지 1,707');
+  assert.equal(stepText('silver', 299.2), '은까지 300', 'rounds up like the hub');
+  const tsx = readFileSync(new URL('../components/Records.tsx', import.meta.url), 'utf8');
+  const lobby = readFileSync(new URL('../components/Lobby.tsx', import.meta.url), 'utf8');
+  assert.ok(tsx.includes('stepText(plaque.next, plaque.toNext)'), 'records use the same words');
+  assert.ok(lobby.includes('stepText(st.next, st.toNext)'), 'as the hub cards');
+  assert.ok(tsx.includes("{plaque.next ? <em className=\"tr-step-pill\">"), 'no pill at the top step');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('Design loop 313 · 314'));
+  assert.ok(block.includes('.tr-step-pill{display:none}'), 'phones keep the short line');
+  assert.match(block, /@media \(min-width:900px\) and \(min-height:620px\)/);
+  assert.ok(block.includes('.tr-plaque.has-step:not(.is-max) .tr-plaque-row small{display:none}'), 'the top step keeps 최고 단계!');
+  const big = block.slice(block.indexOf('@media (min-width:1200px) and (min-height:760px)'));
+  assert.ok(big.includes('.tr-pip{width:22px;height:22px') && big.includes('.tr-plaque.has-step{height:58px}'), 'the bigger ladder waits for a tall desktop');
+});

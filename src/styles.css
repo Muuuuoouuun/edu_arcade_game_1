@@ -1635,3 +1635,21 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 .app-shell[data-chrome=game] .game-math .math-track[data-fever]>b{background:linear-gradient(#ff9a3c,#ff5e3a);border-color:#fff}
 .app-shell[data-chrome=game] .game-math .math-track>em{bottom:-14px;padding:4px 9px;font-size:16px;border-radius:10px}
 }
+
+/* Design loop 313 · 314: records cards on a wide screen say which medal is next, in the hub's words ('다이아까지 1,707',
+   hubLobby.stepText), and the medal ladder grows so 동 · 은 · 금 read. Phones keep the short 'n 더'. */
+.tr-step-pill{display:none}
+@media (min-width:900px) and (min-height:620px){
+  .tr-plaque.has-step:not(.is-max) .tr-plaque-row small{display:none}
+  .tr-step-pill{margin-left:auto;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:10px;background:#fff;color:#6a4ae0;font:400 13px var(--round);font-style:normal;white-space:nowrap;box-shadow:0 1px 0 #0002;padding:1px 6px 1px 2px}
+  .tr-step-pill .tr-medal{width:15px;height:15px;border-width:1.5px;font-size:7.5px;box-shadow:none}
+}
+/* the taller plaque and bigger ladder only where the cards are tall enough not to cover the art (1024×700 is not) */
+@media (min-width:1200px) and (min-height:760px){
+  .tr-step-pill{padding:2px 7px 2px 3px}
+  .tr-step-pill .tr-medal{width:17px;height:17px;font-size:8px}
+  .tr-plaque.has-step{height:58px}
+  .tr-pips{height:24px}
+  .tr-pip{width:22px;height:22px;font-size:10.5px}
+  .tr-pips-line{height:4px;margin-top:-2px}
+}
