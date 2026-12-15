@@ -125,6 +125,12 @@ export function columnDrift(a: { left: number; width: number }, b: { left: numbe
   return Math.round(Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)));
 }
 
+/**
+ * Design loop 309 · 310: number pop on a wide screen (≥900×620). The answer row is padded by `alignPct` % of the stage so
+ * its centre lands under the question card (the rocket mascot pushes the card right); the fever rail head reads at `railHead` px.
+ */
+export const MATH_DESK = { alignPct: 28, bubble: 150, railHead: 15, pip: 20 } as const;
+
 export function fitWord(label: string): 'l' | 'xl' | null {
   const n = [...label.trim()].length;
   return n >= 10 ? 'xl' : n >= 8 ? 'l' : null;

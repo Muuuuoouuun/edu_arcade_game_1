@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { columnDrift, fitWord, railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, QUIZ_AHA_MAX_MS, quizAhaMs, ahaMark, CHOICE_SHAPES, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
+import { MATH_DESK, columnDrift, fitWord, railLabel, wordComboHint, comboAria, caughtPairs, answerMark, comboFlame, recordGauge, timeDial, wordChip, wordTone, mathChip, mathOp, mathPicture, mathSlot, mathLevelSteps, MATH_LEVEL_SIZE, pairRope, ROPE_MIN, feedbackDelay, holdsClock, quizWheel, quizNext, QUIZ_GLYPH, QUIZ_AHA_MS, QUIZ_AHA_MAX_MS, quizAhaMs, ahaMark, CHOICE_SHAPES, WORD_AHA_MS, MATH_AHA_MS, comboHint, cardTilt, pairWords, pairNumber, matchedShelf, MEMORY_PAIRS, stampCard, markSeen, memorySeen, seenCue, quizBeads, quizTopicScore, quizDrill, pairDominoes, pairReview, weakOp, weakPill } from './playHud.ts';
 import { makeMemoryCards, makeQuestion } from './engine.ts';
 import { makeQuizDeck } from './quiz.ts';
 
@@ -482,4 +482,24 @@ test('columnDrift measures the gap between two boxes\' centres (design loop 305 
   assert.equal(columnDrift({ left: 378, width: 808 }, { left: 256, width: 765 }), 144, 'before: card centre 782, bubbles 638');
   assert.equal(columnDrift({ left: 100, width: 200 }, { left: 150, width: 100 }), 0);
   assert.equal(columnDrift({ left: 0, width: 10 }, { left: 0, width: 13 }), 2, 'rounded');
+});
+
+test('number pop desktop column and rail match MATH_DESK (design loop 309 · 310)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const at = css.indexOf('Design loop 309·310');
+  assert.ok(at > 0, 'the 309·310 block exists');
+  const block = css.slice(at, css.indexOf('\n}\n', at));
+  assert.match(block, /@media \(min-width:900px\) and \(min-height:620px\)/, 'same media as the word-catch column (305·306)');
+  const D = MATH_DESK;
+  assert.ok(block.includes(`.game-math .answers{padding-left:${D.alignPct}%;justify-content:center}`), 'padded by a share of the stage, not vw');
+  assert.ok(block.includes(`.answer-bubble{width:${D.bubble}px;height:${D.bubble}px}`));
+  assert.ok(block.includes(`.math-track i{width:${D.pip}px;height:${D.pip}px}`));
+  assert.ok(block.includes(`font-size:${D.railHead}px`), 'rail head is readable');
+  // measured in 309: stage 94–1186 at 1280; card 400 + 786 → the padded row centres under it
+  const stage = { left: 94, width: 1092 };
+  const pad = stage.width * D.alignPct / 100;
+  const row = { left: stage.left + pad, width: stage.width - pad };
+  assert.ok(columnDrift({ left: 400, width: 786 }, row) <= 4, 'card and answers share one column');
+  assert.ok(columnDrift({ left: 400, width: 786 }, stage) > 100, 'without the pad they zigzag');
 });
