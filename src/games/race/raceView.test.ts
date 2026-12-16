@@ -245,3 +245,22 @@ test('간격은 리본 아래 한 자리 (design loop 265 · 266): the gap line 
   assert.match(css, /\.kr-gap\{position:absolute;left:50%;top:12px;/);
   assert.match(css, /@media \(min-width:1200px\) and \(min-height:760px\)\{\.result-stage:has\(\.kr-podium\)\{zoom:1\.3\}\}/);
 });
+
+test('booster call: one gold button opens the first-miss box, ring on that box, gone after a try (design loop 321 · 322)', async () => {
+  const { boostCall, BOOST_CALL, boosterBox } = await import('./raceView.ts');
+  const r = (correct: boolean) => ({ correct }) as never;
+  const reviews = [r(true), r(false), r(true), r(false)];
+  assert.equal(boostCall({ reviews }, false), 1);
+  assert.equal(boostCall({ reviews }, false), boosterBox({ reviews }));
+  assert.equal(boostCall({ reviews }, true), null, 'one try only');
+  assert.equal(boostCall({ reviews: [r(true), r(true)] }, false), null, 'nothing to retry');
+  assert.match(BOOST_CALL, /^🚀 1문제 풀고 부스터 받기$/);
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync(new URL('../../components/RaceGame.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  assert.match(tsx, /className="kr-boost-go" onClick=\{\(\) => open\(call\)\}/);
+  assert.match(tsx, /data-booster=\{c\.i === call \|\| undefined\}/);
+  assert.doesNotMatch(tsx, /✕ 상자 다시 맞히면/);
+  assert.match(css, /\.kr-boost-go\{[^}]*linear-gradient\(#ffe48a,#f0b72c\)/);
+  assert.match(css, /button\.kr-box\[data-booster\]\{[^}]*animation:kr-booster/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{button\.kr-box\[data-booster\]\{animation:none/);
+});

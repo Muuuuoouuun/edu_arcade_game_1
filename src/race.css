@@ -189,6 +189,14 @@
 button.kr-box:hover{transform:translateY(-2px)}
 button.kr-box[aria-pressed=true]{outline:3px solid #ffd23f;outline-offset:2px;transform:translateY(-3px)}
 .kr-hint{margin:0;padding-left:4px;font:800 11px var(--round,system-ui);color:#ffe9a6;text-shadow:0 1px 0 #0005;white-space:nowrap}
+/* Design loop 321 · 322: the booster path is one gold button (opens the first-miss box's card) and that box wears a gold ring — was an 11px hint line. */
+.kr-boost-go{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:6px 0 0;height:36px;padding:0 14px;border-radius:18px;border:2px solid #fff;background:linear-gradient(#ffe48a,#f0b72c);color:#4a2600;font:900 14px var(--round,system-ui);box-shadow:0 4px 0 #b9761a;white-space:nowrap;cursor:pointer}
+.kr-boost-go i{font-style:normal;font-size:16px}
+.kr-boost-go:active{transform:translateY(2px);box-shadow:0 2px 0 #b9761a}
+button.kr-box[data-booster]{outline:3px solid #ffd23f;outline-offset:2px;animation:kr-booster 1.1s ease-in-out infinite}
+@keyframes kr-booster{50%{outline-color:#ffd23f55}}
+@media(orientation:landscape) and (max-height:540px){.kr-boost-go{height:28px;padding:0 10px;font-size:11px;margin-top:4px}}
+@media(prefers-reduced-motion:reduce){button.kr-box[data-booster]{animation:none}}
 .kr-aha{position:absolute;left:-14px;right:-14px;bottom:calc(100% + 10px);z-index:6;padding:8px 36px 10px 50px;border-radius:16px;background:linear-gradient(#fff6c8,#ffe48a);border:3px solid #fff;box-shadow:0 5px 0 #d9a520,0 10px 22px #0006;color:#4a3700;font:700 12.5px/1.4 system-ui;text-align:left;animation:kr-aha .22s cubic-bezier(.3,1.5,.5,1) both}
 .kr-aha:before{content:'💡';position:absolute;left:12px;top:10px;font-size:24px}
 .kr-aha[data-quiz]:before{content:'🚀'}

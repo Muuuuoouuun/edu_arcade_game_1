@@ -4,7 +4,7 @@ import { activeGate, choicesVisible, currentLane, ITEM_INFO, METERS_PER_UNIT, ra
 import type { Item } from '../games/race/engine';
 import { useRace } from '../games/race/useRace';
 import { RACE_PICTURES } from '../games/race/render';
-import { lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, pickUrgency, slowLeft, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady, trackLoad } from '../games/race/raceView';
+import { lapShare, raceBanner, raceClock, raceCourse, pitRoad, racePodium, answerStreak, gateRing, pickUrgency, slowLeft, LANE_TONES, missCard, resultTrack, trackCard, podiumGap, boosterBox, boostCall, BOOST_CALL, lossLine, lossTally, LOSS_GLYPH, LOSS_NAME, kartReady, trackLoad } from '../games/race/raceView';
 import { ResultStage } from './ResultStage';
 import type { RoundRecord } from '../lib/storage';
 import { Art } from './Art';
@@ -104,15 +104,15 @@ export default function RaceGame({ best, blocked, onExit, onFinish }: { best: nu
     {s.phase === 'finished' ? (() => {
       const place = racePlace(s), finished = s.finishReason === 'finish', podium = racePodium(s), gap = podiumGap(podium), loss = lossLine(podium, s.reviews);
       const hero = <div className="kr-podium" role="img" aria-label={`최종 순위: ${podium.map((e, n) => `${n + 1}위 ${e.name}${e.time === null ? ' 미완주' : ` ${time(e.time)}`}`).join(', ')}`}>{podium.some(e => e.me) && (gap || loss) ? <em className="kr-gap" data-alone={!gap || undefined}>{gap ? <b>{gap.text}</b> : null}{loss ? <span className="kr-loss" data-flips={loss.flips || undefined}>{loss.text}</span> : null}</em> : null}{[2, 1, 3, 4].map(rank => { const e = podium[rank - 1]; return e ? <div key={rank} className={`kr-step kr-p${rank}`} data-me={e.me || undefined}><span className="kr-face" data-rival={e.rival ?? undefined}>{e.me ? <Art kind="race" className="kr-face-art"/> : e.name.slice(0, 1)}</span><b>{rank}</b><small>{e.time === null ? '—' : time(e.time)}</small></div> : null; })}</div>;
-      const track = resultTrack(s), card = pick !== null ? trackCard(s, pick) : null, quiz = card !== null && !tried && guess === null && pick === boosterBox(s);
+      const track = resultTrack(s), call = boostCall(s, tried), card = pick !== null ? trackCard(s, pick) : null, quiz = card !== null && !tried && guess === null && pick === boosterBox(s);
       const answer = (lane: number) => { if (!card) return; setGuess(lane); setTried(true); if (lane === card.lane) setBoost(true); };
       const open = (i: number) => { setPick(pick === i ? null : i); setGuess(null); };
       const chips = <div className="kr-run">
         <ol className="kr-track" aria-label={`정답 상자 ${correct}개 / ${track.length}개`}>{[1, 2, 3].map(lap => <li key={lap} className="kr-lap"><em aria-hidden="true">{lap}</em>{track.filter(c => c.lap === lap).map(c => c.state === 'bad' || c.state === 'miss'
-          ? <button key={c.i} className="kr-box" data-state={c.state} aria-pressed={pick === c.i} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'miss' ? '놓침' : c.loss === 'slow' ? '오답, 감속' : '오답, 빈 상자'}, 정답 보기`} onClick={() => open(c.i)} data-loss={c.loss ?? undefined}>{c.loss ? <i className="kr-box-loss" data-loss={c.loss} aria-hidden="true">{LOSS_GLYPH[c.loss]}</i> : c.state === 'miss' ? '·' : '✕'}</button>
+          ? <button key={c.i} className="kr-box" data-state={c.state} aria-pressed={pick === c.i} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'miss' ? '놓침' : c.loss === 'slow' ? '오답, 감속' : '오답, 빈 상자'}, 정답 보기`} onClick={() => open(c.i)} data-loss={c.loss ?? undefined} data-booster={c.i === call || undefined}>{c.loss ? <i className="kr-box-loss" data-loss={c.loss} aria-hidden="true">{LOSS_GLYPH[c.loss]}</i> : c.state === 'miss' ? '·' : '✕'}</button>
           : <span key={c.i} className="kr-box" data-state={c.state} aria-label={`${lap}바퀴 ${c.slot}번째 상자, ${c.state === 'ok' ? '정답' : '못 감'}`}>{c.state === 'ok' ? '✓' : ''}{c.item ? <small aria-hidden="true">{{ boost: '🚀', shield: '🛡', lightning: '⚡' }[c.item]}</small> : null}</span>)}</li>)}</ol>
         {(() => { const tally = lossTally(track); return tally.length ? <p className="kr-tally" aria-label={`틀린 이유: ${tally.map(t => `${LOSS_NAME[t.loss]} ${t.count}번`).join(', ')}`}>{tally.map(t => <span key={t.loss} data-loss={t.loss} aria-hidden="true">{LOSS_GLYPH[t.loss]} {t.count}번</span>)}</p> : null; })()}
-        {mistakes.length ? <p className="kr-hint">{tried ? '✕ 상자를 누르면 정답이 보여요' : boosterBox(s) !== null ? '✕ 상자 다시 맞히면 🚀 들고 출발!' : ''}</p> : null}
+        {call !== null ? (pick === call ? null : <button className="kr-boost-go" onClick={() => open(call)}>{BOOST_CALL}<i aria-hidden="true">›</i></button>) : mistakes.length && tried ? <p className="kr-hint">✕ 상자를 누르면 정답이 보여요</p> : null}
         {card ? <div className="kr-aha" role="dialog" aria-label={card.where} data-quiz={quiz || undefined}>
           <button className="kr-aha-x" onClick={() => setPick(null)} aria-label="닫기">✕</button>
           {quiz ? <><span className="kr-aha-k">복습 부스터 · {card.where} 다시!</span><b className="kr-aha-q">{card.prompt}</b>

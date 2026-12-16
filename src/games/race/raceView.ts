@@ -182,6 +182,13 @@ export function boosterBox(s: Pick<RaceState, 'reviews'>): number | null {
   return i < 0 ? null : i;
 }
 
+/** Design loop 321 · 322: the result screen's gold button that opens the booster box's card in one tap. */
+export const BOOST_CALL = '🚀 1문제 풀고 부스터 받기';
+/** The box that gold button opens (the first miss, boosterBox), or null once a try was spent or nothing was missed. */
+export function boostCall(s: Pick<RaceState, 'reviews'>, tried: boolean): number | null {
+  return tried ? null : boosterBox(s);
+}
+
 /** A fresh race that starts with one rocket booster in hand (earned on the result screen). */
 export function withStartBoost<T extends Pick<RaceState, 'inventory'>>(s: T): T {
   return { ...s, inventory: ['boost', ...s.inventory] };
