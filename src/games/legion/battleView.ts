@@ -441,6 +441,21 @@ export function laneRow(view: DuelView, lane: number): LaneRow | null {
   return { tone, word, ours };
 }
 
+export type PlanRow = { from: number; row: LaneRow };
+/**
+ * Design loop 323 · 324: while the ✦추천 plan is shown, each lane row says what applying it does — `우리 0 → 6 · 든든`
+ * — instead of the empty board's ‘우리 0 · 먼저!’. Applies the plan with the real deploy rule (as applying it does),
+ * then reads laneDuel / laneRow. Null for an empty plan.
+ */
+export function planRows(s: LegionState, pads: { point: Point; row: 'front' | 'back' }[], plan: Suggestion): PlanRow[] | null {
+  if (!plan.squads.length) return null;
+  const before = laneDuel(s, pads);
+  let state = s;
+  for (const q of plan.squads) state = actLegion(state, { type: 'deploy', kind: q.kind, point: pads[q.pad].point });
+  const after = laneDuel(state, pads);
+  return after.lanes.map((_, lane) => ({ from: laneRow(before, lane)?.ours ?? 0, row: laneRow(after, lane)! }));
+}
+
 export type QuickReinforce = { kind: UnitKind; point: Point; lane: number; count: number; text: string; aria: string };
 
 /**

@@ -5,7 +5,7 @@ import type { SpriteAsset } from '../games/defense/art';
 import { DEPLOY, LANES, UNIT_DEFS, WORLD } from '../games/legion/data';
 import { deploymentIssue } from '../games/legion/engine';
 import { legionStatus } from '../games/legion/status';
-import { laneDuel, laneLeft, laneRow, raidBoss, squadQuiet, type LaneTone, type SquadHealth } from '../games/legion/battleView';
+import { laneDuel, laneLeft, laneRow, raidBoss, squadQuiet, type LaneTone, type PlanRow, type SquadHealth } from '../games/legion/battleView';
 import { legionWolfAsset, legionWolfDirectionalAsset, LEGION_WOLF_SIZE, LEGION_WOLF_DIRECTIONS, WOLF_BASE, WOLF_DIRECTIONAL_HIT, WOLF_DIRECTIONAL_WALK, WOLF_ILLUSTRATION, WOLF_WALK } from '../games/legion/wolfMotion';
 import { legionShieldAsset, LEGION_SHIELD_ATLAS } from '../games/legion/shieldMotion';
 import { advanceShieldMotion, legionShieldDisplayAsset, LEGION_SHIELD_WALK_ATLAS } from '../games/legion/shieldWalk';
@@ -146,7 +146,7 @@ function effects(ctx:CanvasRenderingContext2D,list:LegionEffect[],reduced:boolea
 
 
 /** Enemies left per entry lane, drawn at each lane mouth. Preparing shows who is coming: monster icons and counts. */
-function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boolean,pads:LegionPad[]){
+function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boolean,pads:LegionPad[],plan:PlanRow[]|null=null){
  if(state.phase==='won'||state.phase==='lost')return;
  const status=legionStatus(state),duel=pads.length?laneDuel(state,pads):null,boss=raidBoss(state);
  ctx.save();ctx.font='900 30px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
@@ -155,17 +155,20 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
   if(status.preview){
    const f=status.forecast[lane];if(!f)return;
    // One row per lane (design loop 279 · 280): [적 ×n] vs 우리 N [상태] — forecast, duel and roster in one line.
-   const row=duel?laneRow(duel,lane):null,total=f.kinds.reduce((sum,k)=>sum+k.count,0),lead=f.kinds[0];
-   const h=64,x=0,w=row?410:200,y=lane===0?mouth+34:Math.min(mouth,650)-h-34,col=row?LANE_TONE[row.tone]:'#d6a548';
+   // While the ✦추천 plan is shown (design loop 323 · 324) the row previews applying it: ‘우리 0 → 6’, the planned state, a dashed rim.
+   const planned=plan?.[lane]??null,row=planned?planned.row:duel?laneRow(duel,lane):null,total=f.kinds.reduce((sum,k)=>sum+k.count,0),lead=f.kinds[0];
+   const ours=planned?`우리 ${planned.from} → ${planned.row.ours}`:row?`우리 ${row.ours}`:'';
+   ctx.font='900 28px Pretendard,system-ui,sans-serif';const ow=ctx.measureText(ours).width;ctx.font='900 26px Pretendard,system-ui,sans-serif';const pw0=row?ctx.measureText(row.word).width+28:0;
+   const h=64,x=0,w=row?Math.max(410,182+ow+18+pw0+10):200,y=lane===0?mouth+34:Math.min(mouth,650)-h-34,col=row?LANE_TONE[row.tone]:'#d6a548';
    ctx.save();ctx.fillStyle='#0007';ctx.beginPath();ctx.roundRect(x-30,y+5,w+30,h,h/2);ctx.fill();
-   ctx.fillStyle='rgba(28,34,38,.93)';ctx.beginPath();ctx.roundRect(x-30,y,w+30,h,h/2);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=col;ctx.stroke();
-   if(row?.tone==='boss'||row?.tone==='next'){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=reduced?0:16;ctx.stroke();ctx.restore();}
+   ctx.fillStyle='rgba(28,34,38,.93)';ctx.beginPath();ctx.roundRect(x-30,y,w+30,h,h/2);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=col;if(planned)ctx.setLineDash([14,9]);ctx.stroke();ctx.setLineDash([]);
+   if(!planned&&(row?.tone==='boss'||row?.tone==='next')){ctx.save();ctx.shadowColor=col;ctx.shadowBlur=reduced?0:16;ctx.stroke();ctx.restore();}
    if(lead){const fake={x:0,y:0,id:-1,kind:lead.kind,hp:1,maxHp:1,lane,progress:0,cooldown:0,hit:0,slow:0,facing:1} as Monster;
     if(!renderAsset(ctx,monsterAsset(fake,reduced,46),32,y+h-8,46))oval(ctx,32,y+h/2,14,14,'#b8c78a');}
    ctx.fillStyle='#ffd0c8';ctx.font='900 30px system-ui';ctx.fillText(`×${total}`,60,y+h/2+1);
    if(row){
     ctx.fillStyle='#ffe8a8';ctx.font='900 22px system-ui';ctx.fillText('vs',148,y+h/2+1);
-    ctx.font='900 28px Pretendard,system-ui,sans-serif';ctx.fillStyle=row.ours?'#b9ffd4':'#9fb3ad';ctx.fillText(`우리 ${row.ours}`,182,y+h/2+1);
+    ctx.font='900 28px Pretendard,system-ui,sans-serif';ctx.fillStyle=row.ours?'#b9ffd4':'#9fb3ad';ctx.fillText(ours,182,y+h/2+1);
     ctx.font='900 26px Pretendard,system-ui,sans-serif';const pw=ctx.measureText(row.word).width+28;
     ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(w-pw-10,y+11,pw,h-22,(h-22)/2);ctx.fill();
     ctx.fillStyle=row.tone==='calm'||row.tone==='thin'?'#14211f':'#fff';ctx.fillText(row.word,w-pw+4,y+h/2+1);
@@ -198,7 +201,7 @@ function laneBadges(ctx:CanvasRenderingContext2D,state:LegionState,reduced:boole
 export type LegionPad={name:string;point:Point;row:'front'|'back'};
 const PAD_ICON={front:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 5v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z"/></svg>,back:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5a13 13 0 0 1 0 19M8 2.5v19M3 12h17m-4-4 4 4-4 4" fill="none"/></svg>};
 
-export default function LegionBoard({state,selected,onPlace,onInspect,disabled,reducedMotion,pads=[],padLabel,hintPad=null,hintLabel,ghosts,ghostArt,squads,spot=null,dangerPad=null,pop=null}:Props&{pop?:{point:Point;text:string;id:number}|null;pads?:LegionPad[];padLabel?:(pad:LegionPad,filled:boolean)=>string;hintPad?:number|null;hintLabel?:string;squads?:(SquadHealth|null)[];spot?:{point:Point;label:string;onPick:()=>void;tag?:string;double?:boolean;call?:{title:string;sub:string}}|null;dangerPad?:number|null;
+export default function LegionBoard({state,selected,onPlace,onInspect,disabled,reducedMotion,pads=[],planPreview=null,padLabel,hintPad=null,hintLabel,ghosts,ghostArt,squads,spot=null,dangerPad=null,pop=null}:Props&{pop?:{point:Point;text:string;id:number}|null;pads?:LegionPad[];planPreview?:PlanRow[]|null;padLabel?:(pad:LegionPad,filled:boolean)=>string;hintPad?:number|null;hintLabel?:string;squads?:(SquadHealth|null)[];spot?:{point:Point;label:string;onPick:()=>void;tag?:string;double?:boolean;call?:{title:string;sub:string}}|null;dangerPad?:number|null;
  /** Suggested squad per pad (design loop 64), drawn see-through on the empty pads. */ ghosts?:(UnitKind|null)[];ghostArt?:(kind:UnitKind)=>ReactNode}){
  const [vp,setVp]=useState<Viewport|null>(null);
  const canvasRef=useRef<HTMLCanvasElement>(null),viewport=useRef<Viewport>({width:1600,height:900,scale:1,x:0,y:0});
@@ -224,10 +227,10 @@ export default function LegionBoard({state,selected,onPlace,onInspect,disabled,r
   const actors=[...state.units.map(unit=>({unit,friendly:true})),...state.enemies.map(unit=>({unit,friendly:false}))].sort((a,b)=>a.unit.y-b.unit.y||a.unit.id-b.unit.id);
   for(const a of actors){const attack=state.effects.find(e=>e.age<.2&&e.kind!=='death'&&e.kind!=='summon'&&Math.hypot(e.from.x-a.unit.x,e.from.y-a.unit.y)<16);const shieldAttack=a.friendly&&a.unit.kind==='shield'?state.effects.find(e=>e.kind==='slash'&&e.sourceId===a.unit.id&&e.age<.22):undefined;actor(ctx,a.unit,a.friendly,state.time,reducedMotion,Boolean(attack),shieldAttack?.age??null,a.friendly?shieldMotion.current.units.get(a.unit.id):undefined);}
   effects(ctx,state.effects,reducedMotion);
-  laneBadges(ctx,state,reducedMotion,pads);
+  laneBadges(ctx,state,reducedMotion,pads,planPreview);
   if(hover&&selected&&!disabled){const issue=deploymentIssue(state,selected,hover),count=UNIT_DEFS[selected].count;ctx.save();ctx.setLineDash([5,4]);ctx.lineWidth=3;ctx.strokeStyle=issue?'#f7b1a0':'#caffed';for(let i=0;i<count;i++){ctx.beginPath();ctx.ellipse(hover.x,hover.y+(i-(count-1)/2)*32,21,12,0,0,TAU);ctx.stroke();}ctx.font='bold 15px system-ui';ctx.textAlign='center';const label=issue??`${UNIT_DEFS[selected].name} ${count}명 배치`,tw=ctx.measureText(label).width,tx=clamp(hover.x,tw/2+12,WORLD.width-tw/2-12),ty=clamp(hover.y-count*16-22,25,WORLD.height-20);round(ctx,tx-tw/2-8,ty-17,tw+16,24,5,issue?'#663f35e6':'#1d5147eb');ctx.fillStyle=issue?'#ffe0c8':'#d2ffef';ctx.fillText(label,tx,ty);ctx.restore();}
   ctx.restore();
- },[state,selected,disabled,reducedMotion,hover]);
+ },[state,selected,disabled,reducedMotion,hover,planPreview]);
  const paintRef=useRef(paint);paintRef.current=paint;
  useLayoutEffect(()=>{paint();},[paint,revision]);
  useEffect(()=>{const canvas=canvasRef.current;if(!canvas)return;const observer=new ResizeObserver(()=>paintRef.current());observer.observe(canvas);return()=>observer.disconnect();},[]);

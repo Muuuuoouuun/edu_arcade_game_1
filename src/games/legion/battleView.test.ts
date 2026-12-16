@@ -450,3 +450,24 @@ test('desktop battle frame: header inside the board, board takes its row, ribbon
   const width = (h: number, chrome: number) => Math.min(1256, (h - chrome) * 16 / 9);
   assert.ok(width(800, LEGION_DESK.chrome) / width(800, 235) > 1.12);
 });
+
+test('planRows: while ✦추천 is shown each lane row previews the applied plan (design loop 323 · 324)', async () => {
+  const { planRows, suggestPlacement } = await import('./battleView.ts');
+  const P6 = [970, 1210].flatMap(x => [300, 450, 610].map(y => ({ point: { x, y }, row: x === 970 ? 'front' as const : 'back' as const })));
+  const s = createLegion(), plan = suggestPlacement(s, P6);
+  const rows = planRows(s, P6, plan)!;
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.map(r => [r.from, r.row.ours, r.row.word]), [[0, 6, '든든'], [0, 6, '든든'], [0, 5, '든든']]);
+  let applied = s; for (const q of plan.squads) applied = actLegion(applied, { type: 'deploy', kind: q.kind, point: P6[q.pad].point });
+  const real = laneDuel(applied, P6);
+  assert.deepEqual(rows.map(r => r.row), [0, 1, 2].map(i => laneRow(real, i)), 'same rows the board shows once the plan is applied');
+  assert.equal(planRows(s, P6, { squads: [], cost: 0, troops: 0 }), null);
+  const { readFileSync } = await import('node:fs');
+  const board = readFileSync(new URL('../../components/LegionBoard.tsx', import.meta.url), 'utf8'), game = readFileSync(new URL('../../components/LegionGame.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  assert.match(board, /`우리 \$\{planned\.from\} → \$\{planned\.row\.ours\}`/);
+  assert.match(board, /if\(planned\)ctx\.setLineDash/);
+  assert.match(board, /laneBadges\(ctx,state,reducedMotion,pads,planPreview\)/);
+  assert.match(game, /const planPreview=showPlan\?planRows\(state,PADS,plan!\):null/);
+  assert.match(game, /className="legion-plan-tag"/);
+  assert.match(css, /\.legion-plan-tag\{position:absolute/);
+});
