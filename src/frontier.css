@@ -705,6 +705,19 @@
 .frontier-overlay .fr-gauge-tick small{display:block;position:absolute;top:24px;font:800 10px system-ui;color:#d6c79e;white-space:nowrap}
 .fr-gauge-me{position:absolute;top:-6px;left:calc(var(--v) * 100%);transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#fff7e2;color:#5a3d00;font:900 12px system-ui;white-space:nowrap;box-shadow:0 2px 0 #0007}
 .fr-gauge-me:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff7e2}
+/* Design loop 319 · 320: tick labels read as ‘★2 · 90’ pills, the next star's tick pulses, and the plate it hangs on (성문 체력) wears the same ‘★3 +9’ the retry button says. */
+.fr-gauge{height:54px}
+.frontier-overlay .fr-gauge-tick small{top:25px;padding:1px 7px;border-radius:8px;background:#1d2226;border:1px solid #6c5a32;color:#d6c79e;font:900 11px system-ui}
+.frontier-overlay .fr-gauge-tick[data-on] small{background:#3a2c08;border-color:#ffd23f;color:#ffe27a}
+.fr-gauge-tick[data-next]{border-color:#ffd23f;box-shadow:0 0 0 3px #ffd23f55,0 2px 0 #0007;animation:fr-next-tick 1.2s ease-in-out infinite}
+.frontier-overlay .fr-gauge-tick[data-next] small{border-color:#ffd23f;color:#fff3c4}
+@keyframes fr-next-tick{50%{box-shadow:0 0 0 6px #ffd23f22,0 2px 0 #0007}}
+.fr-result .fr-plates[data-strip]{overflow:visible}
+.fr-result .fr-plates[data-strip] li:first-child{border-radius:14px 0 0 14px}.fr-result .fr-plates[data-strip] li:last-child{border-radius:0 14px 14px 0}
+.fr-result .fr-plates li[data-goal]{position:relative;background:linear-gradient(#4a3a12,#2a2410);box-shadow:inset 0 0 0 2px #ffd23f}
+.fr-result .fr-plates li[data-goal] b{color:#fff3c4}
+.fr-plate-goal{position:absolute;top:-1px;right:-1px;padding:1px 6px;border-radius:0 0 0 9px;background:#ffd23f;color:#3a2a00;font:900 11px/1.3 system-ui;font-style:normal;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.fr-gauge-tick[data-next]{animation:none}}
 .fr-plates[data-strip]{gap:0;border-radius:16px;overflow:hidden;border:2px solid #d6a548;box-shadow:0 4px 0 #0008;animation:fb-drop .4s .15s both}
 .fr-plates[data-strip] li{border:0;border-radius:0;box-shadow:none;border-left:1px solid #d6a54855;animation:none}.fr-plates[data-strip] li:first-child{border-left:0}
 .fr-go .fr-go-goal{font-size:12.5px;color:#7a4a00}

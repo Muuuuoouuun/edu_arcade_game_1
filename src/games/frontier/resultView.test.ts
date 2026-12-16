@@ -186,3 +186,23 @@ test('lossFix (design loop 275 · 276): one cause → one fix, with slots that m
  assert.equal(lossFix({...end('defense',{coreHp:90}),phase:'won'}),null);
  assert.equal(lossFix(end('solo',{coreHp:0})),null,'solo keeps its chain card');
 });
+
+test('tick labels and the goal plate: gauge, gate plate and retry button name one goal (design loop 319 · 320)', async () => {
+  const { starGauge, tickLabel, goalPlate } = await import('./resultView.ts');
+  const won = (hp: number) => ({ ...createFrontier('defense'), phase: 'won' as const, coreHp: hp, kills: 42, time: 192 });
+  const g = starGauge(won(150))!;
+  assert.deepEqual(g.ticks.map((t, i) => tickLabel(i, t.need)), ['★2 · 90', '★3 · 159']);
+  assert.deepEqual(goalPlate(g), { k: 'gate', tag: '★3 +9' });
+  assert.ok(g.goal!.endsWith(`성문 +${g.need}`) && goalPlate(g)!.tag.endsWith(`+${g.need}`));
+  assert.deepEqual(goalPlate(starGauge(won(60))), { k: 'gate', tag: '★2 +30' });
+  assert.equal(goalPlate(starGauge(won(180))), null);
+  assert.equal(goalPlate(null), null);
+  const r = frontierResult(won(150), null, null, null);
+  assert.ok(r.plates.some(p => p.k === goalPlate(r.gauge)!.k));
+  const solo = { ...createFrontier('solo'), phase: 'won' as const }; solo.hero = { ...solo.hero, hp: 1 };
+  assert.equal(goalPlate(starGauge(solo)), null);
+  const tsx = readFileSync(new URL('./FrontierLobby.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  assert.match(tsx, /data-next=\{r\.gauge!\.next===i\+2/); assert.match(tsx, /tickLabel\(i,k\.need\)/); assert.match(tsx, /className="fr-plate-goal"/);
+  assert.match(css, /\.fr-gauge-tick\[data-next\]\{[^}]*animation:fr-next-tick/); assert.match(css, /\.fr-plates li\[data-goal\]\{/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.fr-gauge-tick\[data-next\]\{animation:none/);
+});

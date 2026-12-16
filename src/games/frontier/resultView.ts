@@ -56,6 +56,18 @@ export function starGauge(s:Pick<Frontier,'mode'|'phase'|'coreHp'|'hero'>):StarG
  return {word,value,max,ticks,next,need,goal:next?`★${next} 도전 · ${word} +${need}`:null};
 }
 
+/** Design loop 319 · 320: a gauge tick's label — the star it gives and its cut-off, ‘★2 · 90’ (was the bare number). */
+export function tickLabel(i:number,need:number):string{return `★${i+2} · ${need}`;}
+
+/**
+ * Design loop 319 · 320: the result plate the next star hangs on (the gate plate on a defense/command win) and its
+ * ‘★3 +9’ tag, so the gauge, the plate and the retry button's ‘★3 도전 · 성문 +9’ point at one goal. Null when every
+ * star is in or on a solo win (no hp plate there).
+ */
+export function goalPlate(g:StarGauge|null):{k:'gate';tag:string}|null{
+ return g?.next&&g.word==='성문'?{k:'gate',tag:`★${g.next} +${g.need}`}:null;
+}
+
 /** Best stars after this round: the stored best before it (0 = never cleared) against this win's stars. Null on a loss. */
 export function bestStars(won:boolean,stars:number,before:number|null):{stars:number;isNew:boolean}|null{
  if(!won||before===null)return null;
