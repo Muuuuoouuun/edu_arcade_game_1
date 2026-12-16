@@ -264,3 +264,11 @@ test('booster call: one gold button opens the first-miss box, ring on that box, 
   assert.match(css, /button\.kr-box\[data-booster\]\{[^}]*animation:kr-booster/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{button\.kr-box\[data-booster\]\{animation:none/);
 });
+
+test('design loop 329 · 330: the reading phase says "read first" in one place, so the question keeps the whole card', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync(new URL('../../components/RaceGame.tsx', import.meta.url), 'utf8'), css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(tsx, /race-read-first|먼저 문제를 읽어요/, 'no second "read first" line squeezed beside the question');
+  assert.doesNotMatch(css, /race-read-first/);
+  assert.match(tsx, /'문제를 읽고 정답 상자로!'/, 'the coach line under the road still says it');
+});

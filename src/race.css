@@ -12,7 +12,6 @@
 .race-question{position:absolute;left:50%;top:102px;transform:translateX(-50%);width:min(720px,calc(100% - 56px));border-radius:25px;background:#fcfaffeb;padding:13px 24px 17px;text-align:center;z-index:2;box-shadow:0 6px 18px #50396f0a}
 .race-question>p{color:#7450b2;font-size:15px;font-weight:700;line-height:1.4;margin-bottom:8px}.race-question>p strong{color:#8051e9;font-size:20px}
 .race-question h2{font-family:var(--round);font-size:29px;line-height:1.35;letter-spacing:-.5px;text-wrap:balance;word-break:keep-all}
-.race-read-first{display:block;font-size:12px;color:#77638e;margin-top:9px;line-height:1.4}
 .race-next-gate{position:absolute;top:104px;left:50%;transform:translateX(-50%);padding:9px 19px;border-radius:20px;background:#f8f7ffe6;color:#665081;font-size:14px;font-weight:700;text-align:center;white-space:nowrap}
 .race-notice{position:absolute;top:103px;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 44px));background:#fffcf5f5;border:2px solid #ffdab9;border-radius:20px;padding:14px 21px;z-index:4;text-align:center;box-shadow:0 5px 18px #37224c15;pointer-events:none}
 .race-notice.below-question{top:233px}.race-notice strong{font-family:var(--round);font-size:24px;font-weight:400;color:#a1464b}.race-notice p{font-size:14px;line-height:1.65;color:#624a68;margin-top:4px;word-break:keep-all}
@@ -41,7 +40,7 @@
   .race-title{gap:9px;margin:14px 0 12px;min-height:35px;flex-wrap:nowrap}.race-title .back-button{font-size:12px;padding:8px 10px;gap:4px;white-space:nowrap}.race-title .back-button svg{width:16px}.race-title h1{font-size:25px;padding-left:11px;letter-spacing:-.7px;white-space:nowrap}.race-clock{font-size:14px}.race-clock small{display:none}
   .race-stage{height:calc(100svh - 150px);min-height:590px;max-height:900px;border-radius:24px}
   .race-hud{top:12px;width:calc(100% - 22px);gap:6px}.race-hud>div{border-radius:12px;gap:4px;padding:9px 5px}.race-hud strong{font-size:25px}.race-hud strong small{font-size:17px}.race-hud span{font-size:15px}.race-hud span small{font-size:10px}.race-hud .speed-unit{font-size:10px}.race-pause{width:40px;min-width:40px}.race-pause svg{width:21px}
-  .race-question{top:70px;width:calc(100% - 24px);padding:11px 13px 14px;border-radius:18px;min-height:100px}.race-question>p{font-size:11px;margin-bottom:7px}.race-question>p strong{font-size:14px}.race-question h2{font-size:20px;line-height:1.4;letter-spacing:-.3px}.race-read-first{font-size:10px;margin-top:7px}.race-next-gate{top:72px;font-size:11px;padding:8px 12px;max-width:calc(100% - 28px);white-space:normal}
+  .race-question{top:70px;width:calc(100% - 24px);padding:11px 13px 14px;border-radius:18px;min-height:100px}.race-question>p{font-size:11px;margin-bottom:7px}.race-question>p strong{font-size:14px}.race-question h2{font-size:20px;line-height:1.4;letter-spacing:-.3px}.race-next-gate{top:72px;font-size:11px;padding:8px 12px;max-width:calc(100% - 28px);white-space:normal}
   .race-notice{top:113px;width:calc(100% - 28px);padding:10px 13px;border-radius:15px}.race-notice.below-question{top:211px}.race-notice strong{font-size:20px}.race-notice p{font-size:12px;line-height:1.6;margin-top:3px}.race-notice.collision strong{font-size:18px}
   .race-controls{left:11px;right:11px;bottom:14px;grid-template-columns:minmax(0,1fr) 110px;gap:12px 8px}.race-answers{grid-row:1;grid-column:1/-1;gap:7px;min-height:78px}.race-answers>button{font-size:16px;min-height:78px;padding:27px 8px 9px;border-radius:16px;border-width:1.5px;line-height:1.25}.race-answers kbd{left:8px;top:6px;width:19px;height:20px;font-size:12px}.race-steer-tip{font-size:16px;text-wrap:balance;padding:0 20px}
   .race-steering{grid-row:2;grid-column:1;gap:6px}.race-steering>button{width:48px;height:52px;border-width:1.5px}.race-steering>button svg{width:26px;height:26px}.race-steering>.race-drift{width:40px;height:44px;border-width:1px;font-size:9px;border-radius:12px}.race-drift span{display:none}.race-item{grid-row:2;grid-column:2;min-height:58px;border-radius:18px;border-width:2px;padding:9px 6px;font-size:20px;gap:5px}.race-item>svg{width:23px;height:27px}.race-item small{font-size:8px;margin-top:4px}.race-item:disabled{font-size:13px;gap:4px}.race-item:disabled svg{width:20px}
@@ -91,7 +90,7 @@
   .race-pause{width:44px;min-width:44px;height:44px;align-self:center}.race-pause svg{width:20px}
   .race-question{top:calc(env(safe-area-inset-top) + 58px);width:min(640px,calc(100% - 200px));padding:5px 16px 7px;border-radius:18px;display:flex;align-items:center;gap:12px;text-align:left}
   .race-question>p{margin:0;flex-shrink:0;font-size:11px;padding:4px 9px;border-radius:12px;background:#efe7ff;white-space:nowrap}.race-question>p strong{font-size:14px}
-  .race-question h2{font-size:19px;line-height:1.3}.race-read-first{display:none}
+  .race-question h2{font-size:19px;line-height:1.3}
   .race-next-gate{top:calc(env(safe-area-inset-top) + 60px);font-size:12px;padding:6px 14px}
   .race-notice,.race-notice.below-question{top:auto;bottom:96px;width:auto;max-width:60%;padding:6px 14px;border-radius:14px}.race-notice strong{font-size:17px}.race-notice p{display:none}
   .race-effects{top:38%;right:12px;gap:4px}.race-effects span{font-size:13px;padding:4px 8px}.race-effects .boost-effect{font-size:18px}.race-effects .drift-effect{font-size:10px;max-width:110px;text-align:center}
@@ -148,7 +147,6 @@
 .race-page .race-question:before{left:44px}.race-page .race-question:after{right:44px}
 .race-page .race-question>p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
 .race-page .race-question h2{color:#fff;flex:1;min-width:0}
-.race-page .race-read-first{color:#ffd96a}
 .race-ring{position:relative;flex-shrink:0;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd23f 0 var(--fill),#ffffff26 0)}
 .race-ring:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#1d1748}
 .race-ring b{position:relative;font:900 15px/1 var(--round);color:#fff;text-align:center}.race-ring small{display:block;font-size:10px;color:#ffd96a}
