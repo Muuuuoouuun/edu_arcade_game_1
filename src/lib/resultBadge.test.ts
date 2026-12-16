@@ -122,3 +122,16 @@ test('starTick: the bar-end star says how many more for the next star, ✓ when 
   assert.equal(starTick(0, 0), null);
   assert.ok(Number(starTick(0, 10)!.tag.slice(1)) >= 1);
 });
+
+test('desktop result: the weak-topic drill is a gold button, other topic chips unchanged (design loop 317 · 318)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('Design loop 317 · 318'));
+  assert.match(block, /@media \(min-width:1200px\) and \(min-height:720px\)/, 'same media as the 1.32× result stage');
+  const rules = block.slice(0, block.indexOf('\n}\n'));
+  assert.ok(rules.includes('.dialog.result-stage .at-topic.at-drill{height:46px'), 'a real button height');
+  assert.ok(rules.includes('linear-gradient(#ffe48a,#f0b72c)'), 'gold like the other primary pickups');
+  assert.ok(!/\.at-topic(?!\.at-drill)[^{]*\{/.test(rules), 'only the drill chip changes');
+  const tsx = readFileSync(new URL('../components/AnswerTrail.tsx', import.meta.url), 'utf8');
+  assert.ok(tsx.includes('className="at-topic at-drill"') && tsx.includes('onClick={() => onDrill!('), 'the drill chip is the button that starts the drill');
+});

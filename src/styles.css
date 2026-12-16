@@ -1653,3 +1653,13 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
   .tr-pip{width:22px;height:22px;font-size:10.5px}
   .tr-pips-line{height:4px;margin-top:-2px}
 }
+
+/* Design loop 317 · 318: on a desktop result the weak-topic drill is the third next action (with 다시! and 해설), so it reads as
+   a gold button instead of a pink chip among the topic scores. The other topic chips stay as they are. */
+@media (min-width:1200px) and (min-height:720px){
+  .dialog.result-stage .at-topic.at-drill{height:46px;padding:0 16px 0 6px;font-size:16px;background:linear-gradient(#ffe48a,#f0b72c);color:#4a2600;border:2px solid #fff;box-shadow:0 4px 0 #b9761a,0 0 0 3px #ff9a3c55}
+  .dialog.result-stage .at-topic.at-drill b{width:32px;height:32px;font-size:15px}
+  .dialog.result-stage .at-topic.at-drill .at-drill-long{font-size:16px}
+  .dialog.result-stage .at-topic.at-drill em{border-left-color:#4a260040}
+  .dialog.result-stage .at-topic.at-drill:active{transform:translateY(3px);box-shadow:0 1px 0 #b9761a}
+}
