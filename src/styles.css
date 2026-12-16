@@ -306,7 +306,7 @@
 .rs-hero{min-height:0;height:min(30dvh,230px)}.rs-art{width:min(30dvh,230px);height:min(30dvh,230px)}
 .rs-main{display:flex;flex-direction:column;align-items:center}
 .rs-gauge{width:100%;max-width:300px}
-.rs-stamp{left:auto;right:4px;top:4px}
+.rs-stamp{left:auto;right:6px;top:-46px} /* 337 · 338: above the stars, on the hero art */
 .rs-chips{justify-content:center}
 .rs-actions{justify-content:space-between;gap:8px;margin-top:18px}
 .rs-review{order:1}.rs-go{order:2}.rs-topic{order:3}.rs-list{order:4}

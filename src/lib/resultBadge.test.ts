@@ -145,3 +145,15 @@ test('design loop 333 · 334: the catch-row combo chip says what it is, like the
   assert.match(stage, /✦\{combo\} 콤보/, 'memory result uses the same ✦n 콤보 words');
   assert.match(css, /\.at-catch \.at-combo\{[^}]*white-space:nowrap/, 'one line on phones');
 });
+
+test('design loop 337 · 338: on phones the record stamp sits above the stars, not on them', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const phone = css.slice(css.indexOf('@media(max-width:600px){\n.dialog.result-stage'));
+  const block = phone.slice(0, phone.indexOf('\n}\n'));
+  const rule = block.match(/\.rs-stamp\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /top:-46px/, 'lifted onto the hero art, clear of the third star');
+  assert.match(rule, /right:6px/);
+  assert.ok(!/top:4px/.test(rule), 'no longer level with the star row');
+  assert.match(css, /\.rs-stamp\{left:170px;top:2px;font-size:19px\}/, 'landscape phone unchanged');
+});
