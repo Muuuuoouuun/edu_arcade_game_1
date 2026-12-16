@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCountUp } from '../lib/useCountUp';
 import { createLegion, actLegion, stepLegion, deploymentIssue, retryOpening } from '../games/legion/engine';
-import { LANE_NAMES, legionResult, nextMove, raidFoe } from '../games/legion/result';
+import { LANE_NAMES, legionResult, nextMove, raidFoe, recordStamp } from '../games/legion/result';
 import type { NextMove } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
@@ -244,6 +244,7 @@ const LANE_PATHS=LANES.map(lane=>lane.map(p=>`${(p.x/WORLD.width*100).toFixed(1)
 
 function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onFix,onReset,onExit,reduced}:{state:LegionState;prevBest:number;saveFailed:boolean;exitLabel:string;onRetrySame:()=>void;onFix:(move:NextMove)=>void;onReset:()=>void;onExit:()=>void;reduced:boolean}){
   const r=legionResult(state,prevBest),kills=useCountUp(state.kills,reduced);
+  const stamp=recordStamp(state.kills,prevBest);
   const move=nextMove(state,r.need,PADS),foe=r.fellAt?raidFoe(r.fellAt):null,gp=move?PADS[move.pad].point:null;
   const ratio=r.newRecord?1:Math.min(1,state.kills/Math.max(1,prevBest));
   const hot=r.hotLane===null?null:LANES[r.hotLane][1];
@@ -265,7 +266,7 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         {r.stars?<p className="lr-stars" aria-label={`별 ${r.stars}개`}>{[1,2,3].map(n=><span key={n} data-on={n<=r.stars||undefined} aria-hidden="true">★</span>)}</p>:null}
         <span className="lr-label">격퇴</span>
         <strong className="lr-kills">{kills}</strong>
-        {r.newRecord&&prevBest>0?<span className="lr-stamp">{state.kills>=prevBest*1.5?`BEST ×${(state.kills/prevBest).toFixed(1)}`:'NEW RECORD'}</span>:null}
+        {stamp?<span className="lr-stamp" data-big={stamp.small?'':undefined}>{stamp.big}{stamp.small?<small>{stamp.small}</small>:null}</span>:null}
         {r.newRecord&&prevBest>0?<div className="lr-record lr-record-chip"><span className="lr-prev">이전 최고 <b>{prevBest}</b><em>+{r.overBest}</em></span></div>:<div className="lr-record"><div className="lr-record-bar" aria-hidden="true"><i style={{width:`${Math.round(ratio*100)}%`}}/>{prevBest>0?<em className="lr-flag" style={{left:'100%'}}>최고 {prevBest}</em>:null}</div><span>{r.newRecord?<b>첫 기록!</b>:<><b>{r.toBest}</b>마리 더!</>}</span></div>}
       </div>
       <figure className="lr-map" aria-label={`뚫린 적, 진입로별: ${r.breaches.map((n,i)=>`${LANE_NAMES[i]} ${n}`).join(', ')}`}>
@@ -278,7 +279,7 @@ function LegionResultScreen({state,prevBest,saveFailed,exitLabel,onRetrySame,onF
         <figcaption>뚫린 적</figcaption>
       </figure>
       <div className="lr-squad" data-kind={r.hintKind}>
-        <span className="lr-squad-t" aria-hidden="true">출전</span>
+        <span className="lr-squad-t" aria-hidden="true">출전 군단</span>
         {r.squad.map(u=><span key={u.kind} className="lr-tok" aria-hidden="true"><LegionPortrait kind={u.kind} index={UNIT_DEFS[u.kind].sprite}/><b>×{u.n}</b></span>)}
         {r.need?<span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.need} index={UNIT_DEFS[r.need].sprite}/></span>:null}
         {!move&&r.laneNeed?<><span className="lr-tok lr-tok-need" aria-hidden="true"><LegionPortrait kind={r.laneNeed.kind} index={UNIT_DEFS[r.laneNeed.kind].sprite}/></span></>:null}

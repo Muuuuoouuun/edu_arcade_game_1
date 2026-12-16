@@ -22,7 +22,7 @@ export type LegionResult = {
   /** Raids left to a win on a loss (1 = fell on the last raid), null on a win. */ toWin: number | null;
   /** Small line under the retry button: the lane plan the retry should carry out, else null. */ promise: string | null;
   /** Design loop 231 · 232: on a lane loss, the squad strip's gold ‘+’ slot — which lane gets one more front squad. */
-  laneNeed: { lane: number; kind: UnitKind; text: string; /** Design loop 283 · 284: the plan said on the map, at the broken lane. */ call: string } | null;
+  laneNeed: { lane: number; kind: UnitKind; text: string; /** Design loop 283 · 284: the plan said on the map, at the broken lane; 327 · 328: the same words as the retry button. */ call: string } | null;
   /** 1-3 on a win by village hp left (18+ / 10+ / else), 0 on a loss. */ stars: 0 | 1 | 2 | 3;
   primary: 'retry' | 'reset';
 };
@@ -70,10 +70,16 @@ export function legionResult(s: Pick<LegionState, 'phase' | 'wave' | 'kills' | '
     subtitle: won ? `습격 ${WAVE_COUNT}번을 모두 막았어요` : tone === 'record' ? `제${fellAt} 습격까지 버텼어요` : `제${fellAt} 습격에서 무너졌어요`,
     hintKind, need, bossLane, heartRule: bossLane === null ? null : ['보스 ❤20', '일반 ❤1'],
     toWin: fellAt === null ? null : WAVE_COUNT - fellAt + 1, promise: !won && hintKind === 'lane' ? say : null,
-    laneNeed: !won && hintKind === 'lane' && hotLane !== null ? (bossLane !== null ? { lane: hotLane, kind: 'shield', text: `${lane} 길 방패 2겹`, call: '여기 방패 2겹!' } : { lane: hotLane, kind: 'shield', text: `${lane} 길 전열 +1`, call: '여기 전열 +1!' }) : null,
+    laneNeed: !won && hintKind === 'lane' && hotLane !== null ? (bossLane !== null ? { lane: hotLane, kind: 'shield', text: `${lane} 길 방패 2겹`, call: say } : { lane: hotLane, kind: 'shield', text: `${lane} 길 전열 +1`, call: say }) : null,
     squad: [...counts].map(([kind, n]) => ({ kind, n: Math.ceil(n / UNIT_DEFS[kind].count) })), say, laneCall, stars,
     primary: !won && (hintKind === 'squad' || opening.length === 0) ? 'reset' : 'retry',
   };
+}
+
+/** Design loop 327 · 328: the new-record stamp in Korean — ‘7.5배!’ over ‘신기록’ when the run beat the old best by half again, else ‘신기록!’. */
+export function recordStamp(kills: number, prevBest: number): { big: string; small: string | null } | null {
+  if (prevBest <= 0 || kills <= prevBest) return null;
+  return kills >= prevBest * 1.5 ? { big: `${(kills / prevBest).toFixed(1)}배!`, small: '신기록' } : { big: '신기록!', small: null };
 }
 
 /* Design loop 96: result v3 — the next move on the map, the raid's big foe, and ‘fix this formation’. */

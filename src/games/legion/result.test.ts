@@ -137,7 +137,8 @@ test('legionResult: a boss breach points at the boss lane and explains the ❤20
   assert.deepEqual(r.heartRule, ['보스 ❤20', '일반 ❤1']);
   assert.equal(r.toWin, 1, 'fell on the last raid');
   assert.equal(r.promise, '위 길 방패 2겹!', 'the retry button carries the lane plan');
-  assert.deepEqual(r.laneNeed, { lane: 0, kind: 'shield', text: '위 길 방패 2겹', call: '여기 방패 2겹!' }, 'the plan sits on the map at the broken lane (design loop 283 · 284)');
+  assert.deepEqual(r.laneNeed, { lane: 0, kind: 'shield', text: '위 길 방패 2겹', call: '위 길 방패 2겹!' }, 'the plan sits on the map at the broken lane (design loop 283 · 284)');
+  assert.equal(r.laneNeed!.call, r.promise, 'map bubble and retry button say the same words (design loop 327 · 328)');
   assert.ok(r.say.includes('2겹') && r.laneNeed!.text.includes('2겹'), 'strip, map and button agree on the count');
   const plain = legionResult({ phase: 'lost', wave: 3, kills: 90, breaches: [1, 3, 0], opening: mixed }, 37);
   assert.equal(plain.bossLane, null);
@@ -145,7 +146,8 @@ test('legionResult: a boss breach points at the boss lane and explains the ❤20
   assert.equal(plain.toWin, 2);
   assert.equal(plain.promise, '가운데 길에 전열!');
   assert.equal(plain.laneCall, '가운데 길로 3마리!');
-  assert.deepEqual(plain.laneNeed, { lane: 1, kind: 'shield', text: '가운데 길 전열 +1', call: '여기 전열 +1!' });
+  assert.deepEqual(plain.laneNeed, { lane: 1, kind: 'shield', text: '가운데 길 전열 +1', call: '가운데 길에 전열!' });
+  assert.equal(plain.laneNeed!.call, plain.promise);
   const squad = legionResult({ phase: 'lost', wave: 4, kills: 200, breaches: [1, 0, 0], opening: { ...mixed, coins: 300 }, bossLane: 0 }, 37);
   assert.equal(squad.hintKind, 'squad', 'unspent gold still comes first');
   assert.equal(squad.laneCall, '보스가 위 길로!');
@@ -161,4 +163,18 @@ test('engine records the boss lane on a boss breach', () => {
   s = stepLegion(s, 1 / 60);
   assert.equal(s.bossLane, 2);
   assert.equal(s.hp, 0);
+});
+
+test('design loop 327 · 328: Korean record stamp and squad tab', async () => {
+  const { recordStamp } = await import('./result.ts');
+  assert.deepEqual(recordStamp(279, 37), { big: '7.5배!', small: '신기록' });
+  assert.deepEqual(recordStamp(50, 37), { big: '신기록!', small: null });
+  assert.equal(recordStamp(30, 37), null, 'no stamp below the old best');
+  assert.equal(recordStamp(279, 0), null, 'no stamp on the first run');
+  const fs = await import('node:fs');
+  const tsx = fs.readFileSync(new URL('../../components/LegionGame.tsx', import.meta.url), 'utf8');
+  assert.ok(!/BEST ×|NEW RECORD/.test(tsx), 'no English stamp left');
+  assert.ok(tsx.includes('>출전 군단</span>'));
+  const css = fs.readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  assert.match(css, /\.lr-squad-t\{position:absolute[^}]*writing-mode:horizontal-tb/, 'the squad label is a tab, not vertical text');
 });

@@ -473,3 +473,11 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-game .legion-start[data-ready]{position:relative}
 .legion-plan-tag{position:absolute;right:0;bottom:calc(100% + 8px);padding:3px 10px;border-radius:10px;background:#0f2629f0;border:2px solid #2fae5c;color:#d8ffe4;font:900 12px Pretendard,system-ui,sans-serif;font-style:normal;letter-spacing:0;white-space:nowrap;box-shadow:0 3px 0 #0006;pointer-events:none}
 @media(orientation:landscape) and (max-height:600px){.legion-plan-tag{font-size:10px;padding:2px 8px;bottom:calc(100% + 5px)}}
+
+/* Design loop 327 · 328: the stamp speaks Korean (‘7.5배!’ over ‘신기록’), and the squad strip wears a tab like the map's ‘뚫린 적’. */
+.lr-stamp{display:flex;flex-direction:column;align-items:center;gap:1px;top:0;right:5%;padding:4px 10px 5px;border:2px solid #d8ffc0;border-radius:10px;background:linear-gradient(#5fd06a,#2c8f3c);color:#fff;font:900 14px/1 Pretendard,system-ui,sans-serif;letter-spacing:0;transform:rotate(10deg);box-shadow:0 3px 0 #14501c,0 0 14px #7dff8a66;text-shadow:0 1px 0 #14501c}
+.lr-stamp[data-big]{font-size:18px}
+.lr-stamp small{font-size:10px;letter-spacing:1px;color:#e6ffd8}
+.lr-squad{position:relative;margin-top:10px;padding-top:12px}
+.lr-squad-t{position:absolute;left:10px;top:-11px;padding:3px 10px;border-radius:8px;background:#2f6a63;border:2px solid #d6a548;color:#fff3d6;font:900 11px/1.1 Pretendard,system-ui,sans-serif;letter-spacing:1px;writing-mode:horizontal-tb;white-space:nowrap;box-shadow:0 2px 0 #0008}
+@media(max-height:380px){.lr-squad{margin-top:6px;padding-top:5px}.lr-squad-t{top:-10px;padding:2px 8px;font-size:10px}}
