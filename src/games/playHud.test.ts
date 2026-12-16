@@ -503,3 +503,15 @@ test('number pop desktop column and rail match MATH_DESK (design loop 309 · 310
   assert.ok(columnDrift({ left: 400, width: 786 }, row) <= 4, 'card and answers share one column');
   assert.ok(columnDrift({ left: 400, width: 786 }, stage) > 100, 'without the pad they zigzag');
 });
+
+test('quiz tiles show their 1–4 key caps with a mouse again, touch keeps them hidden (design loop 325 · 326)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8'), tsx = readFileSync(new URL('../components/Game.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /<\/button><kbd>\{index \+ 1\}<\/kbd><\/div>/, 'every answer slot (quiz included) carries its key');
+  assert.match(tsx, /<i className="answer-shape" data-shape=\{index\}/, 'the shape stays beside the key');
+  const fine = css.match(/@media\(pointer:fine\)\{main\.game-quiz \.answer-slot kbd\{([^}]*)\}\}/);
+  assert.ok(fine, 'pointer:fine block for quiz keys');
+  assert.match(fine![1], /display:grid/); assert.match(fine![1], /right:12px/); assert.match(fine![1], /bottom:14px/); assert.match(fine![1], /left:auto/);
+  assert.ok(css.indexOf(fine![0]) > css.indexOf('main.game-quiz .answer-slot kbd{display:none}'), 'comes after the default hide');
+  assert.match(css, /@media\(pointer:coarse\)\{\.answer-slot kbd,\.game-quiz \.answer-slot kbd\{display:none\}/);
+});

@@ -539,6 +539,8 @@ main.game-quiz .answer-x{top:50%;right:10px;margin-top:-14px}
 .answer-shape{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;font:900 15px/1 system-ui;font-style:normal;color:#fff}
 .answer-shape[data-shape="0"]{background:#ff8fa3}.answer-shape[data-shape="1"]{background:#3fbf73}.answer-shape[data-shape="2"]{background:#8f7cf0}.answer-shape[data-shape="3"]{background:#f5b13d}
 main.game-quiz .answer-slot kbd{display:none}
+/* Design loop 325 · 326: with a mouse, each quiz tile shows its 1–4 key again (bottom-right; math and word already show theirs) — the shape stays for the aha chip. Touch keeps it hidden. */
+@media(pointer:fine){main.game-quiz .answer-slot kbd{display:grid;left:auto;top:auto;right:12px;bottom:14px;transform:none;width:auto;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:#ffffffe0;color:#4a3590;border:1px solid #fff;box-shadow:0 3px 0 #0002;font:900 15px/1 system-ui;z-index:2}}
 /* feedback: score pop for a hit, stamp for a miss (the full sentence stays for screen readers) */
 main.game-page .feedback.ribbon-feedback{position:absolute;z-index:6;left:22%;right:auto;top:10px;margin:0;min-height:0;width:auto;padding:0;background:none;box-shadow:none;transform:none;opacity:0;font:900 30px/1 var(--round,system-ui);white-space:nowrap}
 main.game-page .feedback.ribbon-feedback.visible{opacity:1}
