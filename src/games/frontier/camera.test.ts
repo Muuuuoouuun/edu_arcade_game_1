@@ -17,3 +17,14 @@ test('default landscape shockwave stays in frame when a skill locks the last mov
 test('reduced motion removes optional look-ahead instead of snapping ahead of a moving hero',()=>{const{s}=setup();s.hero.moving=true;for(let i=0;i<8;i++){s.hero.heading=i*Math.PI/4;const f=cameraFrame(s,{...options,reduced:true});assert.equal(f.target.x,s.hero.x);assert.equal(f.target.z,s.hero.z);}});
 
 test('desktop fixed defense includes gate footing, impact ring and northern approach at default zoom',()=>{for(const size of [{width:1440,height:678},{width:1280,height:498}]){const {c}=setup('defense',{...options,...size});for(const point of [[-14,0,24.65],[-17.5,6.3,21],[-10.5,0,21],[-22,4.6,-29]]){const p=pixels(c,...point as [number,number,number]);assert.ok(Math.abs(p.x)<.98&&Math.abs(p.y)<.98,`${size.width}: ${p.toArray()}`);}}});
+test('design loop 335 · 336: wide screens frame the crystal run closer, other modes and phones keep their lens',()=>{
+ for(const [width,height] of [[1280,800],[1024,700],[1440,900]] as const){
+  const o={width,height,zoom:1,overview:false,reduced:false};
+  assert.equal(cameraFrame(createFrontier('solo'),o).range,18);
+  assert.equal(cameraFrame(createFrontier('command'),o).range,25*1.33);
+  const{s,c}=setup('solo',o);
+  for(let i=0;i<64;i++){const a=i*Math.PI/32,p=pixels(c,s.hero.x+Math.cos(a)*8,.07,s.hero.z+Math.sin(a)*8);assert.ok(Math.abs(p.x)<.95&&Math.abs(p.y)<.95,`${width}x${height} keeps the 8m shockwave on screen`);}
+ }
+ assert.equal(cameraFrame(createFrontier('solo'),{width:390,height:780,zoom:1,overview:false,reduced:false}).range,30,'portrait unchanged');
+ assert.equal(cameraFrame(createFrontier('solo'),options).range,Math.max(12.1,Math.min(25,242/20)),'landscape phone unchanged');
+});
