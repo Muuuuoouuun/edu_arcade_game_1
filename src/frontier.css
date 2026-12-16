@@ -722,7 +722,8 @@
 .fr-plates[data-strip] li{border:0;border-radius:0;box-shadow:none;border-left:1px solid #d6a54855;animation:none}.fr-plates[data-strip] li:first-child{border-left:0}
 .fr-go .fr-go-goal{font-size:12.5px;color:#7a4a00}
 @media(max-width:560px){.fr-plates[data-strip]{display:flex}.fr-plates[data-strip] li{min-width:0;flex:1}}
-@media(min-width:1000px) and (min-height:700px){.fr-result[data-kind=won]:not([data-map]) .fr-center{zoom:1.42}}
+/* 339 · 340: defeats grow on desktop too, not only wins (the fix-card defeat keeps its own 1.25 below). */
+@media(min-width:1000px) and (min-height:700px){.fr-result:not([data-map]) .fr-center{zoom:1.42}}
 @media(prefers-reduced-motion:reduce){.fr-best[data-new],.fr-gauge-track i,.fr-plates[data-strip]{animation:none}}
 
 /* Design loop 235 · 236 — lobby v6: the map tab counts stars (★ n/9) like the header, ‘돌파하면 ★’ only on the card to play next,

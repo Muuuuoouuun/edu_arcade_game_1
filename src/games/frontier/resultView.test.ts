@@ -206,3 +206,13 @@ test('tick labels and the goal plate: gauge, gate plate and retry button name on
   assert.match(css, /\.fr-gauge-tick\[data-next\]\{[^}]*animation:fr-next-tick/); assert.match(css, /\.fr-plates li\[data-goal\]\{/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.fr-gauge-tick\[data-next\]\{animation:none/);
 });
+
+test('design loop 339 · 340: on desktop the result grows for defeats too, map and fix-card results keep their own size', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const D = '@media(min-width:1000px) and (min-height:700px){';
+  assert.ok(css.includes(D + '.fr-result:not([data-map]) .fr-center{zoom:1.42}}'), 'wins and defeats alike on wide, tall screens');
+  assert.ok(!css.includes('.fr-result[data-kind=won]:not([data-map]) .fr-center{zoom'), 'no longer wins only');
+  assert.ok(css.includes(D + '.fr-result[data-kind=lost] .fr-center:has(.fr-fix){zoom:1.25}}'), 'the taller fix-card defeat keeps 1.25 (more specific)');
+  assert.ok(css.indexOf(D + '.fr-result:not([data-map])') < css.indexOf(D + '.fr-result[data-kind=lost] .fr-center:has(.fr-fix)'));
+});
