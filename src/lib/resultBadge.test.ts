@@ -135,3 +135,13 @@ test('desktop result: the weak-topic drill is a gold button, other topic chips u
   const tsx = readFileSync(new URL('../components/AnswerTrail.tsx', import.meta.url), 'utf8');
   assert.ok(tsx.includes('className="at-topic at-drill"') && tsx.includes('onClick={() => onDrill!('), 'the drill chip is the button that starts the drill');
 });
+
+test('design loop 333 · 334: the catch-row combo chip says what it is, like the memory result', async () => {
+  const { readFileSync } = await import('node:fs');
+  const trail = readFileSync(new URL('../components/AnswerTrail.tsx', import.meta.url), 'utf8');
+  const stage = readFileSync(new URL('../components/ResultStage.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(trail, /<span className="at-combo" aria-hidden="true">✦\{combo\}<small>콤보<\/small><\/span>/);
+  assert.match(stage, /✦\{combo\} 콤보/, 'memory result uses the same ✦n 콤보 words');
+  assert.match(css, /\.at-catch \.at-combo\{[^}]*white-space:nowrap/, 'one line on phones');
+});

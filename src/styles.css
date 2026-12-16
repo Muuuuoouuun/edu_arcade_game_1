@@ -1665,3 +1665,7 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
   .dialog.result-stage .at-topic.at-drill em{border-left-color:#4a260040}
   .dialog.result-stage .at-topic.at-drill:active{transform:translateY(3px);box-shadow:0 1px 0 #b9761a}
 }
+
+/* Design loop 333 · 334: the combo chip beside the catch bar gets its name, in the same words as the memory result (‘✦4 콤보’). */
+.at-catch .at-combo{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap;flex:none}
+.at-catch .at-combo small{font-size:11px;font-weight:800;color:#ffe9a6}
