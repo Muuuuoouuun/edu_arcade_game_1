@@ -6,7 +6,7 @@ import type { NextMove } from '../games/legion/result';
 import { LANES, POPULATION_CAP, UNIT_DEFS, WAVE_COUNT, WAVE_TOTALS, WORLD } from '../games/legion/data';
 import type { LegionAction, LegionState, Point, UnitKind } from '../games/legion/types';
 import { cardBlock, legionStatus, raidLeft, unitRow } from '../games/legion/status';
-import { bossForecast, bossSpotCall, clearedBanner, dangerPad, laneDuel, legionGate, reinforceSpot, quickReinforce, squadsBuyable, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement, planRows } from '../games/legion/battleView';
+import { bossForecast, bossSpotCall, clearedBanner, dangerPad, laneDuel, legionGate, reinforceSpot, quickReinforce, squadsBuyable, legionWaveNodes, pausePlan, pauseTip, reinforceBudget, reinforceHint, resetNeedsConfirm, squadHealth, suggestPlacement, planRows, startSub } from '../games/legion/battleView';
 import type { GateInfo } from './gateView';
 import { DefenseSprite } from './DefenseBoard';
 import { spriteAsset } from '../games/defense/art';
@@ -135,6 +135,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
   // design loop 188: between raids, gold that can still buy a squad shows as ‘빈 자리 n’ and under the start button
   const room=!disabled&&state.phase==='intermission'&&ORDER.some(k=>!cardBlock(state.coins,population,POPULATION_CAP,UNIT_DEFS[k]))?POPULATION_CAP-population:0;
   const more=room>0?squadsBuyable(state.coins,population,POPULATION_CAP):0;
+  const sub=startSub(more,state.coins,spotCall);
   const budget=reinforceBudget(state,POPULATION_CAP),squads=state.phase==='wave'?squadHealth(state.units,PADS):undefined,danger=blocked||help||terminal||budget===0?null:dangerPad(state,PADS);
   // design loop 64: one-tap suggested army shown as see-through squads, applied right before the start
   const plan=!disabled&&(state.phase==='prep'||state.phase==='intermission')?suggestPlacement(state,PADS):null;
@@ -187,7 +188,7 @@ export default function LegionGame({blocked,onExit,sound,exitLabel='마을로 �
         <div className="legion-primary-actions">{state.phase==='wave'?null:<>
           {plan&&plan.squads.length>0?<button className="legion-suggest" aria-pressed={showPlan} aria-label={showPlan?'추천 배치 닫기':`추천 배치 보기: ${plan.squads.length}부대, ${plan.cost} 골드`} onClick={()=>{if(canAct())setSuggest(v=>!v);}}><span aria-hidden="true">✦</span><small aria-hidden="true">추천</small></button>:null}
           {showPlan?<button className="legion-start" data-ready aria-label={`추천 배치 ${plan!.squads.length}부대 적용하고 출전`} onClick={applyAndStart}><em className="legion-plan-tag" aria-hidden="true">미리보기 · 적용하면 길 줄대로</em>적용하고 출전!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></button>
-          :<button className="legion-start" data-ready={canStart||undefined} disabled={!canStart} aria-label={population===0?`출전: 부대를 한 칸 이상 배치하세요, 빈 칸 ${padsLeft}/${PADS.length}`:state.phase==='intermission'?`다음 습격 출전${room>0?`, 금화 ${state.coins} 남음, ${more}부대 더 부를 수 있어요`:''}`:'출전'} onClick={()=>dispatch({type:'start'})}>{population===0?<>출전<small className="legion-start-left" aria-hidden="true">0/{PADS.length} 칸</small></>:room>0?<><span className="legion-start-stack">출전!<small className="legion-start-left" data-more={more>0||undefined} aria-hidden="true">{more>0?`${more}부대 더 부를 수 있어요`:`금화 ${state.coins} 남음`}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>:<>출전!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>}</button>}
+          :<button className="legion-start" data-ready={canStart||undefined} disabled={!canStart} aria-label={population===0?`출전: 부대를 한 칸 이상 배치하세요, 빈 칸 ${padsLeft}/${PADS.length}`:state.phase==='intermission'?`다음 습격 출전${room>0?`, 금화 ${state.coins} 남음, ${sub.boss?'보스 전에 +2 자리를 먼저 채우면 좋아요':`${more}부대 더 부를 수 있어요`}`:''}`:'출전'} onClick={()=>dispatch({type:'start'})}>{population===0?<>출전<small className="legion-start-left" aria-hidden="true">0/{PADS.length} 칸</small></>:room>0?<><span className="legion-start-stack">출전!<small className="legion-start-left" data-more={more>0||undefined} data-boss={sub.boss||undefined} aria-hidden="true">{sub.boss?<i aria-hidden="true">👑</i>:null}{sub.text}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>:<>출전!<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M15 4h5v5M20 20 9 9M4 4v5h5"/></svg></>}</button>}
         </>}
         </div>
       </footer>

@@ -398,6 +398,15 @@ export function bossSpotCall(boss: { lane: number; wave: number } | null, spot: 
   return { title: `${boss.wave}습격 보스 → 여기!`, sub: `${d.name} 2겹 · ${d.cost * 2}G 한 번에` };
 }
 
+/**
+ * The small line under the gold ‘출전!’ button between raids (design loop 331 · 332): while the boss +2 bubble is up,
+ * it points at the same spot (‘보스 전에 +2 먼저’) instead of a squad count that reads like a different next step.
+ */
+export function startSub(more: number, coins: number, spotCall: { title: string } | null): { text: string; boss: boolean } {
+  if (spotCall) return { text: '보스 전에 +2 먼저', boss: true };
+  return { text: more > 0 ? `${more}부대 더 부를 수 있어요` : `금화 ${coins} 남음`, boss: false };
+}
+
 export type RosterTone = 'full' | 'next' | 'empty';
 /**
  * How the ‘우리’ badge beside a lane's duel gauge is drawn (design loop 175 · 176): green with faces when the lane

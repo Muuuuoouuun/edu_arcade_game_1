@@ -471,3 +471,19 @@ test('planRows: while ✦추천 is shown each lane row previews the applied plan
   assert.match(game, /className="legion-plan-tag"/);
   assert.match(css, /\.legion-plan-tag\{position:absolute/);
 });
+
+test('design loop 331 · 332: the start button sub points at the boss +2 spot while its bubble is up', async () => {
+  const { startSub, bossSpotCall } = await import('./battleView.ts');
+  const call = bossSpotCall({ lane: 2, wave: 4 }, { lane: 2, kind: 'shield', second: { x: 0, y: 0 } });
+  assert.ok(call);
+  assert.deepEqual(startSub(3, 1067, call), { text: '보스 전에 +2 먼저', boss: true });
+  assert.deepEqual(startSub(3, 1067, null), { text: '3부대 더 부를 수 있어요', boss: false }, 'after +2 (no bubble) the old line comes back');
+  assert.deepEqual(startSub(0, 40, null), { text: '금화 40 남음', boss: false });
+  assert.equal(bossSpotCall({ lane: 2, wave: 4 }, { lane: 0, kind: 'shield', second: { x: 0, y: 0 } }), null, 'another lane keeps the old line');
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync(new URL('../../components/LegionGame.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /const sub=startSub\(more,state\.coins,spotCall\)/);
+  assert.match(tsx, /data-boss=\{sub\.boss\|\|undefined\}/);
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  assert.match(css, /\.legion-start-left\[data-boss\]\{[^}]*background:#6a1818/);
+});
