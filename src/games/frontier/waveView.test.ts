@@ -157,7 +157,17 @@ test('성문 방어 desktop scale matches 수정 원정 and lives in frontier.cs
   assert.ok(block.includes(`[data-mode=defense] .frontier-pause{zoom:${S.pause}}`));
   assert.ok(block.includes(`[data-mode=defense] .frontier-pads button{scale:${S.pad}}`));
   assert.ok(block.includes(`:not([data-armed]){scale:${S.padGoal}}`));
-  assert.ok(block.includes(`.frontier-break{scale:${S.break};transform-origin:50% 100%}`), 'the break bar grows up from the bottom');
+  assert.ok(block.includes(`.frontier-break{scale:${S.break};transform-origin:100% 50%;`), 'the break bar grows from its right edge (design loop 343 · 344)');
   assert.ok(css.includes(`.frontier:has(.frontier-solo) .frontier-status{zoom:${S.status}}`), 'solo uses the same status scale');
   assert.ok(Math.abs(S.padGoal / S.pad - 1.22) < 0.05, 'the goal pad keeps its phone ratio');
+});
+
+test('design loop 343 · 344: on desktop the 성문 방어 break bar is a right-side column, clear of the gate', () => {
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const at = css.indexOf('Design loop 307·308');
+  const block = css.slice(at, css.indexOf('\n}', at));
+  const rule = block.match(/\[data-mode=defense\] \.frontier-break\{([^}]*)\}/)?.[1] ?? '';
+  for (const d of ['top:calc(50% - 20px)', 'right:64px', 'left:auto', 'bottom:auto', 'transform:translateY(-50%)', 'flex-direction:column', 'gap:14px']) assert.ok(rule.includes(d), d);
+  assert.ok(block.includes('[data-mode=defense] .frontier-break .frontier-call{margin-left:0}'), 'the call button sits under the column, not beside it');
+  assert.match(css, /\.frontier-break\{position:absolute;z-index:4;left:50%;bottom:calc\(env\(safe-area-inset-bottom\) \+ 14px\)/, 'phones keep the bottom bar');
 });
