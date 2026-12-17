@@ -528,3 +528,14 @@ test('design loop 345 · 346: while memory cards are shown, 바로! sits in the 
   assert.match(css, /\.cd-skip\.cd-skip-tray\{position:relative;right:auto;bottom:auto;/);
   assert.match(css, /@media\(max-width:480px\)\{main\.game-memory \.cd-skip\.cd-skip-tray\{order:11;width:40px;/, 'icon circle after the flame on narrow phones');
 });
+
+test('design loop 349 · 350: portrait word catch shows the word combo pill above the card, not the shared pip line', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('Design loop 349 · 350'));
+  const media = block.slice(block.indexOf('@media(max-width:480px){'), block.indexOf('\n}\n'));
+  assert.ok(media.includes('main.game-word .combo-pips{display:none}'));
+  assert.match(media, /\.game-word \.word-pips\{display:flex;position:absolute;[^}]*bottom:calc\(100% \+ 16px\)/);
+  assert.match(media, /\.word-pips\[data-fever\]\{background:linear-gradient\(#ffa24a,#ff5a1f\)/);
+  assert.ok(!/main:not\(\.game-memory\) \.combo-pips\{display:none/.test(css), 'other minigames keep the shared pip line');
+});

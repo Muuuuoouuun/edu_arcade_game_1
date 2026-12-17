@@ -1512,6 +1512,12 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
 .word-pips>svg{width:14px;height:17px;margin-left:4px;color:#ff6a1f;flex:none}
 .word-pips[data-fever]>b,.word-pips[data-fever]>svg{color:#fff}
 .word-pips[data-fever]>i[data-on]{box-shadow:0 0 0 2px #ffe08a,0 0 8px #ff9a3c}
+/* Design loop 349 · 350: portrait word catch uses the same combo pill as landscape and desktop (not the shared pip line), set in the empty sky above the card so it clears the cat. */
+@media(max-width:480px){
+  .app-shell[data-chrome=game] main.game-word .combo-pips{display:none}
+  .app-shell[data-chrome=game] .game-word .word-pips{display:flex;position:absolute;z-index:2;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:14px;background:#ffffffd9;box-shadow:0 3px 0 #d8d0f3;white-space:nowrap;pointer-events:none}
+  .app-shell[data-chrome=game] .game-word .word-pips[data-fever]{background:linear-gradient(#ffa24a,#ff5a1f);box-shadow:0 3px 0 #b8400f;padding:5px 14px 5px 10px}
+}
 /* Design loop 253 · 254: lit combo pips must win over each game's own pip colours (the math · quiz · memory rules above share their specificity and came later, so lit pips looked empty in portrait fever). */
 main.game-math .combo-pips>i[data-on],main.game-quiz .combo-pips>i[data-on],main.game-memory .combo-pips>i[data-on]{background:linear-gradient(#ffb347,#ff5e3a);border-color:#ffe08a;box-shadow:0 0 8px #ff8a3c}
 /* Number pop v6: on landscape the fever rail is the one combo display — the ribbon chip goes, the rail head counts the streak, fever lights the rail with a ×2 tag. */
