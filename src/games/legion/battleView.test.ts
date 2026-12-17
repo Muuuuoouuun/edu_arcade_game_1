@@ -487,3 +487,15 @@ test('design loop 331 · 332: the start button sub points at the boss +2 spot wh
   const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
   assert.match(css, /\.legion-start-left\[data-boss\]\{[^}]*background:#6a1818/);
 });
+
+test('design loop 347 · 348: the danger ring says only 위험!, big, in its middle', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.legion-pad\[data-danger\]::after\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /content:'위험!'/);
+  assert.doesNotMatch(css, /위험 길 · 증원/, 'the long tag is gone');
+  assert.match(rule, /top:50%;translate:-50% -50%/, 'centred in the ring, clear of the lane bars above and below');
+  assert.match(rule, /font:900 13px/);
+  assert.match(rule, /border:2px solid #fff/);
+  assert.match(css, /@media \(min-width:1200px\) and \(min-height:601px\)\{\.legion-pad\[data-danger\]::after\{font-size:15px;/);
+});

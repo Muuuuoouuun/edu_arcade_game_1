@@ -267,7 +267,9 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 .legion-squad[data-low]>i>i{background:#ff7a5a}
 .legion-squad>b{font:800 10px/1.2 system-ui;color:#fff}
 .legion-pad[data-danger],.legion-pad[data-danger][data-filled][data-wave]{border:3px solid #ff6a4a;background:radial-gradient(#ff6a4a40,#ff6a4a10 70%);box-shadow:0 0 18px #ff5a3a;animation:legion-danger 1.1s ease-in-out infinite}
-.legion-pad[data-danger]::after{content:'위험 길 · 증원';position:absolute;left:50%;top:50%;translate:-50% -50%;padding:1px 7px;border-radius:8px;background:#b8332a;color:#fff;font:800 10px/1.4 system-ui;white-space:nowrap;pointer-events:none}
+.legion-pad[data-danger]::after{content:'위험!';position:absolute;left:50%;top:50%;translate:-50% -50%;padding:2px 9px;border-radius:10px;border:2px solid #fff;background:#b8332a;color:#fff;font:900 13px/1.3 system-ui;box-shadow:0 3px 0 #6e1712;white-space:nowrap;pointer-events:none}
+/* 347 · 348: the ring says only 위험! and says it big — the gold ⊕ spot and the 증원 button already say what to do. */
+@media (min-width:1200px) and (min-height:601px){.legion-pad[data-danger]::after{font-size:15px;padding:3px 11px}}
 @keyframes legion-danger{50%{box-shadow:0 0 4px #ff5a3a}}
 .legion-game .legion-card[data-afford]{border:2px solid #ffd877;box-shadow:0 0 12px 2px #ffd877aa,0 4px 0 #0008}
 .legion-cards[data-reinforce]{position:relative}
