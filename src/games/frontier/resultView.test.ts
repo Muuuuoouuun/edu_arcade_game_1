@@ -216,3 +216,13 @@ test('design loop 339 · 340: on desktop the result grows for defeats too, map a
   assert.ok(css.includes(D + '.fr-result[data-kind=lost] .fr-center:has(.fr-fix){zoom:1.25}}'), 'the taller fix-card defeat keeps 1.25 (more specific)');
   assert.ok(css.indexOf(D + '.fr-result:not([data-map])') < css.indexOf(D + '.fr-result[data-kind=lost] .fr-center:has(.fr-fix)'));
 });
+
+test('design loop 351 · 352: the ★3 +k goal tag hangs above the plate, centred, clear of the icon', () => {
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const rule = css.match(/\n\.fr-plate-goal\{[^}]*\}/)![0];
+  assert.match(rule, /top:-12px;left:50%;translate:-50% 0/);
+  assert.match(rule, /border-radius:9px/);
+  assert.match(rule, /box-shadow:0 0 0 2px #2a2410/);
+  assert.match(rule, /font:900 12px/);
+  assert.ok(!/right:-1px/.test(rule), 'no longer pinned to the corner over the icon');
+});
