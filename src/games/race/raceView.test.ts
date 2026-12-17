@@ -272,3 +272,18 @@ test('design loop 329 · 330: the reading phase says "read first" in one place, 
   assert.doesNotMatch(css, /race-read-first/);
   assert.match(tsx, /'문제를 읽고 정답 상자로!'/, 'the coach line under the road still says it');
 });
+
+test('design loop 341 · 342: portrait ready panel trims its padding so the three step cards breathe', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  const at = css.lastIndexOf('@media (orientation:portrait) and (max-width:600px){');
+  assert.ok(at > 0, 'a portrait phone block');
+  const block = css.slice(at, css.indexOf('\n}', at));
+  assert.match(block, /\.race-ready-overlay\{padding:8px\}/);
+  assert.match(block, /\.race-ready-panel\{padding:18px 12px 22px\}/);
+  assert.match(block, /\.race-ready-panel>\.art\{width:184px;height:162px\}/);
+  assert.match(block, /\.race-steps>li>b\{font-size:17px\}/);
+  assert.match(block, /\.race-steps>li>small\{font-size:12px\}/);
+  assert.ok(at > css.indexOf('.race-steps>li>small{font-size:11px'), 'after the base step rules, so it wins');
+  assert.match(css, /@media \(min-width:1200px\) and \(min-height:720px\)\{\.race-ready-panel\{zoom:1\.16\}\}/, 'desktop zoom unchanged');
+});

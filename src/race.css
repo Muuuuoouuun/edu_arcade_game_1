@@ -355,3 +355,10 @@ button.kr-box[data-booster]{outline:3px solid #ffd23f;outline-offset:2px;animati
 .ps-chase-road:after{content:'';position:absolute;right:-4px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:9px solid #ffd36a;border-right:0}
 .ps-chase-road>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 10px;border-radius:10px;background:#2a1760;color:#ffd36a;border:2px solid #ffd36a;font:900 15px/1.1 system-ui,sans-serif;white-space:nowrap}
 @media(max-width:400px){.ps-chase{gap:5px}.ps-chase-me,.ps-chase-next{padding:6px 9px;font-size:14px}.ps-chase-road>b{font-size:13px;padding:2px 7px}}
+
+/* Design loop 341 · 342 — kart ready v4: on portrait phones the panel's double padding is trimmed so the three step cards
+   get ~100px each (no icon row overflow), with a bigger kart and 17/12px step text. Landscape and desktop unchanged. */
+@media (orientation:portrait) and (max-width:600px){
+.race-ready-overlay{padding:8px}.race-ready-panel{padding:18px 12px 22px}.race-ready-panel>.art{width:184px;height:162px}
+.race-steps{gap:8px;margin:18px 0 12px}.race-steps>li{padding:14px 4px 10px}.race-steps>li>b{font-size:17px}.race-steps>li>small{font-size:12px}
+}
