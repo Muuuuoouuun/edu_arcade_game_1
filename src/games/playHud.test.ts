@@ -515,3 +515,16 @@ test('quiz tiles show their 1–4 key caps with a mouse again, touch keeps them 
   assert.ok(css.indexOf(fine![0]) > css.indexOf('main.game-quiz .answer-slot kbd{display:none}'), 'comes after the default hide');
   assert.match(css, /@media\(pointer:coarse\)\{\.answer-slot kbd,\.game-quiz \.answer-slot kbd\{display:none\}/);
 });
+
+test('design loop 345 · 346: while memory cards are shown, 바로! sits in the top row, not on the cards', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync(new URL('../components/Game.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const tray = tsx.indexOf('className="ribbon-tray"'), mute = tsx.indexOf('className="game-bar-button"', tray);
+  const top = tsx.indexOf('className="cd-skip cd-skip-tray"');
+  assert.ok(tray > 0 && top > tray && top < mute, 'the peek 바로! is in the header, right after the tray');
+  assert.match(tsx, /\{peek && s\.phase === 'countdown' && bestBefore > 0 \? <button className="cd-skip cd-skip-tray" onClick=\{skip\}/);
+  assert.match(tsx, /\{bestBefore > 0 && !peek \? <button className="cd-skip" onClick=\{skip\}/, 'the board corner 바로! is only for the other games');
+  assert.match(css, /\.cd-skip\.cd-skip-tray\{position:relative;right:auto;bottom:auto;/);
+  assert.match(css, /@media\(max-width:480px\)\{main\.game-memory \.cd-skip\.cd-skip-tray\{order:11;width:40px;/, 'icon circle after the flame on narrow phones');
+});

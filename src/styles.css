@@ -1669,3 +1669,10 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 /* Design loop 333 · 334: the combo chip beside the catch bar gets its name, in the same words as the memory result (‘✦4 콤보’). */
 .at-catch .at-combo{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap;flex:none}
 .at-catch .at-combo small{font-size:11px;font-weight:800;color:#ffe9a6}
+
+/* Design loop 345 · 346 — while memory cards are shown to memorise, 바로! leaves the board (it covered the last card)
+   and sits in the top row right after the ‘외워요!’ tray; on narrow phones it is an icon-only circle after the flame. */
+.cd-skip.cd-skip-tray{position:relative;right:auto;bottom:auto;flex:none;width:auto;height:40px;display:flex;align-items:center;gap:4px;padding:0 12px 0 10px;border-radius:20px}
+.cd-skip.cd-skip-tray svg{width:18px;height:18px;margin-bottom:0}
+.cd-skip.cd-skip-tray span{position:static;font-size:12px}
+@media(max-width:480px){main.game-memory .cd-skip.cd-skip-tray{order:11;width:40px;height:36px;padding:0;justify-content:center}main.game-memory .cd-skip.cd-skip-tray span{display:none}}
