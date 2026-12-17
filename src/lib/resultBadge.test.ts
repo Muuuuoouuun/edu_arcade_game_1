@@ -157,3 +157,17 @@ test('design loop 337 · 338: on phones the record stamp sits above the stars, n
   assert.ok(!/top:4px/.test(rule), 'no longer level with the star row');
   assert.match(css, /\.rs-stamp\{left:170px;top:2px;font-size:19px\}/, 'landscape phone unchanged');
 });
+
+test('catch bar goal is one gold capsule ‘★ +n’ with the count inline at 13px, not a floating 11px tag (design loop 361 · 362)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const goal = css.match(/\n\.at-goal3\{([^}]*)\}/)![1], small = css.match(/\n\.at-goal3 small\{([^}]*)\}/)![1];
+  assert.match(goal, /grid-auto-flow:column/);
+  assert.match(goal, /height:24px/);
+  assert.match(goal, /border-radius:12px/);
+  assert.doesNotMatch(goal, /width:26px/);
+  assert.doesNotMatch(small, /position:absolute/);
+  assert.match(small, /13px/);
+  assert.match(css, /\.at-bar\[data-goal\]\{[^}]*min-width:120px;margin-right:44px/, 'a short row wraps the combo instead of squeezing the bar under the capsule');
+  assert.match(css, /\.at-catch:has\(\.at-goal3\)\{flex-wrap:wrap/, 'phone rows with a capsule may wrap');
+});

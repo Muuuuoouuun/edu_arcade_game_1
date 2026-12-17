@@ -1488,7 +1488,7 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .at-eqs .at-wall{height:42px;flex-direction:row;gap:4px;align-items:center}
 }
 @media (max-width:560px){
-  .at-catch:has(.at-weakp){flex-wrap:wrap;row-gap:6px}
+  .at-catch:has(.at-weakp),.at-catch:has(.at-goal3){flex-wrap:wrap;row-gap:6px}
   .at-weakp{height:26px;font-size:12px}
   .at-eqs[data-cards] .at-eq{min-width:0}.at-eqs[data-cards] .at-eq b{font-size:16px}
 }
@@ -1586,9 +1586,10 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 
 /* Design loop 281 · 282: result catch bar — the next-star goal is a gold star at the bar's end (‘+n’ above it) instead
    of a chip before it; low landscape trims score and stars so the word cards clear the buttons; desktop results 1.32×. */
-.at-bar[data-goal]{position:relative;overflow:visible;flex-basis:170px;margin-right:12px}
-.at-goal3{position:absolute;right:-12px;top:50%;translate:0 -50%;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(#fff6c8,#f5b621);box-shadow:0 2px 0 #9a5a00,0 0 0 2px #fff8;color:#7a3d00;font:900 15px/1 system-ui,sans-serif}
-.at-goal3 small{position:absolute;bottom:calc(100% + 3px);left:50%;translate:-50% 0;white-space:nowrap;color:#ffe9a6;font:900 11px/1 Pretendard,system-ui,sans-serif;text-shadow:0 1px 0 #0006}
+/* Design loop 361 · 362: star and count share one gold capsule ‘★ +8’ (the 11px ‘+n’ floating above was easy to miss). */
+.at-bar[data-goal]{position:relative;overflow:visible;flex-basis:170px;min-width:120px;margin-right:44px}
+.at-goal3{position:absolute;right:-10px;top:50%;translate:0 -50%;display:grid;grid-auto-flow:column;gap:3px;place-items:center;height:24px;padding:0 8px 0 6px;border-radius:12px;background:radial-gradient(#fff6c8,#f5b621);box-shadow:0 2px 0 #9a5a00,0 0 0 2px #fff8;color:#7a3d00;font:900 13px/1 system-ui,sans-serif}
+.at-goal3 small{white-space:nowrap;color:#5a2a00;font:900 13px/1 Pretendard,system-ui,sans-serif}
 .at-goal3[data-all]{background:radial-gradient(#fff,#ffd84a)}
 @media (max-height:500px) and (orientation:landscape){
   .result-stage .rs-score{font-size:46px;margin:0 0 4px}.result-stage .rs-score small{font-size:20px}
