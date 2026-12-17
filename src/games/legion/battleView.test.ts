@@ -420,7 +420,9 @@ test('laneRow: one word and tone per lane — 먼저! / 비었음 / 든든 / 막
   assert.equal(forced('safe').word, '든든');
   assert.equal(forced('thin').word, '막는 중');
   assert.equal(forced('open').word, '무방비', 'with no lane to point at, empty lanes keep the plain word');
-  assert.equal(forced('thin', true).word, '보스!');
+  assert.equal(forced('open', true).word, '보스!');
+  assert.equal(forced('thin', true).word, '보스!', 'held thin without the +2: still the boss warning');
+  assert.equal(laneRow({ ...v, next: null, lanes: v.lanes.map(d => ({ ...d, state: 'thin' as const, boss: true, spot: true })) }, lane)!.word, '막는 중', 'the +2 on the boss lane\'s spot answers the call (design loop 363 · 364)');
   assert.equal(forced('safe', true).word, '든든', 'a held boss lane is calm green');
   assert.equal(laneRow(v, 9), null);
   assert.equal(laneRow(laneDuel({ ...s, phase: 'wave' }, SIX), 0), null, 'no rows during a raid');
@@ -511,4 +513,23 @@ test('design loop 355 · 356: on short landscape the card tip docks 60px into th
   assert.ok(media.includes('.legion-game .lc .lc-tip{display:none}'));
   assert.match(media, /\.legion-cards>\.lc-tip-dock\{display:flex;left:60px;bottom:calc\(100% - 4px\)\}/);
   assert.match(css, /\.legion-game \.lc \.lc-tip,\.legion-game \.legion-cards>\.lc-tip-dock\{position:absolute/);
+});
+
+test('unitLane / laneRoster: soldiers on a 증원 spot between a lane\'s pads count for that lane (design loop 363 · 364)', async () => {
+  const { unitLane } = await import('./battleView.ts');
+  assert.equal(unitLane({ x: 970, y: 610 }, SIX), 2, 'on the 하단 전열 pad');
+  assert.equal(unitLane({ x: 1090, y: 610 }, SIX), 2, 'the boss +2 spot midway between 하단 전열 and 후열');
+  assert.equal(unitLane({ x: 1090, y: 642 }, SIX), 2, 'stepped 32 down');
+  assert.equal(unitLane({ x: 1090, y: 450 }, SIX), 1);
+  assert.equal(unitLane({ x: 600, y: 610 }, SIX), -1, 'in front of the line: not a lane post');
+  assert.equal(unitLane({ x: 1090, y: 530 }, SIX), -1, 'between two lanes: not counted');
+  let s = createLegion();
+  s = actLegion(s, { type: 'deploy', kind: 'shield', point: { x: 970, y: 610 } });
+  const before = laneRoster(s, SIX)[2].reduce((n, r) => n + r.count, 0);
+  s = actLegion(s, { type: 'deploy', kind: 'shield', point: { x: 1090, y: 610 } });
+  const after = laneRoster(s, SIX)[2].reduce((n, r) => n + r.count, 0);
+  assert.ok(after > before, `spot squad counted: ${before} → ${after}`);
+  assert.ok(laneDuel(s, SIX).lanes[2].ally > 0);
+  assert.equal(laneDuel(s, SIX).lanes[2].spot, true, 'the lane knows a squad stands on its spot');
+  assert.equal(laneDuel(s, SIX).lanes[0].spot, false);
 });

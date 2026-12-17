@@ -242,7 +242,7 @@ export function pausePlan(s: LegionState, selected: UnitKind, pads: { point: Poi
 
 export type DuelState = 'open' | 'thin' | 'safe';
 export type RosterEntry = { kind: UnitKind; count: number };
-export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState; roster: RosterEntry[]; /** The coming raid's boss walks this lane (design loop 143 · 144). */ boss: boolean };
+export type LaneDuel = { ally: number; enemy: number; share: number; state: DuelState; roster: RosterEntry[]; /** The coming raid's boss walks this lane (design loop 143 · 144). */ boss: boolean; /** A squad stands on this lane's 증원 spot, between its pads (design loop 363 · 364). */ spot?: boolean };
 export type DuelView = { lanes: LaneDuel[]; heavy: number | null; next: { lane: number; name: string; pad: number; first: boolean } | null };
 
 /**
@@ -264,15 +264,17 @@ export function soldierPower(kind: UnitKind): number {
 export function laneDuel(s: LegionState, pads: { point: Point; row: 'front' | 'back' }[], prefer: 'front' | 'back' = 'front'): DuelView {
   if (s.phase !== 'prep' && s.phase !== 'intermission') return { lanes: [], heavy: null, next: null };
   const forecast = laneForecast(Math.min(WAVE_COUNT, s.wave + 1)), n = Math.max(1, forecast.length);
-  const ally = forecast.map(() => 0);
+  const ally = forecast.map(() => 0), spot = forecast.map(() => false);
   for (const u of s.units) {
-    const pad = pads.findIndex(p => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70);
-    if (pad >= 0) ally[pad % n] += soldierPower(u.kind);
+    const lane = unitLane(u.home, pads, n);
+    if (lane < 0) continue;
+    ally[lane] += soldierPower(u.kind);
+    if (!pads.some(p => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70)) spot[lane] = true;
   }
   const rosters = laneRoster(s, pads, n);
   const lanes = forecast.map((f, i) => {
     const a = Math.round(ally[i]), e = f.hp, ratio = e > 0 ? a / e : a > 0 ? Infinity : 1;
-    return { boss: f.kinds.some(k => k.kind === 'boss'), roster: rosters[i] ?? [], ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
+    return { boss: f.kinds.some(k => k.kind === 'boss'), spot: spot[i], roster: rosters[i] ?? [], ally: a, enemy: e, share: a <= 0 ? 0 : ratio === Infinity ? 1 : ratio / (1 + ratio), state: (a <= 0 ? 'open' : ratio >= 1 ? 'safe' : 'thin') as DuelState };
   });
   const heavy = forecast.findIndex(f => f.heavy);
   let next: DuelView['next'] = null;
@@ -357,16 +359,32 @@ function secondSpot(after: LegionState, kind: UnitKind, first: Point): Point | n
 }
 
 /**
+ * Which lane a soldier stands on (design loop 363 · 364): the pad it was placed on (pad index modulo the lane count),
+ * else the band between two pads of one lane — where 증원 spots put squads — else -1.
+ */
+export function unitLane(home: Point, pads: { point: Point }[], lanes = 3): number {
+  const pad = pads.findIndex(p => Math.hypot(home.x - p.point.x, home.y - p.point.y) < 70);
+  if (pad >= 0) return pad % lanes;
+  for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) {
+    if (i % lanes !== j % lanes) continue;
+    const a = pads[i].point, b = pads[j].point;
+    if (home.x >= Math.min(a.x, b.x) && home.x <= Math.max(a.x, b.x) && Math.abs(home.y - (a.y + b.y) / 2) < 70) return i % lanes;
+  }
+  return -1;
+}
+
+/**
  * 길마다 '우리' (design loop 131 · 132): who stands on each lane, soldiers counted per unit kind in card order.
  * A soldier belongs to the lane of the pad its squad was placed on (pad index modulo the lane count), the same
- * mapping the lane duel uses. Soldiers placed off the pads (raid reinforcements) are not counted.
+ * mapping the lane duel uses. Soldiers on a 증원 spot between a lane's pads count for that lane too (design loop
+ * 363 · 364 — the boss-lane +2 used to leave the row at ‘우리 5 · 보스!’); others off the pads are not counted.
  */
 export function laneRoster(s: Pick<LegionState, 'units'>, pads: { point: Point }[], lanes = 3): RosterEntry[][] {
   const out: RosterEntry[][] = Array.from({ length: lanes }, () => []);
   for (const u of s.units) {
-    const pad = pads.findIndex(p => Math.hypot(u.home.x - p.point.x, u.home.y - p.point.y) < 70);
-    if (pad < 0) continue;
-    const row = out[pad % lanes], hit = row.find(r => r.kind === u.kind);
+    const lane = unitLane(u.home, pads, lanes);
+    if (lane < 0) continue;
+    const row = out[lane], hit = row.find(r => r.kind === u.kind);
     if (hit) hit.count++; else row.push({ kind: u.kind, count: 1 });
   }
   for (const row of out) row.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
@@ -435,14 +453,15 @@ export type LaneRow = { tone: LaneTone; word: string; ours: number };
 
 /**
  * Design loop 279 · 280: the prep forecast, duel gauge and ‘우리’ badge merge into one row per lane —
- * `[적 ×n] vs 우리 N [상태]`. One word and one colour per lane: a boss lane not yet held says ‘보스!’, the lane the
+ * `[적 ×n] vs 우리 N [상태]`. One word and one colour per lane: a boss lane not yet held says ‘보스!’ (363 · 364: once
+ * the +2 stands on its 증원 spot, a thin boss lane says ‘막는 중’ — the row answers the call), the lane the
  * hint points at says ‘먼저!’, other empty lanes stay calm ‘비었음’, then 든든 / 막는 중 / 무방비 from the duel.
  */
 export function laneRow(view: DuelView, lane: number): LaneRow | null {
   const d = view.lanes[lane];
   if (!d) return null;
   const ours = d.roster.reduce((sum, r) => sum + r.count, 0);
-  const tone: LaneTone = d.boss && d.state !== 'safe' ? 'boss'
+  const tone: LaneTone = d.boss && d.state !== 'safe' && !(d.state === 'thin' && d.spot) ? 'boss'
     : view.next?.lane === lane ? 'next'
     : laneCalm(view, lane) ? 'calm'
     : d.state;
