@@ -147,3 +147,15 @@ test('cardHasBadge: earned stars or the next card wear the corner badge, so its 
   assert.equal(cardStar(won, 'forest', 'defense').earned, true);
   assert.equal(cardHasBadge(cardStar(won, 'forest', 'defense'), false), true, 'a cleared card shows its stars');
 });
+
+test('lobby low landscape: ≥800 wide shows the control word on badge cards, narrower moves the star badge under the tag (design loop 359 · 360)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const wide = css.match(/@media \(max-height:500px\) and \(orientation:landscape\) and \(min-width:800px\)\{([^}]*\}[^}]*\})/);
+  assert.ok(wide, 'wide low-landscape block exists');
+  assert.match(wide[1], /\.fl \.fl-ctl\[data-compact\] \.fl-ctl-t\{display:inline\}/);
+  const narrow = css.match(/@media \(max-height:500px\) and \(orientation:landscape\) and \(max-width:799px\)\{([^}]*\})/);
+  assert.ok(narrow, 'narrow low-landscape block exists');
+  assert.match(narrow[1], /\.fl-star\[data-new\]\{top:40px;right:auto;left:8px\}/);
+  assert.ok(css.indexOf(narrow[0]) > css.indexOf('.fl-star[data-new]{right:46px}'), 'comes after the base badge rules so it wins');
+});

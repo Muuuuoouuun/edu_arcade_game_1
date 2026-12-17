@@ -775,6 +775,15 @@
   .fl .fl-ctl[data-compact]{gap:0;padding:0 6px}
   .fl .fl-ctl[data-compact] .fl-ctl-t{display:none}
 }
+/* Design loop 359 · 360: a low landscape screen ≥800 wide has room for the control word again, so every card reads alike;
+   narrower ones drop the star badge under the control tag (at 667 it used to cover the 성문 방어 hand chip). */
+@media (max-height:500px) and (orientation:landscape) and (min-width:800px){
+  .fl .fl-ctl[data-compact]{gap:4px;padding:0 9px 0 6px}
+  .fl .fl-ctl[data-compact] .fl-ctl-t{display:inline}
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:799px){
+  .fl .fl-star,.fl .fl-star[data-new]{top:40px;right:auto;left:8px}
+}
 @media (min-width:1000px) and (min-height:700px){
   .fl .fl-ctl{height:30px;padding:0 11px 0 7px;font-size:14px}
   .fl .fl-star{height:36px;padding:0 14px 0 6px;font-size:15px}
