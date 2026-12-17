@@ -72,6 +72,7 @@ export function Records({ rounds, stats, name, sound, onPlay, onBack, onSound, o
           <Art kind={info.art} className="tr-ped-art"/>
           {played && plaque ? <span className={`tr-plaque has-step${plaque.next ? '' : ' is-max'}`} aria-hidden="true">
             <span className="tr-plaque-row"><Trophy/>{n(best)}<small>{plaque.next ? `${n(plaque.toNext)} 더` : '최고 단계!'}</small>{plaque.next ? <em className="tr-step-pill"><i className={`tr-medal tr-${plaque.next}`}>{MEDAL_MARK[plaque.next]}</i>{stepText(plaque.next, plaque.toNext)}</em> : null}</span>
+            {plaque.next ? <span className="tr-step-mini"><i className={`tr-medal tr-${plaque.next}`}>{MEDAL_MARK[plaque.next]}</i>{n(plaque.toNext)}</span> : null}
             <span className="tr-pips"><i className="tr-pips-line"><i style={{ width: `${pipProgress(plaque) * 100}%` }}/></i>{MEDAL_ORDER.map(m => {
               const t = plaque.medal ? MEDAL_ORDER.indexOf(plaque.medal) : -1, k = MEDAL_ORDER.indexOf(m);
               return <i key={m} className={`tr-pip ${k <= t ? `tr-medal tr-${m}` : m === plaque.next ? 'is-next' : 'is-off'}`}>{MEDAL_MARK[m]}</i>;

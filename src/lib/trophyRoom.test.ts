@@ -107,3 +107,18 @@ test('records cards name the next medal in the hub\'s words on a wide screen (de
   const big = block.slice(block.indexOf('@media (min-width:1200px) and (min-height:760px)'));
   assert.ok(big.includes('.tr-pip{width:22px;height:22px') && big.includes('.tr-plaque.has-step{height:58px}'), 'the bigger ladder waits for a tall desktop');
 });
+
+test('design loop 357 · 358: phone records plaques are two lines with a next-medal mark pill; wide screens keep the worded pill', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync(new URL('../components/Records.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(tsx, /<span className="tr-step-mini"><i className=\{`tr-medal tr-\$\{plaque\.next\}`\}>\{MEDAL_MARK\[plaque\.next\]\}<\/i>\{n\(plaque\.toNext\)\}<\/span>/);
+  const block = css.slice(css.indexOf('Design loop 357 · 358'));
+  assert.match(block, /^[^]*?\.tr-step-mini\{display:none\}/);
+  const media = block.slice(block.indexOf('@media not ((min-width:900px) and (min-height:620px)){'), block.indexOf('\n}\n'));
+  assert.match(media, /\.tr-plaque\.has-step:not\(\.is-max\)\{height:58px;bottom:40px/);
+  assert.match(media, /\.tr-plaque\.has-step:not\(\.is-max\) \.tr-plaque-row small\{display:none\}/);
+  assert.match(media, /\.tr-step-mini\{align-self:center;display:inline-flex/);
+  // the top medal plaque ('최고 단계!') keeps its one line
+  assert.ok(!/\.tr-plaque\.is-max[^{]*\{[^}]*height:58px/.test(media));
+});

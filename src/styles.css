@@ -1672,6 +1672,16 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
   .tr-pip{width:22px;height:22px;font-size:10.5px}
   .tr-pips-line{height:4px;margin-top:-2px}
 }
+/* Design loop 357 · 358: on phones the plaque is two lines — the score, then a pill with the next medal's mark and the points left ('◆ 1,707'),
+   so it says which medal is next and no longer spills past the narrow card. Wide screens keep the worded pill above. */
+.tr-step-mini{display:none}
+@media not ((min-width:900px) and (min-height:620px)){
+  .tr-plaque.has-step:not(.is-max){height:58px;bottom:40px;gap:2px}
+  .tr-plaque.has-step:not(.is-max) .tr-plaque-row{justify-content:center}
+  .tr-plaque.has-step:not(.is-max) .tr-plaque-row small{display:none}
+  .tr-step-mini{align-self:center;display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 2px;border-radius:9px;background:#fff;color:#6a4ae0;font:400 11px/1.2 var(--round);box-shadow:0 1px 0 #0002}
+  .tr-step-mini .tr-medal{width:13px;height:13px;border-width:1.5px;font-size:6.5px;box-shadow:none}
+}
 
 /* Design loop 317 · 318: on a desktop result the weak-topic drill is the third next action (with 다시! and 해설), so it reads as
    a gold button instead of a pink chip among the topic scores. The other topic chips stay as they are. */
