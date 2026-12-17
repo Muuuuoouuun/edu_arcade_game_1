@@ -499,3 +499,16 @@ test('design loop 347 · 348: the danger ring says only 위험!, big, in its mid
   assert.match(rule, /border:2px solid #fff/);
   assert.match(css, /@media \(min-width:1200px\) and \(min-height:601px\)\{\.legion-pad\[data-danger\]::after\{font-size:15px;/);
 });
+
+test('design loop 355 · 356: on short landscape the card tip docks 60px into the card row instead of riding its card over the pads', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const tsx = readFileSync(new URL('../../components/LegionGame.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /className="lc-tip lc-tip-dock" aria-hidden="true"><b>\{selectedDef\.name\}<\/b>\{selectedDef\.tagline\}/);
+  assert.match(css, /\.legion-game \.legion-cards>\.lc-tip-dock\{display:none\}/);
+  const block = css.slice(css.indexOf('355 · 356'));
+  const media = block.slice(block.indexOf('@media(orientation:landscape) and (max-height:600px){'), block.indexOf('\n}\n'));
+  assert.ok(media.includes('.legion-game .lc .lc-tip{display:none}'));
+  assert.match(media, /\.legion-cards>\.lc-tip-dock\{display:flex;left:60px;bottom:calc\(100% - 4px\)\}/);
+  assert.match(css, /\.legion-game \.lc \.lc-tip,\.legion-game \.legion-cards>\.lc-tip-dock\{position:absolute/);
+});
