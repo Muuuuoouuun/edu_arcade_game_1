@@ -1518,6 +1518,17 @@ main.game-memory .ribbon-tray>i[data-on]{background:linear-gradient(145deg,#ffe7
   .app-shell[data-chrome=game] .game-word .word-pips{display:flex;position:absolute;z-index:2;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:14px;background:#ffffffd9;box-shadow:0 3px 0 #d8d0f3;white-space:nowrap;pointer-events:none}
   .app-shell[data-chrome=game] .game-word .word-pips[data-fever]{background:linear-gradient(#ffa24a,#ff5a1f);box-shadow:0 3px 0 #b8400f;padding:5px 14px 5px 10px}
 }
+/* Design loop 353 · 354: portrait number pop stands the same fever rail as landscape and desktop at the stage's left edge (not the shared pip line). */
+@media (orientation:portrait) and (max-width:480px){
+  .app-shell[data-chrome=game] main.game-math .combo-pips{display:none}
+  .app-shell[data-chrome=game] .game-math .question-stage{position:relative}
+  .app-shell[data-chrome=game] .game-math .math-track{display:flex;flex-direction:column-reverse;align-items:center;justify-content:space-between;position:absolute;left:-8px;bottom:14px;width:32px;height:286px;padding:30px 0 18px;z-index:1;border-radius:14px;background:#ffffff1a;border:2px solid #ffffff40}
+  .app-shell[data-chrome=game] .game-math .math-track[data-fever]{background:linear-gradient(#ff9a3c55,#ff5e3a33);border-color:#ffd23f;box-shadow:0 0 14px #ff8a3c88}
+  .app-shell[data-chrome=game] .game-math .math-track i{width:18px;height:18px}
+  .app-shell[data-chrome=game] .game-math .math-track>b{top:-8px;padding:2px 7px;border-radius:10px;background:#2b1d5c;border:2px solid #ffd23f;font-size:13px;line-height:1.1;box-shadow:0 3px 0 #0004}
+  .app-shell[data-chrome=game] .game-math .math-track[data-fever]>b{background:linear-gradient(#ff9a3c,#ff5e3a);border-color:#fff}
+  .app-shell[data-chrome=game] .game-math .math-track>em{position:absolute;bottom:-12px;left:50%;translate:-50% 0;padding:3px 7px;border-radius:9px;background:#fff;color:#e8592c;font:900 13px/1 system-ui;font-style:normal;box-shadow:0 2px 0 #0003;white-space:nowrap}
+}
 /* Design loop 253 · 254: lit combo pips must win over each game's own pip colours (the math · quiz · memory rules above share their specificity and came later, so lit pips looked empty in portrait fever). */
 main.game-math .combo-pips>i[data-on],main.game-quiz .combo-pips>i[data-on],main.game-memory .combo-pips>i[data-on]{background:linear-gradient(#ffb347,#ff5e3a);border-color:#ffe08a;box-shadow:0 0 8px #ff8a3c}
 /* Number pop v6: on landscape the fever rail is the one combo display — the ribbon chip goes, the rail head counts the streak, fever lights the rail with a ×2 tag. */

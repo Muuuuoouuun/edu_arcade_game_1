@@ -539,3 +539,15 @@ test('design loop 349 · 350: portrait word catch shows the word combo pill abov
   assert.match(media, /\.word-pips\[data-fever\]\{background:linear-gradient\(#ffa24a,#ff5a1f\)/);
   assert.ok(!/main:not\(\.game-memory\) \.combo-pips\{display:none/.test(css), 'other minigames keep the shared pip line');
 });
+
+test('design loop 353 · 354: portrait number pop shows the fever rail at the stage edge, not the shared pip line', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('Design loop 353 · 354'));
+  const media = block.slice(block.indexOf('@media (orientation:portrait) and (max-width:480px){'), block.indexOf('\n}\n'));
+  assert.ok(media.includes('main.game-math .combo-pips{display:none}'));
+  assert.match(media, /\.game-math \.math-track\{display:flex;flex-direction:column-reverse;[^}]*left:-8px;bottom:14px;width:32px;height:286px/);
+  assert.match(media, /\.math-track\[data-fever\]>b\{background:linear-gradient\(#ff9a3c,#ff5e3a\)/);
+  assert.match(media, /\.math-track>em\{position:absolute;bottom:-12px/);
+  assert.ok(!/main\.game-(memory|quiz) \.combo-pips\{display:none/.test(css), 'memory and quiz keep the shared pip line');
+});
