@@ -171,3 +171,14 @@ test('catch bar goal is one gold capsule ‘★ +n’ with the count inline at 1
   assert.match(css, /\.at-bar\[data-goal\]\{[^}]*min-width:120px;margin-right:44px/, 'a short row wraps the combo instead of squeezing the bar under the capsule');
   assert.match(css, /\.at-catch:has\(\.at-goal3\)\{flex-wrap:wrap/, 'phone rows with a capsule may wrap');
 });
+
+test('quiz weak-topic drill is the gold button on phones too, rim drawn inset so the chip row keeps its width (design loop 365 · 366)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const base = css.match(/\n\.at-topic\.at-drill\{([^}]*)\}/)![1];
+  assert.match(base, /linear-gradient\(#ffe48a,#f0b72c\)/, 'gold like the desktop button');
+  assert.doesNotMatch(base, /#ff7484|#e0404f/, 'no pink left');
+  assert.match(base, /inset 0 0 0 2px #fff/);
+  assert.match(base, /border:0/, 'no border: the rim must not widen the button');
+  assert.match(base, /color:#4a2600/);
+});
