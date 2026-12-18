@@ -1713,3 +1713,9 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 .cd-skip.cd-skip-tray svg{width:18px;height:18px;margin-bottom:0}
 .cd-skip.cd-skip-tray span{position:static;font-size:12px}
 @media(max-width:480px){main.game-memory .cd-skip.cd-skip-tray{order:11;width:40px;height:36px;padding:0;justify-content:center}main.game-memory .cd-skip.cd-skip-tray span{display:none}}
+
+/* Design loop 385 · 386: small phones — the memory top bar fit 568/640 landscape (the sound button was pushed off-screen and the page widened to 636–664), the result pair line wraps at 320, and the 다이아 stamp clears the stars after 382 shrank the mascot. */
+@media (orientation:landscape) and (max-width:660px){.app-shell main.game-memory .game-bar{gap:5px}.app-shell main.game-memory .ribbon-plaque{min-width:100px;padding-right:8px}.app-shell main.game-memory .ribbon-flame{padding:0 8px 0 6px}.app-shell main.game-memory .ribbon-tray{gap:3px;padding:0 6px}.app-shell main.game-memory .ribbon-tray>i{width:10px;height:18px;border-radius:4px}.app-shell main.game-memory .ribbon-tray .tray-fresh{margin-left:3px;padding:0 5px 0 2px}}
+@media (max-width:600px) and (orientation:portrait){.result-stage .rs-pair-sum{flex-wrap:wrap;justify-content:center;row-gap:4px;white-space:normal}.result-stage .rs-pair-row[data-v2]{row-gap:16px}}
+@media (max-width:340px) and (orientation:portrait){.result-stage .rs-pair-clean>span{font-size:13px}}
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){.result-stage .rs-stamp{top:-76px;scale:.8;transform-origin:100% 100%}}

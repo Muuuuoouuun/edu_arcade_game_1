@@ -195,3 +195,17 @@ test('result card on short screens (design loop 381 · 382): scrolls instead of 
   const phone = css.indexOf('.rs-hero{min-height:0;height:min(30dvh,230px)}');
   assert.ok(phone > 0 && css.indexOf(hero) > phone, 'after the 30dvh phone mascot so it wins');
 });
+
+test('memory top bar and result card on small phones (design loop 385 · 386)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const bar = '@media (orientation:landscape) and (max-width:660px){.app-shell main.game-memory .game-bar{gap:5px}';
+  const sum = '.result-stage .rs-pair-sum{flex-wrap:wrap;justify-content:center;row-gap:4px;white-space:normal}';
+  const stamp = '.result-stage .rs-stamp{top:-76px;scale:.8;transform-origin:100% 100%}';
+  for (const rule of [bar, sum, stamp]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(bar);
+  for (const base of ['.ribbon-tray{flex:none;display:flex', 'main.game-memory .ribbon-tray>i{width:16px', '.ribbon-plaque{position:relative;flex:0 1 230px;min-width:118px', '.rs-pair-sum{display:flex', '.rs-stamp{left:auto;right:6px;top:-46px}', '.rs-pair-clean > span{display:flex']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 385 block: ${base.slice(0, 30)}`);
+  }
+  assert.ok(css.slice(at).includes('.app-shell main.game-memory .ribbon-tray>i{width:10px;height:18px;border-radius:4px}'), 'tray slots shrink to 10px');
+});
