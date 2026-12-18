@@ -494,3 +494,6 @@ body.legion-active .arcana-playing{padding:0;background:#0f2629}
 /* Design loop 331 · 332: before a boss raid, the start button's small line points at the +2 spot the map bubble names. */
 .legion-game .legion-start .legion-start-stack .legion-start-left[data-boss]{display:inline-flex;align-items:center;gap:3px;margin-top:2px;padding:2px 8px;border-radius:9px;background:#6a1818;color:#ffe3a0;font-weight:900;white-space:nowrap}
 .legion-game .legion-start .legion-start-left[data-boss] i{font-style:normal;font-size:.95em}
+
+/* Design loop 383 · 384: on small landscape phones (≤700 wide) the centred status ribbon (~450px) covered the ×1 speed button; pin it left and tighten the bars so it ends ~400px. */
+@media (orientation:landscape) and (max-height:600px) and (max-width:700px){.legion-game .legion-status{left:12px;transform:none;gap:8px;padding:0 10px}.legion-game .legion-ribbon i.legion-hp-bar,.legion-game .legion-ribbon .legion-raid-bar{width:44px}.legion-game .legion-ribbon .legion-nodes li+li{margin-left:8px}.legion-game .legion-ribbon .legion-nodes li+li:before{width:8px}}

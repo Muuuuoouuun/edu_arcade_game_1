@@ -533,3 +533,15 @@ test('unitLane / laneRoster: soldiers on a 증원 spot between a lane\'s pads co
   assert.equal(laneDuel(s, SIX).lanes[2].spot, true, 'the lane knows a squad stands on its spot');
   assert.equal(laneDuel(s, SIX).lanes[0].spot, false);
 });
+
+test('status ribbon clears the speed button on small landscape phones (design loop 383 · 384)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const rule = '@media (orientation:landscape) and (max-height:600px) and (max-width:700px){.legion-game .legion-status{left:12px;transform:none;gap:8px;padding:0 10px}';
+  const at = css.indexOf(rule);
+  assert.ok(at > 0, 'the ≤700 landscape ribbon rule exists');
+  for (const base of ['.legion-status{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%)', '.legion-ribbon{height:40px;gap:12px', '.legion-raid-bar{position:relative;display:block;width:58px']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `comes after ${base.slice(0, 24)}`);
+  }
+  assert.ok(css.slice(at).includes('.legion-game .legion-ribbon i.legion-hp-bar,.legion-game .legion-ribbon .legion-raid-bar{width:44px}'), 'hp and raid bars shrink to 44');
+});
