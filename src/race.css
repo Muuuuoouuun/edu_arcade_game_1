@@ -363,3 +363,7 @@ button.kr-box[data-booster]{outline:3px solid #ffd23f;outline-offset:2px;animati
 .race-ready-overlay{padding:8px}.race-ready-panel{padding:18px 12px 22px}.race-ready-panel>.art{width:184px;height:162px}
 .race-steps{gap:8px;margin:18px 0 12px}.race-steps>li{padding:14px 4px 10px}.race-steps>li>b{font-size:17px}.race-steps>li>small{font-size:12px}
 }
+
+/* Design loop 377 · 378: small phones — 320×568 portrait drops the 590px stage floor so steering stays on screen; 568×320 landscape hides the "그대로 가면" chip (the gold ring on the answer button still shows the lane) so it stops covering the question. */
+@media (orientation:portrait) and (max-height:620px){.race-page .race-stage{min-height:0}}
+@media (orientation:landscape) and (max-height:340px){.race-page .race-pick-now{display:none}}

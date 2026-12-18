@@ -298,3 +298,15 @@ test('kart result booster button stays readable on a landscape phone: 32px / 13p
   assert.doesNotMatch(land[1], /font-size:11px/);
   assert.match(land[2] ?? '', /\.kr-boost-go i\{font-size:15px\}/);
 });
+
+test('small phones (design loop 377 · 378): portrait drops the stage floor, very short landscape hides the keep chip', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  const port = '@media (orientation:portrait) and (max-height:620px){.race-page .race-stage{min-height:0}}';
+  const land = '@media (orientation:landscape) and (max-height:340px){.race-page .race-pick-now{display:none}}';
+  assert.ok(css.includes(port), '320×568: no 590px floor');
+  assert.ok(css.includes(land), '568×320: no chip over the question');
+  assert.ok(css.indexOf(port) > css.lastIndexOf('min-height:590px'), 'after the 590px floor so it wins');
+  assert.ok(css.indexOf(land) > css.indexOf('.race-pick-now[data-keep]{display:flex'), 'after the keep chip display:flex');
+  assert.match(css, /\.race-page \.race-pick-now\{display:none\}/, '.race-page prefix beats .race-pick-now[data-keep] specificity');
+});
