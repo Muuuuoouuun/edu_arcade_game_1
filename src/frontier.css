@@ -443,6 +443,9 @@
 @keyframes frontier-trail-blink{to{opacity:.35}}
 .frontier-marker[data-pin][data-near]{z-index:2;height:38px;border-radius:19px;font-size:14px;background:linear-gradient(#ffe39a,#e6b450);border-color:#fff3c4;color:#3d2700;box-shadow:0 3px 0 #a8741c,0 0 0 3px #ffd36b55,0 0 16px #ffd36b}
 .frontier-marker[data-pin][data-near] b{color:#3d2700;font-size:14px}
+/* Design loop 367 · 368: crystals wait their turn — dim, smaller, icon only while wolves are still owed. */
+.frontier-marker[data-pin][data-later]{opacity:.6;scale:.8;filter:saturate(.55)}
+.frontier-marker[data-pin][data-later] b{display:none}
 .frontier-marker[data-pin][data-near] .frontier-pin-icon{width:28px;height:28px}
 .frontier-marker[data-pin][data-near] i:after{border-left-color:#e6b450}
 .frontier-marker[data-pin][data-kind=crystal]:not([data-near]){opacity:.82;scale:.9}

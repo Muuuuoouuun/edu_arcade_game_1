@@ -120,3 +120,23 @@ test('bubble side: hops above the head only when it would cover a pack tag (desi
   // Edges just touching do not count.
   assert.equal(bubbleSide(420, 100, 222, 140, [{ x: 420, y: 222 + BUBBLE_H + 15, width: 88 }]), 'down');
 });
+
+test('pinLater: crystal pins wait while wolves are owed, unless one is the current target (design loop 367 · 368)', async () => {
+  const { pinLater } = await import('./soloView.ts');
+  const { SOLO_EXIT } = await import('./engine.ts');
+  const s = createFrontier('solo');
+  const target = soloTarget(s);
+  const crystals = frontierObjectives(s).filter(o => o.kind === 'crystal');
+  assert.ok(crystals.length > 0);
+  for (const c of crystals) assert.equal(pinLater(s, 'crystal', c.id), c.id !== target?.id, c.id);
+  assert.equal(pinLater(s, 'wolf', 'wolf-1'), false, 'wolves never dim');
+  assert.equal(pinLater(s, 'exit', 'exit'), false);
+  const done = { ...s, kills: SOLO_EXIT.kills };
+  for (const c of crystals) assert.equal(pinLater(done, 'crystal', c.id), false, 'crystal stage: all crystal pins bright');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  assert.match(css, /\.frontier-marker\[data-pin\]\[data-later\]\{opacity:\.6;scale:\.8/);
+  assert.match(css, /\.frontier-marker\[data-pin\]\[data-later\] b\{display:none\}/);
+  const tsx = readFileSync(new URL('../../frontier.tsx', import.meta.url), 'utf8');
+  assert.ok(tsx.includes("data-later={mode==='solo'&&pinLater(state,m.kind,m.id)||undefined}"));
+});

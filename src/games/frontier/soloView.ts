@@ -72,6 +72,14 @@ export function soloTarget(s: Pick<Frontier, 'kills' | 'crystals' | 'hero' | 'en
   return soloExitReady(s) ? pick({ kind: 'exit', point: EXIT, id: 'exit' }) : null;
 }
 
+/**
+ * Design loop 367 · 368: a crystal pin whose turn has not come — wolves are still owed and it is not the current
+ * target — is drawn dim and icon-only, so the wolf pins lead. Wolves, the exit and the target itself never dim.
+ */
+export function pinLater(s: Pick<Frontier, 'kills' | 'crystals' | 'hero' | 'enemies'>, kind: string, id: string): boolean {
+  return kind === 'crystal' && s.kills < SOLO_EXIT.kills && soloTarget(s)?.id !== id;
+}
+
 /** A crystal this close is worth the detour even while wolves are still owed. */
 export const SOLO_REACH = 8;
 
