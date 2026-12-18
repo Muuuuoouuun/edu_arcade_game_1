@@ -120,3 +120,19 @@ test('title cards v6 (design loop 260): big screens scale the picker in steps, p
   for (const q of ['@media(max-width:700px) and (orientation:portrait)', '@media(max-height:540px) and (orientation:landscape)'])
     for (let i = css.indexOf(q); i >= 0; i = css.indexOf(q, i + 1)) { const end = css.indexOf('\n@media', i + 1); assert.doesNotMatch(css.slice(i, end < 0 ? undefined : end), /--z:/, q); }
 });
+
+test('title cards v7 (design loop 375 · 376): small landscape phones let both columns shrink so the 4th card and the gear stay on screen', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../arcana-shell.css', import.meta.url), 'utf8');
+  const q = '@media(max-height:540px) and (orientation:landscape) and (max-width:760px){';
+  const at = css.indexOf(q);
+  assert.ok(at > 0, 'narrow short-landscape rule exists');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.match(line, /grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.6fr\)/, 'no 220px + 360px floor (that summed to 652px and pushed cards off a 568 screen)');
+  assert.match(line, /\.arcana-wordmark\{font-size:clamp\(36px,7vw,52px\)\}/);
+  assert.match(line, /\.ah-plate,\.is-first \.ah-plate\{font-size:15px;padding-inline:3px\}/, 'plate names fit at 667 · 740');
+  assert.ok(at > css.indexOf('.ah-plate{height:34px;font-size:17px}'), 'comes after the short-landscape plate size so it wins');
+  assert.ok(at > css.indexOf('@media(max-height:540px) and (orientation:landscape){.arcana-title-content:has(.arcana-mode-picker){grid-template-columns:minmax(220px,1fr)'), 'and after the wider landscape columns');
+  assert.ok(css.includes('@media(max-height:540px) and (orientation:landscape) and (max-width:620px){.ah-plate,.is-first .ah-plate{font-size:13px;letter-spacing:-.5px;padding-inline:1px}}'), '568 wide: 13px');
+  assert.doesNotMatch(line, /--z/, 'phones keep zoom 1');
+});
