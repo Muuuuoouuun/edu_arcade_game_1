@@ -287,3 +287,14 @@ test('design loop 341 · 342: portrait ready panel trims its padding so the thre
   assert.ok(at > css.indexOf('.race-steps>li>small{font-size:11px'), 'after the base step rules, so it wins');
   assert.match(css, /@media \(min-width:1200px\) and \(min-height:720px\)\{\.race-ready-panel\{zoom:1\.16\}\}/, 'desktop zoom unchanged');
 });
+
+test('kart result booster button stays readable on a landscape phone: 32px / 13px, not 28px / 11px (design loop 369 · 370)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  const land = css.match(/@media\(orientation:landscape\) and \(max-height:540px\)\{\.kr-boost-go\{([^}]*)\}([^}]*\})?\}/);
+  assert.ok(land, 'landscape booster rule');
+  assert.match(land[1], /height:32px/);
+  assert.match(land[1], /font-size:13px/);
+  assert.doesNotMatch(land[1], /font-size:11px/);
+  assert.match(land[2] ?? '', /\.kr-boost-go i\{font-size:15px\}/);
+});
