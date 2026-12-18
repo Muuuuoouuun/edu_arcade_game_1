@@ -130,6 +130,8 @@ export function reachFlag(stuck:number,now:number,before:number|null):SoloChainR
  if(before===null)return null;
  const here=Math.max(0,Math.min(2,stuck)) as 0|1|2;
  if(now>before)return {text:'새 최고!',label:'새 최고 기록',isNew:true,at:here};
+ // Design loop 371 · 372: a record of 0 says nothing, so no '최고 0/6' flag.
+ if(before<=0)return null;
  const k=SOLO_EXIT.kills,g=SOLO_EXIT.crystals;
  if(before>=REACH_MAX)return {text:'최고 돌파!',label:'최고 돌파',isNew:false,at:here};
  // Design loop 303 · 304: the flag hangs under the step the record was set on, so a gem record never sits under the wolves.

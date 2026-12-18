@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createFrontier,type Frontier} from './engine.ts';
-import {ACT_ICON_PATH,REACH_MAX,clock,defeatMap,lossFix,frontierResult,frontierStars,soloChainResult,soloReach,soloTactics,starGoals} from './resultView.ts';
+import {ACT_ICON_PATH,REACH_MAX,clock,defeatMap,lossFix,frontierResult,frontierStars,reachFlag,soloChainResult,soloReach,soloTactics,starGoals} from './resultView.ts';
 import {readFileSync} from 'node:fs';
 import {widestPad,widestPads} from './waveView.ts';
 
@@ -165,6 +165,18 @@ test('soloReach · reachFlag (design loop 255 · 256): one scale in ribbon order
  assert.equal(at(6,[0,1,2],9),null,'a tie at the exit step says nothing');
  assert.equal(at(1,[],REACH_MAX)!.text,'최고 돌파!');
  assert.equal(frontierResult(end('solo',{kills:1,crystals:[],hero}),null,null,3).chain!.best!.text,'최고 3/6');
+});
+
+test('solo result (design loop 371 · 372): no flag for a record of 0, and the controls hide under the result', async () => {
+ const { readFileSync } = await import('node:fs');
+ const s=createFrontier('solo'),hero={...s.hero,hp:0};
+ const at=(kills:number,before:number|null)=>soloChainResult(end('solo',{kills,crystals:[],hero,enemies:[]}),before)!.best;
+ assert.equal(at(0,0),null,'0 then 0: no \'최고 0/6\'');
+ assert.equal(reachFlag(0,0,0),null);
+ assert.deepEqual(at(2,0),{text:'새 최고!',label:'새 최고 기록',isNew:true,at:0},'beating a 0 record is still a new best');
+ assert.equal(at(0,1)!.text,'최고 1/6','a record of 1 still shows');
+ const css=readFileSync(new URL('../../frontier.css',import.meta.url),'utf8');
+ assert.ok(css.includes('.frontier-stage:has(.fr-result)~.frontier-controls .frontier-solo{opacity:0;visibility:hidden;pointer-events:none}'));
 });
 
 test('lossFix (design loop 275 · 276): one cause → one fix, with slots that match the numbered pads on the map', () => {

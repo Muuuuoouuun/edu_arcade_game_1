@@ -728,6 +728,8 @@
 @media(max-width:560px){.fr-plates[data-strip]{display:flex}.fr-plates[data-strip] li{min-width:0;flex:1}}
 /* 339 · 340: defeats grow on desktop too, not only wins (the fix-card defeat keeps its own 1.25 below). */
 @media(min-width:1000px) and (min-height:700px){.fr-result:not([data-map]) .fr-center{zoom:1.42}}
+/* 371 · 372: once the solo result is up, the stick and skill buttons stop showing through behind it. */
+.frontier-stage:has(.fr-result)~.frontier-controls .frontier-solo{opacity:0;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fr-best[data-new],.fr-gauge-track i,.fr-plates[data-strip]{animation:none}}
 
 /* Design loop 235 · 236 — lobby v6: the map tab counts stars (★ n/9) like the header, ‘돌파하면 ★’ only on the card to play next,
