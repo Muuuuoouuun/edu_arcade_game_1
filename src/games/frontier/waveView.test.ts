@@ -171,3 +171,13 @@ test('design loop 343 · 344: on desktop the 성문 방어 break bar is a right-
   assert.ok(block.includes('[data-mode=defense] .frontier-break .frontier-call{margin-left:0}'), 'the call button sits under the column, not beside it');
   assert.match(css, /\.frontier-break\{position:absolute;z-index:4;left:50%;bottom:calc\(env\(safe-area-inset-bottom\) \+ 14px\)/, 'phones keep the bottom bar');
 });
+
+test('break bar on landscape phones (design loop 379 · 380): bottom-right corner at 0.72 so built pads stay clear', () => {
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const rule = '@media (orientation:landscape) and (max-height:400px){.frontier[data-mode=defense] .frontier-break{left:auto;right:8px;bottom:6px;transform:none;scale:.72;transform-origin:100% 100%}}';
+  assert.ok(css.includes(rule), 'phone landscape rule');
+  assert.ok(css.indexOf(rule) > css.indexOf('.frontier-break{position:absolute;z-index:4;left:50%'), 'after the base bottom-centre rule so it wins');
+  const desk = css.indexOf('@media (pointer:fine) and (min-width:1000px) and (min-height:640px)');
+  assert.ok(desk > 0 && css.indexOf(rule) > desk, 'separate from the desktop column (343 · 344): their media never both match');
+  assert.doesNotMatch(rule, /pointer/, 'touch and mouse phones alike');
+});
