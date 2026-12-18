@@ -182,3 +182,16 @@ test('quiz weak-topic drill is the gold button on phones too, rim drawn inset so
   assert.match(base, /border:0/, 'no border: the rim must not widen the button');
   assert.match(base, /color:#4a2600/);
 });
+
+test('result card on short screens (design loop 381 · 382): scrolls instead of clipping, smaller mascot on short portrait phones', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const scroll = '@media (max-height:700px){.dialog.result-stage{overflow-y:auto;overscroll-behavior:contain}}';
+  const hero = '@media (max-width:600px) and (orientation:portrait) and (max-height:700px){.rs-hero{height:min(13dvh,110px)}.rs-art{width:min(13dvh,110px);height:min(13dvh,110px)}.rs-actions{margin-top:12px}}';
+  assert.ok(css.includes(scroll), 'the card scrolls when it is taller than a short screen');
+  assert.ok(css.includes(hero));
+  const base = css.indexOf('.dialog.result-stage{position:relative;isolation:isolate;overflow:hidden;');
+  assert.ok(base > 0 && css.indexOf(scroll) > base, 'after the base overflow:hidden so it wins');
+  const phone = css.indexOf('.rs-hero{min-height:0;height:min(30dvh,230px)}');
+  assert.ok(phone > 0 && css.indexOf(hero) > phone, 'after the 30dvh phone mascot so it wins');
+});

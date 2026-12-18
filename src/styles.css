@@ -314,6 +314,10 @@
 .result-stage:has(.rs-topic) .rs-sq-face{width:56px;height:56px}.result-stage:has(.rs-topic) .rs-square{min-width:56px}
 }
 
+/* Design loop 381 · 382: on short screens the result card scrolls instead of clipping (360×640 · 320×568 · 568×320 hid 다시/목록 with no way to reach them), and short portrait phones get a smaller mascot so 360×640 fits on one screen. */
+@media (max-height:700px){.dialog.result-stage{overflow-y:auto;overscroll-behavior:contain}}
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){.rs-hero{height:min(13dvh,110px)}.rs-art{width:min(13dvh,110px);height:min(13dvh,110px)}.rs-actions{margin-top:12px}}
+
 /* Cycle 23 — hub lobby (HubB): top bar, today's challenge, card rail. Landscape phones fit one screen. */
 .app-shell[data-chrome=hub]{padding:10px 14px}
 .hub{--hub-h:calc(100dvh - 20px);display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"bar bar" "daily rail";gap:12px;height:var(--hub-h);min-height:330px;color:var(--ink)}
