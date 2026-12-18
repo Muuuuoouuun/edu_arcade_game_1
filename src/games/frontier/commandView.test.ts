@@ -204,3 +204,15 @@ test('desktop command keys: 1 봉화 · 2 성문 · E 충격파, only when that 
   const block = css.slice(css.indexOf('Design loop 311 · 312'));
   assert.match(block, /@media \(pointer:fine\) and \(min-width:1000px\) and \(min-height:640px\)/);
 });
+
+test('command orders gather right on small landscape phones (design loop 387 · 388)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const rule = '@media (orientation:landscape) and (max-width:650px){.frontier[data-mode=command] .frontier-controls .frontier-orders{justify-content:flex-end;gap:10px}}';
+  const at = css.indexOf(rule);
+  assert.ok(at > 0, 'the ≤650 landscape orders rule exists');
+  const spread = css.indexOf('.frontier-actions{justify-content:space-between;gap:5px}');
+  assert.ok(spread >= 0 && spread < at, 'comes after the max-width:650 space-between rule');
+  const base = css.indexOf('.frontier .frontier-orders{display:flex;gap:12px');
+  assert.ok(base >= 0 && base < at, 'comes after the base orders rule');
+});
