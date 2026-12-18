@@ -916,6 +916,9 @@ main.game-quiz .answer-bubble .answer-x{position:absolute;top:-10px;right:-8px;m
 main.game-quiz .answer-bubble .answer-tag{position:absolute;left:50%;top:-14px;translate:-50% 0;padding:1px 10px;border-radius:10px;background:#fff;color:#24914c;font:900 13px/1.4 system-ui;font-style:normal;text-shadow:none;box-shadow:0 3px 0 #24914c;white-space:nowrap}
 .answer-stamp{position:absolute;right:-10px;top:-16px;z-index:5;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#e8384f;border:3px solid #fff;color:#fff;font:900 13px/1 system-ui;font-style:normal;text-shadow:none;rotate:-14deg;box-shadow:0 4px 0 #9c1d30;animation:pop .22s ease}
 @media (orientation:portrait){.app-shell main.game-quiz .arena .answers .answer-bubble{min-height:min(150px,18vh);font-size:24px}}
+/* Design loop 373 · 374: on short portrait phones (360×640, 375×667, 320×568) the question card gives up its fixed 201px so all four answers stay on screen. */
+@media (orientation:portrait) and (max-height:700px){.app-shell main.game-quiz .quiz-question{margin:12px 0 10px}.app-shell main.game-quiz .quiz-prompt{min-height:clamp(96px,calc(100dvh - 530px),201px);padding:6px 0;gap:8px}.app-shell main.game-quiz .quiz-prompt h2{font-size:22px}.app-shell main.game-quiz .quiz-flag{width:104px;height:78px}.app-shell main.game-quiz .arena .answers .answer-bubble{min-height:min(150px,15vh)}}
+@media (orientation:portrait) and (max-height:600px){.app-shell main.game-quiz .arena .answers .answer-bubble{padding:26px 8px 6px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){.quiz-aha,.answer-stamp{animation:none}.quiz-aha-bar{animation:none;transform:scaleX(.5)}}
 .app-shell main.game-quiz .arena .answers{width:100%;justify-items:stretch}
 .app-shell main.game-quiz .arena .answers .answer-bubble>span{grid-area:1/1;width:100%;justify-self:center;text-align:center;font:inherit;color:inherit;text-shadow:0 2px 0 #0003;word-break:keep-all}

@@ -551,3 +551,17 @@ test('design loop 353 · 354: portrait number pop shows the fever rail at the st
   assert.match(media, /\.math-track>em\{position:absolute;bottom:-12px/);
   assert.ok(!/main\.game-(memory|quiz) \.combo-pips\{display:none/.test(css), 'memory and quiz keep the shared pip line');
 });
+
+test('quiz play on short portrait phones (design loop 373 · 374): the question card shrinks so all four answers stay on screen', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const at = css.indexOf('@media (orientation:portrait) and (max-height:700px){.app-shell main.game-quiz .quiz-question{margin:12px 0 10px}');
+  assert.ok(at > 0, 'short-portrait rule exists');
+  const block = css.slice(at, css.indexOf('\n', at));
+  assert.ok(block.includes('.quiz-prompt{min-height:clamp(96px,calc(100dvh - 530px),201px)'), 'prompt height follows the screen, capped at the old 201px');
+  assert.ok(block.includes('.quiz-flag{width:104px;height:78px}'));
+  assert.ok(block.includes('.answer-bubble{min-height:min(150px,15vh)}'));
+  assert.ok(css.includes('@media (orientation:portrait) and (max-height:600px){.app-shell main.game-quiz .arena .answers .answer-bubble{padding:26px 8px 6px;font-size:20px}}'), 'very short: text sits below the shape chip');
+  assert.ok(at > css.indexOf('@media (orientation:portrait){.app-shell main.game-quiz .arena .answers .answer-bubble{min-height:min(150px,18vh)'), 'comes after the general portrait rule so it wins');
+  assert.ok(css.indexOf('.app-shell main.game-quiz .quiz-question:has(.quiz-aha) .quiz-prompt{min-height:0') > 0, 'aha card still drops the prompt height (more specific)');
+});
