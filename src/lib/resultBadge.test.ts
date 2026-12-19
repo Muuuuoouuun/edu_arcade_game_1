@@ -225,3 +225,20 @@ test('countdown two columns under 600 landscape and tray skip icon (design loop 
   }
   assert.ok(css.indexOf(portrait) > at, 'portrait demo buttons after the base portrait demo rule');
 });
+
+test('hub fits 568–700 short landscape and the 320 header (design loop 397 · 398)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const land = '@media (orientation:landscape) and (max-height:400px) and (max-width:700px){.hub{grid-template-columns:196px minmax(0,1fr);gap:10px;min-height:0}';
+  const plate = '.hub-rail .hub-card .hub-plate b{font-size:10.5px;letter-spacing:-.6px;white-space:nowrap}';
+  const shelf = '.hub-rail .hub-shelf .hub-shelf-count{top:16px;font-size:24px}';
+  const bubble = '.hub-daily .hub-bubble{display:none}';
+  const port = '@media (orientation:portrait) and (max-width:340px){.hub-bar{gap:4px;padding-right:8px}.hub-logo{font-size:14px;gap:5px}}';
+  for (const rule of [land, plate, shelf, bubble, port]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(land);
+  for (const r of [plate, shelf, bubble]) assert.ok(css.indexOf(r) > at, 'inside the 397 landscape block');
+  for (const base of ['.hub{--hub-h:calc(100dvh - 20px);display:grid;grid-template-columns:minmax(250px,31%)', '.hub-plate b{font:inherit;overflow:hidden;text-overflow:ellipsis}', '.hub-shelf-count{position:absolute;left:0;right:0;top:calc(12% + 32px)', '@media (orientation:portrait) and (max-width:380px){.hub-logo{font-size:17px', '.hub-rail ul{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;gap:10px']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 397 block: ${base.slice(0, 40)}`);
+  }
+  assert.ok(css.indexOf(port) > at, 'portrait header rule after the 380 portrait rule');
+});
