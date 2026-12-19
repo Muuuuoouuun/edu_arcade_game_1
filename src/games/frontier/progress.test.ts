@@ -189,3 +189,16 @@ test('crystal run action buttons shrink on ≤380-tall landscape (design loop 40
     const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 407 block: ${base.slice(0, 40)}`);
   }
 });
+
+test('crystal run result keeps edge room on 568×320 (design loop 411 · 412)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const media = '@media (orientation:landscape) and (max-height:340px){.fr-result:not([data-map]) .fr-center{gap:4px}';
+  const at = css.indexOf(media);
+  assert.ok(at > 0, 'short-landscape result rule exists');
+  const block = css.slice(at, css.indexOf('\n', at));
+  for (const r of ['.fr-result .fr-ribbon h2{font-size:21px}', '.fr-result .fr-chain li>span{height:52px}', '.fr-result .fr-tactic{padding:4px 12px 4px 6px}', '.fr-result .fr-tactic-btn{width:36px;height:36px}']) assert.ok(block.includes(r), r);
+  for (const base of ['.fr-ribbon h2{margin:0;font:900 24px/1', '@media(max-height:420px){.fr-chain li>span{min-width:76px;height:60px', '.fr-tactic-btn{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px', '.fr-tactic{display:flex;align-items:center;gap:9px;padding:7px 14px 7px 8px']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 411 block: ${base.slice(0, 40)}`);
+  }
+});
