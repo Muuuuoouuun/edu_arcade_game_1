@@ -209,3 +209,19 @@ test('memory top bar and result card on small phones (design loop 385 · 386)', 
   }
   assert.ok(css.slice(at).includes('.app-shell main.game-memory .ribbon-tray>i{width:10px;height:18px;border-radius:4px}'), 'tray slots shrink to 10px');
 });
+
+test('countdown two columns under 600 landscape and tray skip icon (design loop 393 · 394)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const narrow = '@media (orientation:landscape) and (max-height:450px) and (max-width:599px){.cd-v2 .cd-dots{display:none}';
+  const demo = '.cd-v2 .cd-demo{position:absolute;left:calc(50% - 4px);top:50%;transform:translateY(-50%);margin:0}';
+  const skip = '.app-shell main.game-memory .cd-skip.cd-skip-tray{width:40px;height:36px;padding:0;justify-content:center}';
+  const portrait = '@media (max-width:340px) and (orientation:portrait){.cd-v2 .cd-demo-bs{gap:5px}';
+  for (const rule of [narrow, demo, skip, portrait]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(narrow);
+  assert.ok(at > 0 && css.indexOf(demo, at) > at && css.indexOf(skip, at) > at, 'demo and skip live in the narrow landscape block');
+  for (const base of ['@media(max-height:450px) and (min-width:600px){.cd-v2 .cd-dots{display:none}', '.cd-skip.cd-skip-tray{position:relative;right:auto', '@media(max-width:600px) and (orientation:portrait){.cd-v2 .cd-demo{width:calc(100% - 24px)', '@media (orientation:landscape) and (max-width:660px){.app-shell main.game-memory .game-bar{gap:5px}']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 393 block: ${base.slice(0, 40)}`);
+  }
+  assert.ok(css.indexOf(portrait) > at, 'portrait demo buttons after the base portrait demo rule');
+});

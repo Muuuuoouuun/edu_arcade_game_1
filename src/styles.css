@@ -1719,3 +1719,6 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 @media (max-width:600px) and (orientation:portrait){.result-stage .rs-pair-sum{flex-wrap:wrap;justify-content:center;row-gap:4px;white-space:normal}.result-stage .rs-pair-row[data-v2]{row-gap:16px}}
 @media (max-width:340px) and (orientation:portrait){.result-stage .rs-pair-clean>span{font-size:13px}}
 @media (max-width:600px) and (orientation:portrait) and (max-height:700px){.result-stage .rs-stamp{top:-76px;scale:.8;transform-origin:100% 100%}}
+/* Design loop 393 · 394 — countdown on 568–599 landscape (two columns) and 320 portrait demo buttons */
+@media (orientation:landscape) and (max-height:450px) and (max-width:599px){.cd-v2 .cd-dots{display:none}.cd-v2 .cd-ring{margin:0}.cd-v2 .cd-ribbon,.cd-v2 .cd-goal,.cd-v2 .cd-ring{translate:-120px 0}.cd-v2 .cd-demo{position:absolute;left:calc(50% - 4px);top:50%;transform:translateY(-50%);margin:0}.cd-v2 .cd-demo-bs{gap:5px}.cd-v2 .cd-demo-b{padding:0 7px;font-size:13px}.app-shell main.game-memory .game-bar{gap:3px}.app-shell main.game-memory .cd-skip.cd-skip-tray{width:40px;height:36px;padding:0;justify-content:center}.app-shell main.game-memory .cd-skip.cd-skip-tray span{display:none}}
+@media (max-width:340px) and (orientation:portrait){.cd-v2 .cd-demo-bs{gap:5px}.cd-v2 .cd-demo-b{min-width:0;padding:0 8px;font-size:17px}}
