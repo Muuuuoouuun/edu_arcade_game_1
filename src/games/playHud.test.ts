@@ -565,3 +565,19 @@ test('quiz play on short portrait phones (design loop 373 · 374): the question 
   assert.ok(at > css.indexOf('@media (orientation:portrait){.app-shell main.game-quiz .arena .answers .answer-bubble{min-height:min(150px,18vh)'), 'comes after the general portrait rule so it wins');
   assert.ok(css.indexOf('.app-shell main.game-quiz .quiz-question:has(.quiz-aha) .quiz-prompt{min-height:0') > 0, 'aha card still drops the prompt height (more specific)');
 });
+
+test('number pop fits small phones (design loop 405 · 406): landscape card takes the spare answer width, short portrait rail stays inside the stage', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const land = css.indexOf('@media (orientation:landscape) and (max-height:450px) and (max-width:700px){.app-shell[data-chrome=game] main.game-math .arena{grid-template-columns:minmax(0,1fr) auto');
+  assert.ok(land > 0, 'landscape rule exists');
+  const lb = css.slice(land, css.indexOf('\n', land));
+  assert.ok(lb.includes('main.game-math .question-cloud{width:calc(100% - 44px)'));
+  assert.ok(lb.includes('main.game-math .question-cloud h2{font-size:42px}'));
+  const port = css.indexOf('@media (orientation:portrait) and (max-height:700px){.app-shell[data-chrome=game] main.game-math .math-track{top:26px;bottom:10px;height:auto');
+  assert.ok(port > 0, 'short-portrait rail rule exists');
+  const pb = css.slice(port, css.indexOf('\n', port));
+  assert.ok(pb.includes('main.game-math .question-cloud{width:auto;margin-left:30px;flex:1'));
+  assert.ok(port > css.indexOf('left:-8px;bottom:14px;width:32px;height:286px'), 'comes after the 286px portrait rail so it wins');
+  assert.ok(land > css.indexOf('.app-shell[data-chrome=game] .game-math .question-cloud{width:72%'), 'comes after the 72% card width');
+});
