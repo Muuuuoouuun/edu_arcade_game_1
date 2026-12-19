@@ -159,3 +159,18 @@ test('lobby low landscape: ≥800 wide shows the control word on badge cards, na
   assert.match(narrow[1], /\.fl-star\[data-new\]\{top:40px;right:auto;left:8px\}/);
   assert.ok(css.indexOf(narrow[0]) > css.indexOf('.fl-star[data-new]{right:46px}'), 'comes after the base badge rules so it wins');
 });
+
+test('lobby map tabs and card ribbons fit 568–700 short landscape (design loop 399 · 400)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const media = '@media (orientation:landscape) and (max-height:500px) and (max-width:700px){.fl .fl-bar .fl-maps{gap:4px;padding:3px}';
+  const tab = '.fl .fl-bar .fl-map{width:auto;gap:0;padding:3px 9px}.fl .fl-bar .fl-map img{display:none}';
+  const ribbon = '.fl .fl-card .fl-emb{width:34px;height:34px;border-width:2px}';
+  const chips = '.fl .fl-card .fl-obj>span>small{display:none}';
+  for (const rule of [media, tab, ribbon, chips]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(media);
+  for (const r of [tab, ribbon, chips]) assert.ok(css.indexOf(r) > at, 'inside the 399 block');
+  for (const base of ['.fl .fl-map{display:flex;align-items:center;gap:7px;width:176px', '.fl .fl-map img{width:80px;height:54px}', '.fl-emb{width:50px;height:50px', ".fl-id b{font:800 21px/1.1 'Noto Sans KR'", '.fl-obj>span{display:flex;align-items:center;gap:3px;height:28px']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 399 block: ${base.slice(0, 40)}`);
+  }
+});
