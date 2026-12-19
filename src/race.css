@@ -367,3 +367,6 @@ button.kr-box[data-booster]{outline:3px solid #ffd23f;outline-offset:2px;animati
 /* Design loop 377 · 378: small phones — 320×568 portrait drops the 590px stage floor so steering stays on screen; 568×320 landscape hides the "그대로 가면" chip (the gold ring on the answer button still shows the lane) so it stops covering the question. */
 @media (orientation:portrait) and (max-height:620px){.race-page .race-stage{min-height:0}}
 @media (orientation:landscape) and (max-height:340px){.race-page .race-pick-now{display:none}}
+
+/* Design loop 389 · 390: ≤600-wide short landscape (568×320) got the max-width:600 display:block stack, so 출발! sat 410–464 off a 320 screen; restore the two columns like 667 and tighten. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:600px){.race-page .race-ready-panel{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 14px 8px;text-align:left}.race-page .race-ready-overlay{padding:8px 12px}.race-page .race-ready-panel>.art{width:100%;height:auto;max-height:150px;margin:0}.race-page .race-ready-panel h2{font-size:22px;padding:4px 16px 6px}.race-page .race-steps{margin:8px 0 6px;gap:6px}.race-page .race-ready-chips{margin-bottom:6px}.race-page .race-ready-panel .race-go{min-height:46px;font-size:22px}.race-page .race-ready-foot{gap:8px}}

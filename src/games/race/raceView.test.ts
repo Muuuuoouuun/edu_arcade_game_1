@@ -310,3 +310,16 @@ test('small phones (design loop 377 · 378): portrait drops the stage floor, ver
   assert.ok(css.indexOf(land) > css.indexOf('.race-pick-now[data-keep]{display:flex'), 'after the keep chip display:flex');
   assert.match(css, /\.race-page \.race-pick-now\{display:none\}/, '.race-page prefix beats .race-pick-now[data-keep] specificity');
 });
+
+test('kart ready panel keeps two columns on 568 landscape (design loop 389 · 390)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  const rule = '@media (orientation:landscape) and (max-height:520px) and (max-width:600px){.race-page .race-ready-panel{display:grid;grid-template-columns:140px minmax(0,1fr)';
+  const at = css.indexOf(rule);
+  assert.ok(at > 0, 'the ≤600 short-landscape ready rule exists');
+  const stacked = css.indexOf('.race-ready-panel{display:block;padding:17px 21px 23px');
+  assert.ok(stacked >= 0 && stacked < at, 'comes after the max-width:600 display:block stack');
+  const short = css.indexOf('.race-ready-panel{grid-template-columns:200px minmax(0,1fr)');
+  assert.ok(short >= 0 && short < at, 'comes after the short-landscape column rule');
+  assert.ok(css.slice(at).includes('.race-page .race-ready-panel .race-go{min-height:46px;font-size:22px}'), 'start button fits');
+});
