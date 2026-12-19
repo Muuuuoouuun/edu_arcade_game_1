@@ -122,3 +122,17 @@ test('design loop 357 · 358: phone records plaques are two lines with a next-me
   // the top medal plaque ('최고 단계!') keeps its one line
   assert.ok(!/\.tr-plaque\.is-max[^{]*\{[^}]*height:58px/.test(media));
 });
+
+test('records fit short landscape phones (design loop 409 · 410): quests shrink inside the trophy stage, 568 shelf cards drop the 180px floor', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const land = css.indexOf('@media (orientation:landscape) and (max-height:400px){main .tr-stage .tr-big{font-size:26px}');
+  assert.ok(land > 0, 'short-landscape quest rule exists');
+  const block = css.slice(land, css.indexOf('\n', land));
+  for (const r of ['main .tr-stage .tr-quest{height:35px}', 'main .tr-stage .tr-quest .tr-quest-art{width:26px;height:26px}', 'main .tr-stage .tr-quest-text b{letter-spacing:-.4px;line-height:1}', 'main .tr-stage .tr-quest-bar{height:4px;margin-top:2px}']) assert.ok(block.includes(r), r);
+  const shelf = css.indexOf('@media (orientation:landscape) and (max-height:340px){main .tr-shelf .tr-ped{min-height:0}}');
+  assert.ok(shelf > land, '568 shelf rule follows');
+  for (const base of ['.tr-ped{position:relative;display:block;width:100%;height:100%;min-height:180px', '.tr-quest{height:40px;gap:5px', '.tr-quest-bar{display:block;height:6px;margin-top:3px']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < land, `base rule before the 409 block: ${base.slice(0, 30)}`);
+  }
+});
