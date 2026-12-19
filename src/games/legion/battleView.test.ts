@@ -545,3 +545,18 @@ test('status ribbon clears the speed button on small landscape phones (design lo
   }
   assert.ok(css.slice(at).includes('.legion-game .legion-ribbon i.legion-hp-bar,.legion-game .legion-ribbon .legion-raid-bar{width:44px}'), 'hp and raid bars shrink to 44');
 });
+
+test('legion prep bar keeps the start button on 568–660 landscape (design loop 395 · 396)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const media = '@media (orientation:landscape) and (max-height:600px) and (max-width:660px){.legion-game .legion-command{gap:6px;padding-left:8px;padding-right:8px}';
+  const card = '.legion-game .legion-command .legion-cards .lc{width:76px;min-width:0;flex:none}';
+  const start = '.legion-game .legion-primary-actions .legion-start{flex:none;width:66px;min-width:0;padding:0 6px;font-size:17px}';
+  const chip = '.legion-game .legion-cards .lc .lc-row{left:4px;padding:0 3px;font-size:9px}';
+  for (const rule of [media, card, start, chip]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(media);
+  for (const r of [card, start, chip]) assert.ok(css.indexOf(r) > at, 'inside the 395 block');
+  for (const base of ['.legion-game .legion-cards .lc{width:92px;height:58px;min-height:58px}', '.legion-game .legion-card{min-width:88px', '.legion-game .legion-start{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%', '.legion-game .lc .lc-row{position:absolute;left:8px', '@media(orientation:landscape) and (max-height:600px){.legion-game .legion-suggest{width:48px;height:48px}']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 395 block: ${base.slice(0, 40)}`);
+  }
+});
