@@ -174,3 +174,18 @@ test('lobby map tabs and card ribbons fit 568–700 short landscape (design loop
     const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 399 block: ${base.slice(0, 40)}`);
   }
 });
+
+test('crystal run action buttons shrink on ≤380-tall landscape (design loop 407 · 408)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const media = '@media (orientation:landscape) and (max-height:380px){.frontier .frontier-solo .frontier-act{width:50px;height:50px;min-height:50px;border-width:3px}';
+  const attack = '.frontier .frontier-solo .frontier-act.frontier-act-attack{width:64px;height:64px}';
+  const gap = '.frontier[data-menu=false] .frontier-solo .frontier-actions{gap:7px;padding-bottom:10px}';
+  const name = '.frontier .frontier-solo .frontier-act .frontier-act-name{bottom:-5px;padding:0 5px;font-size:10px;line-height:14px}';
+  for (const rule of [media, attack, gap, name]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(media);
+  for (const r of [attack, gap, name]) assert.ok(css.indexOf(r) > at, 'inside the 407 block');
+  for (const base of ['.frontier .frontier-act.frontier-act-attack{width:76px;height:76px', '.frontier .frontier-solo .frontier-act{border-width:4px', '.frontier[data-menu=false] .frontier-solo .frontier-actions{display:flex;gap:10px', '.frontier .frontier-act .frontier-act-name{position:absolute']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 407 block: ${base.slice(0, 40)}`);
+  }
+});
