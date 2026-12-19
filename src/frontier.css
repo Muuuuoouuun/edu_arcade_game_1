@@ -842,3 +842,6 @@
 
 /* Design loop 387 · 388: on ≤650 landscape the max-width:650 block spread the command orders with space-between, so 봉화 · 성문 sat under the commander panel (z 4) at 568; gather them on the right like 667+. */
 @media (orientation:landscape) and (max-width:650px){.frontier[data-mode=command] .frontier-controls .frontier-orders{justify-content:flex-end;gap:10px}}
+
+/* Design loop 391 · 392: on ≤700 landscape the loss map layout gave the right column min(440px,50%) = 284 at 568, clipping the next-run hint and the 전장 button; widen it to 62%, wrap the hint, slim the timeline. */
+@media (orientation:landscape) and (max-width:700px){.fr-result[data-map] .fr-center{width:62%;padding-left:6px}.fr-result[data-map] .fr-fix{flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:4px 10px;margin:2px auto 0}.fr-result[data-map] .fr-actions{gap:6px}.fr-result[data-map] .fr-map-timeline li{min-width:56px}}

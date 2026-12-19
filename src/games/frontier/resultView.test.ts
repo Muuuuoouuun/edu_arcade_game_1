@@ -238,3 +238,17 @@ test('design loop 351 · 352: the ★3 +k goal tag hangs above the plate, centre
   assert.match(rule, /font:900 12px/);
   assert.ok(!/right:-1px/.test(rule), 'no longer pinned to the corner over the icon');
 });
+
+test('loss result fits small landscape phones (design loop 391 · 392)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const rule = '@media (orientation:landscape) and (max-width:700px){.fr-result[data-map] .fr-center{width:62%;padding-left:6px}';
+  const at = css.indexOf(rule);
+  assert.ok(at > 0, 'the ≤700 landscape loss rule exists');
+  for (const base of ['.fr-result[data-map] .fr-center{left:auto;right:0;width:min(440px,50%)', '.fr-fix{display:flex;align-items:center;gap:12px', '.fr-map-timeline li{position:relative;display:flex']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `comes after ${base.slice(0, 30)}`);
+  }
+  const block = css.slice(at, css.indexOf('}}', at) + 2);
+  assert.ok(block.includes('.fr-result[data-map] .fr-fix{flex-wrap:wrap'), 'the hint wraps');
+  assert.ok(block.includes('.fr-result[data-map] .fr-map-timeline li{min-width:56px}'), 'the timeline slims');
+});
