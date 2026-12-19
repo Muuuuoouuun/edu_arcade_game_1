@@ -1725,3 +1725,7 @@ body main.game-memory .mc-done>b{background:#2fbf71;color:#fff;box-shadow:0 2px 
 /* Design loop 397 · 398 — hub on 568–700 short landscape (names fit, no vertical scroll) and 320 portrait header */
 @media (orientation:landscape) and (max-height:400px) and (max-width:700px){.hub{grid-template-columns:196px minmax(0,1fr);gap:10px;min-height:0}.hub-daily .hub-bubble{display:none}.hub-rail ul{gap:6px}.hub-rail .hub-card .hub-plate{left:3px;right:3px;padding-left:2px;padding-right:2px}.hub-rail .hub-card .hub-plate b{font-size:10.5px;letter-spacing:-.6px;white-space:nowrap}.hub-rail .hub-card .hub-plate small{font-size:9px;letter-spacing:-.4px}.hub-rail .hub-card-proto .hub-plate{font-size:10px;letter-spacing:-.6px}.hub-rail .hub-shelf .hub-shelf-row{display:none}.hub-rail .hub-shelf .hub-shelf-count{top:16px;font-size:24px}}
 @media (orientation:portrait) and (max-width:340px){.hub-bar{gap:4px;padding-right:8px}.hub-logo{font-size:14px;gap:5px}}
+/* Design loop 401 · 402 — word catch: long answers (knowledge, language) shrink to the bubble width instead of spilling past it on landscape phones */
+.app-shell main.game-word .answer-bubble{container-type:inline-size}
+.app-shell main.game-word .answer-bubble span{font-size:min(1em,30cqi)}
+.app-shell main.game-word .answer-bubble.long-answer span{font-size:min(.82em,22cqi);letter-spacing:-.3px}

@@ -242,3 +242,16 @@ test('hub fits 568–700 short landscape and the 320 header (design loop 397 · 
   }
   assert.ok(css.indexOf(port) > at, 'portrait header rule after the 380 portrait rule');
 });
+
+test('word catch long answers fit the bubble (design loop 401 · 402)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const box = '.app-shell main.game-word .answer-bubble{container-type:inline-size}';
+  const mid = '.app-shell main.game-word .answer-bubble span{font-size:min(1em,30cqi)}';
+  const fit = '.app-shell main.game-word .answer-bubble.long-answer span{font-size:min(.82em,22cqi);letter-spacing:-.3px}';
+  for (const rule of [box, mid, fit]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  assert.ok(css.indexOf(mid) < css.indexOf(fit), 'long answers override the general cap');
+  const base = css.indexOf(':is(.game-word,.game-math) .answer-bubble.long-answer span{font-size:.82em}');
+  assert.ok(base >= 0 && base < css.indexOf(fit), 'after the .82em long-answer rule');
+  assert.ok(css.indexOf(box) < css.indexOf(fit), 'container declared before the cqi size');
+});
