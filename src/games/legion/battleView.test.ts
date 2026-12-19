@@ -560,3 +560,17 @@ test('legion prep bar keeps the start button on 568–660 landscape (design loop
     const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 395 block: ${base.slice(0, 40)}`);
   }
 });
+
+test('legion result keeps the next-move buttons on a 320-tall landscape (design loop 403 · 404)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const media = '@media (orientation:landscape) and (max-height:340px){.legion-result .lr-crest{display:none}';
+  const map = '.legion-result .lr-map{height:132px;align-self:start}';
+  const kills = '.legion-result .lr-kills{font-size:50px}';
+  for (const rule of [media, map, kills]) assert.ok(css.includes(rule), `has ${rule.slice(0, 50)}`);
+  const at = css.indexOf(media);
+  for (const r of [map, kills]) assert.ok(css.indexOf(r) > at, 'inside the 403 block');
+  for (const base of ['.lr-crest{width:58px;height:66px', '.lr-kills{font-size:76px', '.lr-map{grid-column:2;grid-row:1/3', '.lr-btn-main{min-width:168px;height:66px']) {
+    const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 403 block: ${base.slice(0, 30)}`);
+  }
+});
