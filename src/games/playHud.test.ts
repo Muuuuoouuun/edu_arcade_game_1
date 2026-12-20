@@ -581,3 +581,19 @@ test('number pop fits small phones (design loop 405 · 406): landscape card take
   assert.ok(port > css.indexOf('left:-8px;bottom:14px;width:32px;height:286px'), 'comes after the 286px portrait rail so it wins');
   assert.ok(land > css.indexOf('.app-shell[data-chrome=game] .game-math .question-cloud{width:72%'), 'comes after the 72% card width');
 });
+
+test('memory play portrait HUD (design loop 421 · 422): the combo flame joins the pairs row instead of its own third line', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const q = '@media (orientation:portrait) and (max-width:420px){.app-shell main.game-memory .ribbon-flame{';
+  const at = css.indexOf(q);
+  assert.ok(at > 0, 'portrait memory HUD rule exists');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.match(line, /\.ribbon-flame\{order:8;margin-right:0;padding:0 8px 0 6px\}/, 'flame before the tray (order 8 < 9)');
+  assert.match(line, /\.ribbon-tray\{flex:1 1 0;min-width:0;margin-left:0;gap:3px;padding:0 8px;justify-content:space-between\}/, 'tray takes the rest of the row');
+  assert.match(line, /\.ribbon-tray>i\{width:12px;height:20px;border-radius:4px\}/);
+  assert.ok(at > css.indexOf('main.game-memory .ribbon-flame{display:flex;order:10;margin-right:auto;height:36px}'), 'after the base order-10 rule so it wins');
+  assert.ok(at > css.indexOf('main.game-memory .ribbon-tray{order:9;margin-left:auto;height:36px}'));
+  // a flame at order 10 pushed the stretched tray up to the first row at 360 and off screen (421 experiment)
+  assert.doesNotMatch(line, /order:10/);
+});
