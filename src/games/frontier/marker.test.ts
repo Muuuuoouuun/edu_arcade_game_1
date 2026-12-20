@@ -73,3 +73,24 @@ test('spread: overlapping chips step apart by one row, separate chips stay put',
   const atTop = spreadMarkers([{ x: 400, y: 52, width: 70 }, { x: 410, y: 52, width: 70 }], 24, 4, 50, 300);
   assert.equal(atTop[1].y, 80, 'moves down when there is no room above');
 });
+
+test('command beacon marker docks onto the 봉화 order near the bottom edge (design loop 427 · 428)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { COMMAND_BOX, dockedToOrders } = await import('./marker.ts');
+  assert.deepEqual(COMMAND_BOX, { top: 58, right: 56, bottom: 100, left: 56 });
+  // 568×320: clamped bottom edge y = 220 (covers the gate's "지금!" at 218–240) → docks; mid-screen stays a floating marker.
+  assert.equal(dockedToOrders(220, 320), true);
+  assert.equal(dockedToOrders(190, 320), true);
+  assert.equal(dockedToOrders(189, 320), false);
+  assert.equal(dockedToOrders(120, 375), false);
+  const tsx = readFileSync(new URL('../../frontier.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /mode==='command'&&dockedToOrders\(m\.y,h\)\?\[\]/);
+  assert.match(tsx, /box=mode==='command'\?COMMAND_BOX:/);
+  assert.match(tsx, /b\.id==='rally'&&dock!==null\?<em className="frontier-order-dist" aria-hidden="true"><i\/>\{dock\}m<\/em>/);
+  assert.match(tsx, /!dockedToOrders\(m\.y,h\)\?null:d/);
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const at = css.indexOf('\n.frontier-order-dist{') + 1;
+  assert.ok(at > css.lastIndexOf('.frontier-order[data-alarm]::after{'), 'badge rule comes after the alarm tag rule');
+  assert.match(css.slice(at), /^\.frontier-order-dist\{position:absolute;z-index:3;left:50%;top:-12px;[^}]*height:20px;[^}]*pointer-events:none\}/);
+  assert.match(css, /\(pointer:fine\) and \(min-width:1000px\) and \(min-height:640px\)\{\.frontier\[data-mode=command\] \.frontier-order-dist\{left:calc\(50% \+ 10px\)\}\}/);
+});

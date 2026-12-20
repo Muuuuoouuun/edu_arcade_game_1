@@ -39,6 +39,15 @@ export function edgeMarker(ndc: { x: number; y: number; z: number }, width: numb
   return { x: cx + dx * t, y: cy + dy * t, onScreen, angle: Math.atan2(dy, dx) * 180 / Math.PI || 0 };
 }
 
+/** Safe box for command-mode markers: under the top ribbon, above the commander plate and order buttons. */
+export const COMMAND_BOX: SafeBox = { top: 58, right: 56, bottom: 100, left: 56 };
+
+/**
+ * Command mode (design loop 427 · 428): a marker that has sunk to within `reach` px of the safe box's bottom edge sits on
+ * the order buttons' tags (the gate alarm's "지금!"), so it docks onto the 봉화 order as a distance badge instead.
+ */
+export const dockedToOrders = (y: number, height: number, box: SafeBox = COMMAND_BOX, reach = 30) => y >= height - box.bottom - reach;
+
 /** Distance from a chip's centre to its border along `angle`, so an arrow can sit just outside the chip. */
 export function arrowReach(angle: number, halfWidth: number, halfHeight: number, gap = 3) {
   const r = angle * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
