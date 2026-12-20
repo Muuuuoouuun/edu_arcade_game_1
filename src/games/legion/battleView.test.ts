@@ -574,3 +574,20 @@ test('legion result keeps the next-move buttons on a 320-tall landscape (design 
     const b = css.indexOf(base); assert.ok(b >= 0 && b < at, `base rule before the 403 block: ${base.slice(0, 30)}`);
   }
 });
+
+test('unit cards v12 on short landscape phones (design loop 423 · 424): the gold-short chip stops covering the 전열/후열 chip', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../legion.css', import.meta.url), 'utf8');
+  const q = '@media (orientation:landscape) and (max-height:400px){.legion-game .legion-cards .lc[data-block] .lc-row{';
+  const at = css.indexOf(q);
+  assert.ok(at > 0, 'v12 rule exists');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.match(line, /\.lc\[data-block\] \.lc-row\{left:3px;padding:0 2px;letter-spacing:-\.5px\}/, 'blocked cards tuck the row chip left');
+  assert.match(line, /\.lc\[data-block=gold\] em\.lc-block\{right:2px;padding:0 3px;font-size:9px;letter-spacing:-\.6px;background:#3a2422;color:#ffb3a0;/, 'quiet dark short chip');
+  assert.doesNotMatch(line, /data-block=cap/, '병력 가득 chip keeps its own look');
+  assert.ok(at > css.indexOf('.legion-game .lc em.lc-block{position:absolute;right:6px;bottom:5px;'), 'after the base chip');
+  assert.ok(at > css.indexOf('.legion-game .legion-cards .lc .lc-row{left:4px;padding:0 3px;font-size:9px}'), 'after the compact row chip');
+  // the label itself still comes from cardBlock, so screen readers hear the same words
+  const game = readFileSync(new URL('../../components/LegionGame.tsx', import.meta.url), 'utf8');
+  assert.match(game, /<em className="legion-card-block lc-block" aria-hidden="true">\{block\.label\}<\/em>/);
+});
