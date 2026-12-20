@@ -269,3 +269,26 @@ test('mini-game results fit short landscape phones (design loop 413 · 414): wea
   assert.ok(block.includes('.result-stage .rs-go{height:46px;min-width:150px;font-size:22px;margin-bottom:0}'));
   assert.ok(two > css.indexOf('grid-template-areas:"ribbon" "hero" "main" "actions"'), 'after the max-width:600 stacked rule so it wins on 568 landscape');
 });
+
+test('quiz result fits the smallest phones (design loop 417 · 418): 568 topic chips stay one line above the actions, 320 portrait keeps 다시! on screen', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const lq = '@media (orientation:landscape) and (max-height:340px) and (max-width:600px){';
+  const two = css.indexOf(lq), at = css.lastIndexOf(lq);
+  assert.ok(two > 0 && at > two, 'quiz block comes after the 414 two-column block');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.match(line, /\.result-stage \.rs-main>\.rs-stars\{position:absolute;right:0;top:0;width:auto;margin:0\}/, 'stars sit beside the score');
+  assert.match(line, /\.result-stage \.at-topics\{flex-wrap:nowrap;gap:4px\}\.result-stage \.at-topic>i\{display:none\}\.result-stage \.at-topic\{padding-right:7px\}/, 'one line of topic chips');
+  assert.match(line, /\.result-stage \.at-hint\{display:none\}/);
+  const pq = '@media (orientation:portrait) and (max-width:340px) and (max-height:600px){';
+  const p = css.lastIndexOf(pq);
+  assert.ok(p > at, 'portrait 320 block exists');
+  const pl = css.slice(p, css.indexOf('\n', p));
+  assert.match(pl, /\.result-stage:has\(\.rs-topic\) \.rs-square\{font-size:0;gap:0;min-width:48px\}/, 'beats the quiz-only 56px square');
+  assert.match(pl, /\.dialog\.result-stage \.rs-go\{height:56px;flex:1 1 auto;width:auto;min-width:0\}/, '다시! takes the free width');
+  assert.match(pl, /\.result-stage \.rs-score\{font-size:50px;margin:0 0 4px\}/);
+  assert.ok(p > css.indexOf('.result-stage:has(.rs-topic) .rs-square{min-width:56px}'));
+  // the hint stays in the markup (aria-hidden decoration), only the two smallest layouts hide it
+  const tsx = readFileSync(new URL('../components/AnswerTrail.tsx', import.meta.url), 'utf8');
+  assert.match(tsx, /<p className="at-hint" aria-hidden="true">/);
+});
