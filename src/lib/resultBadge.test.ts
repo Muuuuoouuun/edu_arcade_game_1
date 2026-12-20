@@ -255,3 +255,17 @@ test('word catch long answers fit the bubble (design loop 401 · 402)', async ()
   assert.ok(base >= 0 && base < css.indexOf(fit), 'after the .82em long-answer rule');
   assert.ok(css.indexOf(box) < css.indexOf(fit), 'container declared before the cqi size');
 });
+
+test('mini-game results fit short landscape phones (design loop 413 · 414): weak-spot pill stays on screen, 568 keeps two columns', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const row = css.indexOf('@media (orientation:landscape) and (max-height:400px){.result-stage .at-catch{gap:6px}.result-stage .at-catch .at-bar{min-width:48px}');
+  assert.ok(row > 0, 'record-row rule exists');
+  assert.ok(row > css.indexOf('.at-catch{flex-wrap:nowrap;gap:10px}'), 'after the nowrap record row');
+  const two = css.indexOf('@media (orientation:landscape) and (max-height:340px) and (max-width:600px){.dialog.result-stage{padding:10px 14px;column-gap:12px;grid-template-columns:150px minmax(0,1fr)');
+  assert.ok(two > row, '568 two-column rule exists');
+  const block = css.slice(two, css.indexOf('\n', two));
+  assert.ok(block.includes('grid-template-areas:"ribbon main" "hero main" "hero actions"'));
+  assert.ok(block.includes('.result-stage .rs-go{height:46px;min-width:150px;font-size:22px;margin-bottom:0}'));
+  assert.ok(two > css.indexOf('grid-template-areas:"ribbon" "hero" "main" "actions"'), 'after the max-width:600 stacked rule so it wins on 568 landscape');
+});
