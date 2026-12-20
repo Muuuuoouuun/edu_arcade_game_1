@@ -136,3 +136,18 @@ test('title cards v7 (design loop 375 · 376): small landscape phones let both c
   assert.ok(css.includes('@media(max-height:540px) and (orientation:landscape) and (max-width:620px){.ah-plate,.is-first .ah-plate{font-size:13px;letter-spacing:-.5px;padding-inline:1px}}'), '568 wide: 13px');
   assert.doesNotMatch(line, /--z/, 'phones keep zoom 1');
 });
+
+test('title settings dialog v2 (design loop 415 · 416): short landscape phones lay it out in two columns so 돌아가기 never clips', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../arcana-shell.css', import.meta.url), 'utf8');
+  const q = '@media (orientation:landscape) and (max-height:400px){.arcana-settings-dialog{';
+  const at = css.indexOf(q);
+  assert.ok(at > 0, 'short-landscape settings rule exists');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.match(line, /grid-template-columns:minmax\(0,1fr\) 150px/);
+  assert.match(line, /grid-template-areas:"eye eye" "h h" "row row" "note done"/, 'note left, done right under the sound switch');
+  assert.match(line, /\.arcana-settings-done\{grid-area:done;align-self:end;margin-top:0;min-height:52px;font-size:20px\}/);
+  assert.match(line, /\.arcana-settings-dialog h2\{grid-area:h;font-size:26px\}/);
+  assert.ok(at > css.indexOf('.arcana-settings-dialog{padding:22px}.arcana-settings-world{display:none}'), 'comes after the ≤540 landscape rule (that one still hides the world card)');
+  assert.ok(at > css.indexOf('.arcana-settings-done{margin-top:25px;min-height:52px'), 'and after the base done button');
+});
