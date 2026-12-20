@@ -181,3 +181,18 @@ test('break bar on landscape phones (design loop 379 · 380): bottom-right corne
   assert.ok(desk > 0 && css.indexOf(rule) > desk, 'separate from the desktop column (343 · 344): their media never both match');
   assert.doesNotMatch(rule, /pointer/, 'touch and mouse phones alike');
 });
+
+test('break bar v12 on landscape phones (design loop 419 · 420): no .72 scale, 바로 부르기 is a one-line pill with readable text', () => {
+  const css = readFileSync(new URL('../../frontier.css', import.meta.url), 'utf8');
+  const q = '@media (orientation:landscape) and (max-height:400px){.frontier[data-mode=defense] .frontier-break{scale:1;';
+  const at = css.indexOf(q);
+  assert.ok(at > 0, 'v12 rule exists');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.ok(at > css.indexOf('scale:.72;transform-origin:100% 100%'), 'after the 380 corner rule, so scale 1 wins and the corner position stays');
+  assert.match(line, /\.frontier-call\{flex-direction:row;gap:8px;width:auto;height:48px;padding:0 10px 0 16px;border-radius:24px;border-width:2px;font-size:16px;/, 'one-line 48px pill, 16px text');
+  assert.match(line, /\.frontier-call b\{width:auto;white-space:nowrap\}/, '바로 부르기 stays on one line');
+  assert.match(line, /\.frontier-call em\{font-size:13px;padding:2px 7px\}/, 'bonus chip 13px (was 8.6px)');
+  assert.match(line, /\.frontier-break>em\{padding:3px 8px;font-size:12px;/, 'supply chip 12px (was 10px)');
+  assert.doesNotMatch(line, /scale:\.7/);
+  assert.match(line, /^@media \(orientation:landscape\) and \(max-height:400px\)\{(\.frontier\[data-mode=defense\] [^{]+\{[^}]*\})+\}$/, 'every selector stays inside gate defense');
+});
