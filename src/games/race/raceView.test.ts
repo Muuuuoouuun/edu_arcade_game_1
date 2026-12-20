@@ -323,3 +323,20 @@ test('kart ready panel keeps two columns on 568 landscape (design loop 389 · 39
   assert.ok(short >= 0 && short < at, 'comes after the short-landscape column rule');
   assert.ok(css.slice(at).includes('.race-page .race-ready-panel .race-go{min-height:46px;font-size:22px}'), 'start button fits');
 });
+
+test('kart result v8 on short portrait phones (design loop 425 · 426): the podium no longer spills over the score', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../../race.css', import.meta.url), 'utf8');
+  const q = '@media (orientation:portrait) and (max-height:600px){.result-stage .rs-hero:has(.kr-podium){height:auto}';
+  const at = css.indexOf(q);
+  assert.ok(at > 0, 'v8 rule exists');
+  const line = css.slice(at, css.indexOf('\n', at));
+  assert.match(line, /\.result-stage \.kr-podium\{zoom:\.5\}\.result-stage \.kr-podium \.kr-gap\{zoom:1\.8\}/, 'half-size podium, gap pill scaled back to ~0.9');
+  assert.match(line, /\.result-stage \.kr-box\{width:20px;height:20px;font-size:11px\}/, 'lap boxes fit inside the card');
+  assert.ok(at > css.indexOf('.kr-podium{position:relative;display:flex;'), 'after the base podium');
+  assert.ok(at > css.indexOf('@media(max-width:420px){.kr-track{gap:3px;'), 'after the narrow-phone track rule');
+  // only the race result has a podium: other mini-game heroes keep the 13dvh height
+  assert.doesNotMatch(line, /\.rs-hero\{height:auto\}/);
+  const styles = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8');
+  assert.ok(styles.includes('.rs-hero{height:min(13dvh,110px)}'));
+});
